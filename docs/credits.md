@@ -14,7 +14,12 @@ Planned sources (add them above once used): OpenStreetMap (ODbL: attribution "©
 
 | Asset | Source / author | License | Attribution | Used in |
 |---|---|---|---|---|
-| _(none yet)_ | | | | |
+| Test track level model (terrain, road) | NyAvoKevin (own work, Godot prototype) | Project-owned | None | `assets/models/driving/test-track.glb` |
+| Minibus body and wheel models | NyAvoKevin (own work, Godot prototype) | Project-owned | None | `assets/models/driving/van-*.glb` |
+| Texture `Road001` (inside the test track) | ambientCG (to confirm) | CC0 (to confirm) | None | `test-track.glb` |
+| Textures `floor_tiles_09`, `brick_floor_003`, `white_plaster_02` (inside the test track) | Poly Haven (to confirm) | CC0 (to confirm) | None | `test-track.glb` |
+| Texture `TX_Grass` (inside the test track) | Unknown: to confirm before release | To confirm | To confirm | `test-track.glb` |
+| Engine, turbo, tyre, road and impact sounds | Generated in code (`client/src/audio/atoms/recipes.ts`) | Project-owned | None | `shared/data/audio/vehicle.json` |
 
 ## Code libraries
 
@@ -22,4 +27,5 @@ Libraries are listed in each package's `package.json`. Record here only those wh
 
 | Library | License | Obligation |
 |---|---|---|
-| _(none yet)_ | | |
+| `@dimforge/rapier3d-compat` (client) | Apache-2.0 | Keep the license and NOTICE text if redistributed |
+| `sharp` (asset tool only, not shipped) | Apache-2.0; its prebuilt binaries include libvips (LGPL-3.0) | None for the game: only used on developer machines |

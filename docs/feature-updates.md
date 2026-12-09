@@ -25,6 +25,13 @@ Template:
 
 ## Log
 
+### 2026-12-09: Test track: driving prototype ported from Godot to Three.js
+- **Type:** Added
+- **Commit:** pending
+- **Author:** NyAvoKevin (with Claude)
+- **Area:** `client/src/render/` (M3), `client/src/driving/` + `shared/src/vehicles/` + `shared/data/vehicles/` (M4), `client/src/ui/` (M13), `client/src/audio/` + `shared/src/audio/` + `shared/data/audio/` (M14), `tools/assets/` (M24), `assets/` (M26)
+- **What changed:** The game page now opens a drivable test track: the simple road level and minibus of the Godot driving prototype (city maps not ported), rendered with Three.js (WebGPU, WebGL fallback) and driven with Rapier ray-cast wheels plus arcade assists. Chase, cab and far cameras with mouse or finger look; HUD, phone touch controls, keyboard help and loading screen in Malagasy and French; procedural engine, turbo, tyre, road and impact sounds played by id through a sound manifest. Vehicles, driving, rendering, UI and audio values are data and config. New asset pipeline `pnpm assets` (meshopt + WebP: 12.7 MB of models down to 2.3 MB). Client feature modules follow Atomic Design (atoms, molecules, organisms, templates, pages). Fixed a steering bug carried over from the prototype: the first turn-in step from centre used the faster return speed.
+
 ### 2026-12-09: Lines and routes data (M6), data files in Core
 - **Type:** Added
 - **Commit:** e9016b8

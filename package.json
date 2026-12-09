@@ -18,7 +18,8 @@
     "dev:client": "pnpm --filter @taxibe/client dev",
     "dev:server": "pnpm --filter @taxibe/server dev",
     "build:client": "pnpm --filter @taxibe/client build",
-    "gdd": "pnpm --filter @taxibe/tool-gdd build"
+    "gdd": "pnpm --filter @taxibe/tool-gdd build",
+    "assets": "pnpm --filter @taxibe/tool-assets build"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

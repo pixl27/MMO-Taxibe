@@ -1,0 +1,54 @@
+{
+  "id": "van",
+  "nameKey": "vehicles.van.name",
+  "models": {
+    "body": "models/driving/van-body.glb",
+    "wheel": "models/driving/van-wheel.glb"
+  },
+  "bodyOffsetY": -0.1,
+  "performance": {
+    "maxSpeedKmh": 150,
+    "reverseSpeedKmh": 25,
+    "engineForce": 4500,
+    "brakeForce": 70,
+    "mass": 2500,
+    "drive": "rear"
+  },
+  "steering": {
+    "maxSteer": 0.6,
+    "highSpeedSteer": 0.2,
+    "steerSpeed": 3.5,
+    "steerReturnSpeed": 6
+  },
+  "assists": {
+    "yawAssist": 4,
+    "slideAssist": 2.5,
+    "downforce": 1.2,
+    "stability": 6
+  },
+  "wheels": {
+    "radius": 0.364,
+    "trackHalfWidth": 0.831,
+    "frontAxleZ": 1.833,
+    "rearAxleZ": -1.833,
+    "mountY": 0.55,
+    "suspensionRest": 0.35,
+    "suspensionTravel": 0.3,
+    "suspensionStiffness": 45,
+    "dampingCompression": 1.6,
+    "dampingRelaxation": 2.2,
+    "maxSuspensionForcePerKg": 25,
+    "grip": 4.5
+  },
+  "body": {
+    "collisionSize": [2, 2.2, 5.9],
+    "collisionCenter": [0, 1.4, 0],
+    "centerOfMass": [0, 0.3, 0],
+    "cabCameraPosition": [0.45, 1.72, 1]
+  },
+  "gearbox": {
+    "gearTopSpeedsKmh": [22, 42, 68, 98, 128, 152],
+    "idleRpm": 850,
+    "redlineRpm": 4300
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "touch": {
+    "buttonSizeVh": 22,
+    "buttonMinPx": 72,
+    "buttonMaxPx": 140,
+    "smallButtonFactor": 0.6,
+    "marginPx": 18
+  }
+}

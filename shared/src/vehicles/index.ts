@@ -1,0 +1,19 @@
+// Public interface of the vehicles module (M4, shared part): vehicle data types, driving config,
+// events and the driving rules (pure functions, so the server can run the same rules later).
+export { DRIVE_ACTIONS, type DriveAction } from './actions.ts';
+export type { VehicleSpec } from './data.schema.ts';
+export { drivingConfig, type DrivingConfig } from './config.ts';
+export {
+  driveControl,
+  vehicleImpact,
+  vehicleSpawned,
+  vehicleTelemetry,
+  type VehicleTelemetry,
+} from './events.ts';
+export { arcadeAssists, isFlipped, type AssistOutput, type ChassisState } from './assists.ts';
+export { initialGearbox, stepGearbox, type GearboxInput, type GearboxState } from './gearbox.ts';
+export { KMH_PER_MPS } from './math.ts';
+export { powertrain, type Pedals, type PowertrainOutput } from './powertrain.ts';
+export { skidAmount, type SkidInput } from './skid.ts';
+export { nextSteer, steerLock } from './steering.ts';
+export type { Vec3 } from './vector.ts';

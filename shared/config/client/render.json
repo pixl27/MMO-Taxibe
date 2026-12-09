@@ -1,0 +1,16 @@
+{
+  "maxPixelRatio": 1.5,
+  "antialias": false,
+  "exposure": 1,
+  "skyColor": "#a9c4e4",
+  "fog": { "color": "#bfd1e6", "density": 0.004 },
+  "ambient": { "skyColor": "#b9d3f0", "groundColor": "#7a6f5a", "intensity": 1.4 },
+  "sun": {
+    "color": "#fff3dc",
+    "intensity": 2.6,
+    "elevationDegrees": 50,
+    "azimuthDegrees": 35,
+    "distance": 60
+  },
+  "shadows": { "enabled": true, "mapSize": 1024, "range": 40, "bias": -0.0005, "normalBias": 0.05 }
+}

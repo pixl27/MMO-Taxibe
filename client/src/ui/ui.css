@@ -1,0 +1,140 @@
+/* UI (M13). Sizes of touch buttons come from shared/config/client/ui.json as CSS variables
+   (--button-size, --button-small-factor, --ui-margin), set by templates/driving-hud.ts. */
+.ui-layer {
+  --button-small: calc(var(--button-size) * var(--button-small-factor));
+  --edge-left: calc(var(--ui-margin) + env(safe-area-inset-left, 0px));
+  --edge-right: calc(var(--ui-margin) + env(safe-area-inset-right, 0px));
+  --edge-top: calc(var(--ui-margin) + env(safe-area-inset-top, 0px));
+  --edge-bottom: calc(var(--ui-margin) + env(safe-area-inset-bottom, 0px));
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: #fff;
+  font-family: system-ui, sans-serif;
+  text-shadow:
+    0 0 4px #000,
+    0 0 2px #000;
+}
+
+/* HUD */
+.hud {
+  position: absolute;
+  top: var(--edge-top);
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.speedometer__speed {
+  font-size: 2.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.speedometer__vehicle {
+  font-size: 0.95rem;
+  opacity: 0.9;
+}
+
+/* Keyboard help (PC) */
+.help-bar {
+  position: absolute;
+  top: var(--edge-top);
+  left: var(--edge-left);
+  max-width: 30ch;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  opacity: 0.85;
+}
+
+.help-bar__hint {
+  margin-top: 0.6rem;
+  font-weight: 700;
+}
+
+/* Loading screen */
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #8c3314;
+  font-size: 1.4rem;
+  pointer-events: auto;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Touch controls (phones) */
+.touch-button {
+  position: absolute;
+  width: var(--button-size);
+  height: var(--button-size);
+  border: 3px solid rgb(255 255 255 / 0.55);
+  border-radius: 50%;
+  background: rgb(38 38 38 / 0.55);
+  color: #fff;
+  font:
+    700 calc(var(--button-size) * 0.17) system-ui,
+    sans-serif;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.touch-button.is-pressed {
+  filter: brightness(1.6);
+}
+
+.touch-button--small {
+  width: var(--button-small);
+  height: var(--button-small);
+  font-size: calc(var(--button-small) * 0.15);
+}
+
+.touch-button--forward {
+  background: rgb(51 179 77 / 0.6);
+}
+
+.touch-button--back {
+  background: rgb(204 64 51 / 0.6);
+}
+
+.touch-button--left {
+  left: var(--edge-left);
+  bottom: var(--edge-bottom);
+}
+
+.touch-button--right {
+  left: calc(var(--edge-left) + var(--button-size) + var(--ui-margin));
+  bottom: var(--edge-bottom);
+}
+
+.touch-button--forward {
+  right: var(--edge-right);
+  bottom: var(--edge-bottom);
+}
+
+.touch-button--back {
+  right: calc(var(--edge-right) + var(--button-size) + var(--ui-margin));
+  bottom: var(--edge-bottom);
+}
+
+.touch-button--handbrake {
+  right: var(--edge-right);
+  bottom: calc(var(--edge-bottom) + var(--button-size) + var(--ui-margin));
+}
+
+.touch-button--camera {
+  right: var(--edge-right);
+  top: var(--edge-top);
+}
+
+.touch-button--reset {
+  right: calc(var(--edge-right) + var(--button-small) + var(--ui-margin));
+  top: var(--edge-top);
+}

@@ -70,7 +70,7 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 **Owns:** `client/render/` · **Needs to start:** M1, M2 interfaces · **Needs to test in-game:** M2 · **Owner:**
 
 - [ ] P1 · Sandbox: a test scene (ground, sky, light, free camera) to try rendering and quality presets alone
-- [ ] P1 · Scene setup: Three.js renderer (WebGPU with WebGL fallback), scene, camera, basic lighting
+- [x] P1 · Scene setup: Three.js renderer (WebGPU with WebGL fallback), scene, camera, basic lighting
 - [ ] P1 · Closed circuit scene with a few stops (simple art)
 - [ ] P1 · Quality presets (Low/Medium/High) and adaptive resolution
 - [ ] P1 · Day-night lighting driven by the game clock (1.5)
@@ -82,10 +82,10 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 **Owns:** `shared/vehicles/`, `server/driving/`, `client/driving/` · **Needs to start:** M1, M2 interfaces · **Needs to test in-game:** M2, M3 (on screen), M5 (online) · **Owner:**
 
 - [ ] P1 · Sandbox: flat ground, a box bus and a debug camera to tune driving without the real scene
-- [ ] P1 · Vehicle definitions as data (dimensions, mass, engine, capacity)
-- [ ] P1 · Placeholder bus model
-- [ ] P1 · Arcade driving with Rapier, shared by server (authoritative) and client (prediction)
-- [ ] P1 · Touch and keyboard controls
+- [ ] P1 · Vehicle definitions as data (dimensions, mass, engine, capacity) (done except capacity: `shared/data/vehicles/`)
+- [x] P1 · Placeholder bus model (minibus from the Godot prototype)
+- [ ] P1 · Arcade driving with Rapier, shared by server (authoritative) and client (prediction) (client side done on the test track; rules in `shared/src/vehicles/` ready for the server)
+- [x] P1 · Touch and keyboard controls
 - [ ] P1 · Server can take control to pull a bus over safely (used by M8)
 - [ ] P3 · Collision events with impact data (consumed by M11)
 
@@ -185,8 +185,8 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 **Owns:** `client/audio/` · **Needs to start:** M1, M2 interfaces · **Needs to test in-game:** M2 (other modules trigger the sounds) · **Owner:**
 
 - [ ] P1 · Sandbox: a sound board that plays every sound ID from the manifests
-- [ ] P1 · Audio engine: plays sounds by ID through per-module manifests (1.12)
-- [ ] P1 · Procedural generators: engine, horn, brakes, doors, crowd, rain
+- [x] P1 · Audio engine: plays sounds by ID through per-module manifests (1.12)
+- [ ] P1 · Procedural generators: engine, horn, brakes, doors, crowd, rain (engine, turbo, tyres, road, hits done)
 - [ ] P4 · Swap in custom recordings and music (manifest changes only)
 
 ## M15. Accounts and persistence

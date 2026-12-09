@@ -143,6 +143,15 @@ Idea: host the servers in Madagascar to minimize latency. Decision: don't commit
 - **About 20 players** at once on one server.
 - **Functional passenger NPCs:** they wait, board, pay, and get off at their destination.
 
+### Test track: driving prototype ported from Godot (decided 2026-12-09)
+
+Driving was first prototyped in Godot (separate project). Its **simple road level** (terrain and a winding road, no city) and its minibus were ported to Three.js as the **test track**: the first playable scene, used to tune driving before the closed circuit exists. The city maps of the Godot prototype (Antananarivo + RN7, real RN7 Ambatolampy) were not ported: the real city comes from the generation pipeline (sections 4–5).
+
+- Same feel as the prototype: ray-cast wheels (Rapier), Forza-style assists (yaw assist, slide assist, downforce, anti-rollover), automatic 6-speed gearbox, chase / cab / far cameras with mouse or finger look, handbrake drifts, self-reset when flipped or fallen off.
+- Vehicles are data (`shared/data/vehicles/`); the driving rules are pure functions in `shared/src/vehicles/` so the server can run them later (authoritative driving, M4/M5).
+- The prototype minibus keeps a fictional name ("Tsaradia"); its real-brand name was dropped (1.13).
+- Models go through the asset pipeline (`pnpm assets`: meshopt + WebP textures): 12.7 MB of source models became 2.3 MB.
+
 The real Tana city, more lines and the rest of the systems below come after the MVP. The full task list is in `docs/roadmap.md`.
 
 ## 1.5 Time and the day cycle (decided 2026-12-09)
@@ -207,6 +216,7 @@ The real Tana city, more lines and the rest of the systems below come after the 
 ## 1.12 Sound (decided 2026-12-09)
 
 - **Procedurally generated sounds for now** (Web Audio synthesis): engines, horns, brakes, doors, rain, crowds.
+- **Manifests** live in `shared/data/audio/<group>.json` (decided 2026-12-09, M14). Recipes so far: `diesel` (engine loop at a given rpm and load), `tones`, `squeal` (tyres), `rumble` (road and wind), `thud` (hits). The first set is the vehicle sounds of the Godot prototype.
 - **Easy to replace:** the game plays sounds by ID (e.g. `horn.default`, `engine.sprinter`). A sound manifest (data file) maps each ID to either a procedural generator with its settings or an audio file. Replacing a sound = adding the file and changing its manifest entry, with no code change.
 - Custom recordings (horns, receveurs shouting destinations in Malagasy, music) come later. Music licenses must be checked and recorded in `docs/credits.md`.
 
@@ -493,6 +503,8 @@ The full task list is in `docs/roadmap.md`, **grouped by module** (M1–M28) so 
 Module rules (decided 2026-12-09): one owner per module at a time; a module only edits its own folders (e.g. `shared/police/`, `server/police/`, `client/police/`); modules use each other only through their `index.ts`; config, translations, sounds and data are per-module files discovered automatically, so no central list is edited by several modules; Core (M2) is the only shared hotspot and changes there are agreed first.
 
 **Interfaces first** (decided 2026-12-09): M1 sets up the repo, then M2 publishes its interfaces as typed stubs, and each module defines its own `index.ts` interface before implementing it. Each module lists what it **needs to start** (usually M1 and other modules' interfaces) separately from what it **needs to test in-game**. Every code module has a **sandbox** (a small test page or script running it alone with fake inputs), so most modules can be built and tested in parallel after the first week or so.
+
+**Atomic Design inside modules** (decided 2026-12-09): each feature module splits its code into `atoms/` (one small job), `molecules/` (a few atoms together), `organisms/` (a self-contained part such as a vehicle, a camera or the HUD), `templates/` (how organisms are assembled, without concrete content) and `pages/` (a template filled with real content, e.g. the test track). Lower levels never import higher ones, and a module only creates the levels it needs. It applies to 3D code as well as UI.
 
 ### Working conventions
 

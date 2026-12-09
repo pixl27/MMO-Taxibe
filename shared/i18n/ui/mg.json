@@ -1,0 +1,16 @@
+{
+  "speed": "{speed} km/h",
+  "vehicleLine": "{name} · {max} km/h farafahabetsany",
+  "keyboardHelp": "W/S: mandeha/frena · A/D: mivily · Space: frein à main · R: averina · C: fakantsary · Totozy: mijery · Kodiarana: zoom · Esc: totozy malalaka",
+  "clickToDrive": "Tsindrio ny efijery raha hitondra",
+  "loading": "Andraso kely... {percent}%",
+  "touch": {
+    "left": "◀",
+    "right": "▶",
+    "forward": "MANDEHA",
+    "back": "FRENA",
+    "handbrake": "FREIN",
+    "camera": "FAKANA",
+    "reset": "AVERINA"
+  }
+}

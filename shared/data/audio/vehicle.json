@@ -1,0 +1,79 @@
+{
+  "sounds": [
+    {
+      "id": "vehicle.engineOnLoad",
+      "loop": true,
+      "baseRpm": 1000,
+      "source": {
+        "type": "procedural",
+        "recipe": "diesel",
+        "params": {
+          "recordedRpm": 1000,
+          "firingsPerRevolution": 2,
+          "cycles": 40,
+          "load": 1,
+          "seed": 11
+        }
+      }
+    },
+    {
+      "id": "vehicle.engineOffLoad",
+      "loop": true,
+      "baseRpm": 1000,
+      "source": {
+        "type": "procedural",
+        "recipe": "diesel",
+        "params": {
+          "recordedRpm": 1000,
+          "firingsPerRevolution": 2,
+          "cycles": 40,
+          "load": 0.15,
+          "seed": 12
+        }
+      }
+    },
+    {
+      "id": "vehicle.turbo",
+      "loop": true,
+      "source": {
+        "type": "procedural",
+        "recipe": "tones",
+        "params": {
+          "seconds": 1,
+          "partials": [
+            { "frequency": 1800, "amplitude": 0.5 },
+            { "frequency": 3600, "amplitude": 0.2 },
+            { "frequency": 2700, "amplitude": 0.1 }
+          ]
+        }
+      }
+    },
+    {
+      "id": "vehicle.skid",
+      "loop": true,
+      "source": {
+        "type": "procedural",
+        "recipe": "squeal",
+        "params": { "seconds": 1, "seed": 21, "frequency": 830 }
+      }
+    },
+    {
+      "id": "vehicle.road",
+      "loop": true,
+      "source": {
+        "type": "procedural",
+        "recipe": "rumble",
+        "params": { "seconds": 2, "seed": 31, "crossfadeSeconds": 0.09 }
+      }
+    },
+    {
+      "id": "vehicle.impact",
+      "loop": false,
+      "source": {
+        "type": "procedural",
+        "recipe": "thud",
+        "params": { "seconds": 0.6, "seed": 51, "frequency": 58 }
+      }
+    }
+  ]
+}
