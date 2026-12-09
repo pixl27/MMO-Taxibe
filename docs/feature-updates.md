@@ -27,7 +27,7 @@ Template:
 
 ### 2026-12-09: CI runs once per change; TypeScript 7 updates held back
 - **Type:** Modified
-- **Commit:** pending
+- **Commit:** 6e0b970
 - **Author:** MiradoRalafi (with Claude)
 - **Area:** `.github/`
 - **What changed:** CI now runs on pushes to `main` and on pull requests, instead of on every branch push too, so each pull request runs it once instead of twice. Dependabot no longer proposes TypeScript major updates (7.x) until typescript-eslint supports them.
