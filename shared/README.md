@@ -18,7 +18,9 @@ Code and data used by both the client and the server (and by tools): types, data
 | `src/core/` | Core (M2): config, translations, events, random numbers, module ordering, logger. See its README |
 | `src/<module>/` | One folder per feature module |
 | `src/schema.ts`, `src/node.ts` | Entry points `@taxibe/shared/schema` and `@taxibe/shared/node` |
+| `src/lines/` | Lines and routes (M6). See its README |
 | `config/client/`, `config/server/` | Config values, one JSON file per domain |
+| `data/<module>/` | Content data files (lines…), schemas in `src/<module>/data.schema.ts` |
 | `i18n/<module>/` | Translations, one file per language |
 | `scripts/validate.ts` | `pnpm validate`: checks all config and translations |
 | `test/` | Package-level tests |
@@ -30,6 +32,8 @@ Run from the repo root:
 ```
 corepack pnpm --filter @taxibe/shared typecheck
 corepack pnpm --filter @taxibe/shared test
+corepack pnpm validate                          # config, translations and data
+corepack pnpm --filter @taxibe/shared sandbox:lines
 ```
 
 ## Status

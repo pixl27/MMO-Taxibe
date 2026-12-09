@@ -21,6 +21,28 @@ export function defineConfigSchema(
   return { side, domain, schema };
 }
 
+/** Matches any data file that has no schema of its own, in DataSchemaEntry.files. */
+export const ANY_DATA_FILE = '*';
+
+/**
+ * Content files of a module: shared/data/<module>/<name>.json. Exported by a module's
+ * `data.schema.ts` in `dataSchemas`. Validated by `pnpm validate` (CI) and when loaded.
+ */
+export interface DataSchemaEntry {
+  /** Folder name under shared/data/. */
+  readonly module: string;
+  /** Schema per file name (without .json). ANY_DATA_FILE ('*') covers every other file. */
+  readonly files: Readonly<Record<string, z.ZodType>>;
+  /** Files that must exist (e.g. a registry). */
+  readonly required?: readonly string[];
+  /** Checks across files, e.g. references between them. Gets parsed values by file name. */
+  readonly check?: (files: ReadonlyMap<string, unknown>) => string[];
+}
+
+export function defineDataSchema(entry: DataSchemaEntry): DataSchemaEntry {
+  return entry;
+}
+
 export class SchemaValidationError extends Error {
   constructor(context: string, details: string) {
     super(`${context} is invalid:\n${details}`);

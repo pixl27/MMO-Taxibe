@@ -69,6 +69,14 @@ Suffix, color and branch symbol are not hard-coded fields. They are **mark types
 - **Generated from the registry:** the route editor's form fields, the display name, the bus signboard and livery, filters and search. Code reads the registry and never switches on specific mark keys, except for optional special visuals (e.g. the color tinting the livery), which fall back to a plain text label for unknown types.
 - Unknown mark types in data (e.g. from a newer version) are kept and shown as text, never dropped.
 
+#### Where line data lives (decided 2026-12-09, M6)
+
+- `shared/data/lines/mark-types.json` is the registry; every other file in that folder is one line family (`147.json`, `e.json`), validated against schemas in `shared/src/lines/data.schema.ts` by `pnpm validate` (CI).
+- Mark type labels and choice value labels are translated (`shared/i18n/lines/`: `lines.markTypes.<key>`, `lines.marks.<key>.<value>`). Stop names are place names, not translated. Choice values like Mena and Manga keep their Malagasy name in French too, as on the real buses.
+- Stops and routes are `[longitude, latitude]` points (GeoJSON order). A route is a `loop` (closed circuit) or `outAndBack` (with an optional different way back).
+- Cross-file checks: unique variant IDs across all families, known mark types and allowed choice values, no two variants of a family with the same marks, unique stop IDs per variant.
+- **MVP circuit:** line `0` is a fictional test loop (~3 km, 4 stops) with two variants, `0 Mena` (one direction) and `0 Manga` (the other), placed near Antananarivo. It is replaced by real lines in Phase 2.
+
 ### Open design questions
 
 - **Pairing:** Can two players share one bus (driver + receveur)? Co-op pairing could be the heart of the game, but shouldn't be forced. Should an AI fill the missing role for solo players? Also open: matchmaking rules, what happens when a partner disconnects, how earnings are split.

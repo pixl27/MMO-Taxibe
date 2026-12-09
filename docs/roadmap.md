@@ -103,13 +103,13 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 - [ ] P4 · Split into services when needed: game servers, API server, background jobs (1.17)
 
 ## M6. Lines and routes data
-**Owns:** `shared/lines/`, `data/lines/` · **Needs to start:** M1, M2 interfaces · **Needs to test in-game:** M2, M3 (stops shown in game) · **Owner:**
+**Owns:** `shared/src/lines/`, `shared/data/lines/`, `shared/i18n/lines/` · **Needs to start:** M1, M2 interfaces · **Needs to test in-game:** M2, M3 (stops shown in game) · **Owner:**
 
-- [ ] P1 · Sandbox: a command that validates line data and prints display names and routes
-- [ ] P1 · Schemas: line families, variants, mark type registry, stops, routes (1.1)
-- [ ] P1 · Mark type registry with suffix, color, branch symbol
-- [ ] P1 · Line data for the MVP circuit
-- [ ] P1 · Display names and signboard text generated from marks
+- [x] P1 · Sandbox: a command that validates line data and prints display names and routes
+- [x] P1 · Schemas: line families, variants, mark type registry, stops, routes (1.1)
+- [x] P1 · Mark type registry with suffix, color, branch symbol
+- [x] P1 · Line data for the MVP circuit
+- [x] P1 · Display names and signboard text generated from marks
 - [ ] P2 · Real lines for the first neighborhood (from M21)
 
 ## M7. Passengers

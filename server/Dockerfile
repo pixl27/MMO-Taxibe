@@ -18,6 +18,7 @@ ENV NODE_ENV=production
 COPY --from=deps /app ./
 COPY shared/src shared/src
 COPY shared/config shared/config
+COPY shared/data shared/data
 COPY server/src server/src
 # Never run as root
 USER node

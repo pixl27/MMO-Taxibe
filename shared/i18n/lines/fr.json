@@ -1,0 +1,13 @@
+{
+  "markTypes": {
+    "suffix": "Suffixe",
+    "color": "Couleur",
+    "branch": "Branche"
+  },
+  "marks": {
+    "color": {
+      "mena": "Mena",
+      "manga": "Manga"
+    }
+  }
+}

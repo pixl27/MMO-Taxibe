@@ -5,3 +5,4 @@
 // Each feature module adds its shared code under shared/src/<module>/ with its own index.ts,
 // re-exported here (CLAUDE.md rule 8).
 export * from './core/index.ts';
+export * from './lines/index.ts';

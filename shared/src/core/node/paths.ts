@@ -8,4 +8,5 @@ export const sharedPaths = {
   src: path.join(root, 'src'),
   config: path.join(root, 'config'),
   i18n: path.join(root, 'i18n'),
+  data: path.join(root, 'data'),
 } as const;

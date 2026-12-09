@@ -1,0 +1,13 @@
+{
+  "markTypes": {
+    "suffix": "Litera fanampiny",
+    "color": "Loko",
+    "branch": "Sampana"
+  },
+  "marks": {
+    "color": {
+      "mena": "Mena",
+      "manga": "Manga"
+    }
+  }
+}

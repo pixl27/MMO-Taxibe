@@ -127,7 +127,7 @@ const content = [
   new Paragraph({
     alignment: AlignmentType.CENTER,
     spacing: { before: 1200 },
-    children: [new TextRun({ text: 'Version 0.11 (draft)  ·  9 December 2026', size: 22 })],
+    children: [new TextRun({ text: 'Version 0.12 (draft)  ·  9 December 2026', size: 22 })],
   }),
   new Paragraph({
     alignment: AlignmentType.CENTER,
@@ -256,6 +256,10 @@ const content = [
       [
         'Unknown marks',
         'Kept and shown as plain text, never dropped (e.g. data from a newer version).',
+      ],
+      [
+        'Where the data lives',
+        'One JSON file per line family plus the registry, checked against schemas in CI. Mark labels are translated (Malagasy and French); stop names are place names and are not.',
       ],
     ],
   ),

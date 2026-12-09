@@ -25,6 +25,13 @@ Template:
 
 ## Log
 
+### 2026-12-09: Lines and routes data (M6), data files in Core
+- **Type:** Added
+- **Commit:** pending
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `shared/src/lines/`, `shared/data/lines/`, `shared/i18n/lines/`, `shared/src/core/node/data-files.ts`
+- **What changed:** Line families and variants with marks from a data registry (suffix, color, branch symbol), stops and routes, all schema-validated with cross-file checks. Display names and signboard parts are generated from the registry; unknown mark types are kept as text. MVP test circuit: line 0, variants 0 Mena and 0 Manga. Core can now validate any module's content files (`shared/data/<module>/`, schemas in `data.schema.ts`), in `pnpm validate` and when loaded. Sandbox: `pnpm --filter @taxibe/shared sandbox:lines`.
+
 ### 2026-12-09: Core (M2)
 - **Type:** Added
 - **Commit:** f09d4b4

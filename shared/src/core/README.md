@@ -18,6 +18,10 @@ Core has three parts:
 4. **Add text.** Write `shared/i18n/<module>/mg.json` and `fr.json` (same keys). Use `context.i18n.t('<module>.<key>', { name: value })`.
 5. **Talk to other modules with events.** Define `export const busFull = defineEvent<{ busId: string }>('crew.busFull')` in your public `index.ts`; others use `events.on(busFull, ...)`.
 
+## Content data files (rule 10)
+
+Content such as lines lives in `shared/data/<module>/*.json`. The module exports `dataSchemas` from `shared/src/<module>/data.schema.ts` (`defineDataSchema`): a schema per file name (`'*'` for all other files), the required files, and an optional cross-file `check`. `pnpm validate` checks every folder (and flags folders without a schema); the server loads a module's files with `loadModuleData('<module>')` from `@taxibe/shared/node`, which throws on any problem.
+
 ## Config: client and server sides
 
 - `shared/config/client/*.json` is bundled into the game client and is also readable by the server.

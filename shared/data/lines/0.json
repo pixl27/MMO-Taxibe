@@ -1,0 +1,100 @@
+{
+  "id": "0",
+  "designation": "0",
+  "variants": [
+    {
+      "id": "0-mena",
+      "marks": [
+        {
+          "type": "color",
+          "value": "mena"
+        }
+      ],
+      "cooperative": "koperativa-test",
+      "fare": 600,
+      "busCap": 10,
+      "stops": [
+        {
+          "id": "tsena",
+          "name": "Tsena",
+          "position": [47.516, -18.913]
+        },
+        {
+          "id": "sekoly",
+          "name": "Sekoly",
+          "position": [47.524, -18.913]
+        },
+        {
+          "id": "hopitaly",
+          "name": "Hopitaly",
+          "position": [47.524, -18.907]
+        },
+        {
+          "id": "fiangonana",
+          "name": "Fiangonana",
+          "position": [47.516, -18.907]
+        }
+      ],
+      "route": {
+        "kind": "loop",
+        "path": [
+          [47.516, -18.913],
+          [47.52, -18.9134],
+          [47.524, -18.913],
+          [47.5246, -18.91],
+          [47.524, -18.907],
+          [47.52, -18.9066],
+          [47.516, -18.907],
+          [47.5154, -18.91]
+        ]
+      }
+    },
+    {
+      "id": "0-manga",
+      "marks": [
+        {
+          "type": "color",
+          "value": "manga"
+        }
+      ],
+      "cooperative": "koperativa-test",
+      "fare": 600,
+      "busCap": 10,
+      "stops": [
+        {
+          "id": "fiangonana",
+          "name": "Fiangonana",
+          "position": [47.516, -18.907]
+        },
+        {
+          "id": "hopitaly",
+          "name": "Hopitaly",
+          "position": [47.524, -18.907]
+        },
+        {
+          "id": "sekoly",
+          "name": "Sekoly",
+          "position": [47.524, -18.913]
+        },
+        {
+          "id": "tsena",
+          "name": "Tsena",
+          "position": [47.516, -18.913]
+        }
+      ],
+      "route": {
+        "kind": "loop",
+        "path": [
+          [47.5154, -18.91],
+          [47.516, -18.907],
+          [47.52, -18.9066],
+          [47.524, -18.907],
+          [47.5246, -18.91],
+          [47.524, -18.913],
+          [47.52, -18.9134],
+          [47.516, -18.913]
+        ]
+      }
+    }
+  ]
+}
