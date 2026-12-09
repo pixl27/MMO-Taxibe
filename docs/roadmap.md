@@ -50,7 +50,7 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 - [x] P0 · CI: lint, formatting, type check, tests and client build on every push
 - [ ] P0 · CI: data/config validation (once M2 provides the validator)
 - [x] P0 · Lockfile and automated dependency vulnerability checks in CI, Dependabot (1.18)
-- [ ] P0 · Docker setup: the server, and later PostgreSQL and Redis, run in containers, same setup locally and on any host (1.17). Files written (`server/Dockerfile`, `compose.yaml`); tested by the `docker` CI job on every push. Tick once that job passes on GitHub
+- [x] P0 · Docker setup: the server, and later PostgreSQL and Redis, run in containers, same setup locally and on any host (1.17). Tested by the `docker` CI job
 - [ ] P0 · Choose the low-end reference Android phone for performance budgets
 
 ## M2. Core
