@@ -27,7 +27,7 @@ Template:
 
 ### 2026-12-09: Core (M2)
 - **Type:** Added
-- **Commit:** pending
+- **Commit:** f09d4b4
 - **Author:** MiradoRalafi (with Claude)
 - **Area:** `shared/src/core/`, `client/src/core/`, `server/src/core/`, `shared/config/`, `shared/i18n/`
 - **What changed:** The framework every module builds on. Modules register with a `module.ts` file and are discovered and started in dependency order. Config in `shared/config/client|server/*.json`, validated against Zod schemas (`pnpm validate`, CI, server startup); client config bundled without Zod. Translations in Malagasy and French with fallback and placeholders. Typed event bus, seeded random numbers, logger. Client: app shell, fixed-timestep game loop, asset loader. Server: environment validation, bootstrap with clean shutdown, room registry. Sandboxes for both sides, 64 tests.
