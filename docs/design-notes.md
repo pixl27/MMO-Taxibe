@@ -222,8 +222,8 @@ The real Tana city, more lines and the rest of the systems below come after the 
 
 **No magic numbers.** Every number or setting someone might want to tune (durations, prices, odds, limits, speeds, thresholds) lives in a **config file**, never in code. Code reads values by name.
 
-- **Where:** `shared/config/`, one file per domain (e.g. `time.json`, `network.json`, `economy.json`, `police.json`, `traffic.json`, `weather.json`), each with a schema. The build and the server fail on missing or invalid values.
-- **Who reads what:** the server is authoritative and loads all of them; the client only gets the values it needs for display and prediction.
+- **Where:** `shared/config/client/` or `shared/config/server/`, one JSON file per domain (e.g. `time.json`, `network.json`, `economy.json`, `police.json`, `traffic.json`, `weather.json`). Each module defines the schema in `shared/src/<module>/config.schema.ts` (Zod) and a typed key in `config.ts`. `pnpm validate` (CI) and the server at startup fail on missing, unknown or invalid values.
+- **Who reads what:** the server is authoritative and loads all of them. Only `client/` files are bundled into the game client; hidden values (e.g. bribe odds) go in `server/` and never reach players.
 - **Changing a value** = editing the file (and restarting the server). Later, the admin panel can edit live values.
 - Each value has a short comment or description in its schema: what it does, its unit and a sensible range.
 
@@ -317,6 +317,7 @@ No architecture is secure by itself; security comes from specific protections, k
 | Language | TypeScript everywhere (client, server, tools), with shared types |
 | Repo layout | One repo: `shared/` (types, schemas, game rules), `client/`, `server/`, `tools/` |
 | Code quality | ESLint + Prettier; automated tests per module |
+| Schemas | Zod, for config, data and environment validation on the server, at build time and in tools. The client imports schema types only, so Zod isn't in the phone download |
 | Package manager | pnpm workspaces (through Node's Corepack) |
 | Client build | Vite |
 | Tests | Vitest, for every package |

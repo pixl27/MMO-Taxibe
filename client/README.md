@@ -13,8 +13,9 @@ The game client. It runs in PC and mobile browsers (Three.js, Rapier, HTML/CSS U
 | Path | Contents |
 |---|---|
 | `index.html` | Page that loads the game |
-| `src/main.ts` | Entry point (replaced by Core's app shell, M2) |
-| `src/<module>/` | One folder per feature module (none yet) |
+| `src/main.ts` | Entry point: starts Core's app shell |
+| `src/core/` | Core (M2): app shell, game loop, asset loader. See its README |
+| `src/<module>/` | One folder per feature module, registered by its `module.ts` |
 | `test/` | Package-level tests |
 
 ## Commands
@@ -30,4 +31,4 @@ corepack pnpm --filter @taxibe/client test
 
 ## Status
 
-Skeleton only (M1): the page loads but shows nothing yet. Core (M2) adds the app shell; Rendering (M3) adds the first scene.
+Core's app shell (M2) is in place; the game page stays blank until Rendering (M3) adds the first scene. Core sandbox: http://localhost:5173/src/core/sandbox/index.html (with `pnpm dev:client` running).

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Core sandbox</title>
+    <style>
+      body {
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        margin: 16px;
+        background: #f4f4f4;
+        color: #222;
+      }
+      pre {
+        background: #fff;
+        padding: 12px;
+        border-radius: 6px;
+        overflow-x: auto;
+      }
+      button {
+        margin-right: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Core sandbox (M2)</h1>
+    <p>Runs the client app shell with one test module. Developer page, not part of the game.</p>
+    <p>
+      <button id="lang-mg">Malagasy</button><button id="lang-fr">Français</button
+      ><button id="stop">Stop loop</button>
+    </p>
+    <pre id="app"></pre>
+    <script type="module" src="./sandbox.ts"></script>
+  </body>
+</html>

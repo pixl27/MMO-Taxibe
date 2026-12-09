@@ -8,3 +8,6 @@ tools
 client
 .env
 .env.*
+**/*.test.ts
+**/sandbox*
+**/scripts

@@ -4,10 +4,16 @@
   "description": "Code and data shared by client, server and tools: types, schemas, config, game rules",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts",
+    "./node": "./src/node.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "validate": "node scripts/validate.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }

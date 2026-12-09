@@ -1,5 +1,7 @@
-// Public entry point of @taxibe/shared.
-// Each feature module adds its shared code under shared/src/<module>/ and is re-exported from
-// its own index.ts (CLAUDE.md rule 8). Core (M2) adds the first modules: config, translations,
-// schema validation and seeded random numbers.
-export {};
+// Public entry point of @taxibe/shared (safe for the game client: no Zod, no Node APIs).
+// Other entry points: '@taxibe/shared/schema' (Zod helpers) and '@taxibe/shared/node'
+// (file loading for the server and tools).
+//
+// Each feature module adds its shared code under shared/src/<module>/ with its own index.ts,
+// re-exported here (CLAUDE.md rule 8).
+export * from './core/index.ts';

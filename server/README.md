@@ -14,8 +14,9 @@ Node 24 runs the TypeScript sources directly (type stripping), so there is no bu
 
 | Path | Contents |
 |---|---|
-| `src/index.ts` | Entry point (replaced by Core's bootstrap, M2) |
-| `src/<module>/` | One folder per feature module (none yet) |
+| `src/index.ts` | Entry point: starts Core's bootstrap |
+| `src/core/` | Core (M2): bootstrap, environment, module discovery, room registry. See its README |
+| `src/<module>/` | One folder per feature module, registered by its `module.ts` |
 | `test/` | Package-level tests |
 | `Dockerfile` | Container image (also runs locally with Docker Compose from the repo root) |
 
@@ -35,4 +36,4 @@ CI's `docker` job builds the image and checks the container starts on every push
 
 ## Status
 
-Skeleton only (M1): it starts, prints a message and exits. Core (M2) adds the bootstrap; Networking (M5) adds Colyseus.
+Core's bootstrap (M2) is in place: the server validates its config, finds no feature modules yet and exits. Networking (M5) adds Colyseus. Sandbox: `pnpm --filter @taxibe/server sandbox:core`.

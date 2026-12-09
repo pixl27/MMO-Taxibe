@@ -35,6 +35,9 @@ jobs:
       - name: Type check
         run: pnpm typecheck
 
+      - name: Data and config validation
+        run: pnpm validate
+
       - name: Tests
         run: pnpm test
 

@@ -46,9 +46,9 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 - [x] P0 · ESLint + Prettier, enforced
 - [x] P0 · Test runner set up for every package
 - [x] P0 · `.env.example` (no secrets in git)
-- [ ] P0 · Environment loading in the server (with M2's server bootstrap)
+- [x] P0 · Environment loading in the server (with M2's server bootstrap)
 - [x] P0 · CI: lint, formatting, type check, tests and client build on every push
-- [ ] P0 · CI: data/config validation (once M2 provides the validator)
+- [x] P0 · CI: data/config validation
 - [x] P0 · Lockfile and automated dependency vulnerability checks in CI, Dependabot (1.18)
 - [x] P0 · Docker setup: the server, and later PostgreSQL and Redis, run in containers, same setup locally and on any host (1.17). Tested by the `docker` CI job
 - [ ] P0 · Choose the low-end reference Android phone for performance budgets
@@ -56,21 +56,21 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 ## M2. Core
 **Owns:** `shared/core/`, `client/core/`, `server/core/` · **Needs to start:** M1 · **Needs to test in-game:** M1 · **Owner:**
 
-- [ ] P0 · **First:** publish all Core interfaces as typed stubs (config, translations, game loop hooks, events, server module startup), so other modules can start (see "Interfaces first")
-- [ ] P0 · Sandbox: a minimal client page and server process that start an empty module, to test Core alone
-- [ ] P0 · Schema validation helpers (content is data)
-- [ ] P0 · Config loader: per-domain files in `shared/config/`, auto-discovered, schema-validated, fails on invalid values (1.16)
-- [ ] P0 · Translation loader: per-module files in `shared/i18n/`, Malagasy and French
-- [ ] P0 · Seeded random number generator (reproducible generation)
-- [ ] P0 · Client app shell: game loop, scene setup, asset loader, module startup
-- [ ] P0 · Server bootstrap: process startup, module startup, room registry
-- [ ] P0 · Event bus or equivalent for modules to communicate without importing each other's internals
+- [x] P0 · **First:** publish all Core interfaces as typed stubs (config, translations, game loop hooks, events, server module startup), so other modules can start (see "Interfaces first")
+- [x] P0 · Sandbox: a minimal client page and server process that start an empty module, to test Core alone
+- [x] P0 · Schema validation helpers (content is data)
+- [x] P0 · Config loader: per-domain files in `shared/config/`, auto-discovered, schema-validated, fails on invalid values (1.16)
+- [x] P0 · Translation loader: per-module files in `shared/i18n/`, Malagasy and French
+- [x] P0 · Seeded random number generator (reproducible generation)
+- [x] P0 · Client app shell: game loop, asset loader, module startup (scene setup belongs to M3)
+- [x] P0 · Server bootstrap: process startup, module startup, room registry
+- [x] P0 · Event bus for modules to communicate without importing each other's internals
 
 ## M3. Rendering and world display
 **Owns:** `client/render/` · **Needs to start:** M1, M2 interfaces · **Needs to test in-game:** M2 · **Owner:**
 
 - [ ] P1 · Sandbox: a test scene (ground, sky, light, free camera) to try rendering and quality presets alone
-- [ ] P1 · Three.js renderer (WebGPU with WebGL fallback), camera, basic lighting
+- [ ] P1 · Scene setup: Three.js renderer (WebGPU with WebGL fallback), scene, camera, basic lighting
 - [ ] P1 · Closed circuit scene with a few stops (simple art)
 - [ ] P1 · Quality presets (Low/Medium/High) and adaptive resolution
 - [ ] P1 · Day-night lighting driven by the game clock (1.5)

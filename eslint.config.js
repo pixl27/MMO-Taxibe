@@ -11,15 +11,46 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
 
-  // Browser code
+  // Browser code. Zod (schemas) and Node-only code must not reach the phone download:
+  // the client may import schema *types* only, and never the Node entry point.
   {
     files: ['client/**/*.ts'],
     languageOptions: { globals: globals.browser },
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@taxibe/shared/schema',
+              allowTypeImports: true,
+              message:
+                'The client may only `import type` from schemas (keeps Zod out of the bundle).',
+            },
+            {
+              name: 'zod',
+              allowTypeImports: true,
+              message: 'The client may only `import type` from Zod (keeps it out of the bundle).',
+            },
+            {
+              name: '@taxibe/shared/node',
+              message: 'Node-only code; not available in the browser.',
+            },
+          ],
+        },
+      ],
+    },
   },
 
-  // Node code: server, tools, root config files
+  // Node code: server, tools, shared's Node-only parts, root config files
   {
-    files: ['server/**/*.ts', 'tools/**/*.{js,ts}', '*.{js,ts}'],
+    files: [
+      'server/**/*.ts',
+      'tools/**/*.{js,ts}',
+      'shared/scripts/**/*.ts',
+      'shared/src/**/node/**/*.ts',
+      '*.{js,ts}',
+    ],
     languageOptions: { globals: globals.node },
   },
 

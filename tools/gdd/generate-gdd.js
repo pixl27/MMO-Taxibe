@@ -127,7 +127,7 @@ const content = [
   new Paragraph({
     alignment: AlignmentType.CENTER,
     spacing: { before: 1200 },
-    children: [new TextRun({ text: 'Version 0.10 (draft)  ·  9 December 2026', size: 22 })],
+    children: [new TextRun({ text: 'Version 0.11 (draft)  ·  9 December 2026', size: 22 })],
   }),
   new Paragraph({
     alignment: AlignmentType.CENTER,
@@ -382,7 +382,7 @@ const content = [
 
   h2('2.16 Tunable values and config files'),
   p(
-    '**No magic numbers:** every tunable number or setting lives in a schema-validated config file in shared/config/ (one per domain: time, network, economy, police, traffic, weather…), never in code. The server loads all of them; the client gets only what it needs. Changing a value means editing the file. Initial defaults, to tune in playtests:',
+    '**No magic numbers:** every tunable number or setting lives in a schema-validated config file (one per domain: time, network, economy, police, traffic, weather…), never in code. Files in shared/config/client/ are bundled into the game client; files in shared/config/server/ never leave the server, so hidden values such as bribe odds stay secret. Validation runs in CI and at server startup. Changing a value means editing the file. Initial defaults, to tune in playtests:',
   ),
   table(
     [4200, 2600, W - 6800],
@@ -551,6 +551,10 @@ const content = [
       ['Language', 'TypeScript everywhere (client, server, tools), with shared types'],
       ['Repo layout', 'One repo: shared/ (types, schemas, game rules), client/, server/, tools/'],
       ['Code quality', 'ESLint + Prettier; automated tests per module'],
+      [
+        'Schemas',
+        'Zod, on the server, at build time and in tools; the client imports schema types only',
+      ],
       ['Package manager', 'pnpm workspaces (through Node Corepack)'],
       ['Client build', 'Vite'],
       ['Tests', 'Vitest, for every package'],

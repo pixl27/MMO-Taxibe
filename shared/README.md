@@ -6,14 +6,21 @@ Code and data used by both the client and the server (and by tools): types, data
 
 - `shared/` never imports from `client/`, `server/` or `tools/` (CLAUDE.md rule 8). ESLint enforces this.
 - Code is split into feature modules: `src/<module>/`, each with its own `index.ts`. Other modules import only from that `index.ts`.
-- Tunable values go in `config/` (one file per domain), never in code (rule 11). Added by Core (M2).
+- Tunable values go in `config/client/` or `config/server/` (one JSON file per domain, schema in the module's `src/<module>/config.schema.ts`), never in code (rule 11).
+- Player-facing text goes in `i18n/<module>/mg.json` and `fr.json` (rule 21).
+- The game client imports only `@taxibe/shared` at runtime; `@taxibe/shared/schema` (Zod) is type-only there, and `@taxibe/shared/node` is server/tools only. ESLint enforces it.
 
 ## Layout
 
 | Path | Contents |
 |---|---|
 | `src/index.ts` | Package entry point |
-| `src/<module>/` | One folder per feature module (none yet) |
+| `src/core/` | Core (M2): config, translations, events, random numbers, module ordering, logger. See its README |
+| `src/<module>/` | One folder per feature module |
+| `src/schema.ts`, `src/node.ts` | Entry points `@taxibe/shared/schema` and `@taxibe/shared/node` |
+| `config/client/`, `config/server/` | Config values, one JSON file per domain |
+| `i18n/<module>/` | Translations, one file per language |
+| `scripts/validate.ts` | `pnpm validate`: checks all config and translations |
 | `test/` | Package-level tests |
 
 ## Commands
@@ -27,4 +34,4 @@ corepack pnpm --filter @taxibe/shared test
 
 ## Status
 
-Skeleton only (M1). Core (M2) adds config loading, translations, schema validation and seeded random numbers.
+Core (M2) in place. Run `pnpm validate` after changing any config or translation file.
