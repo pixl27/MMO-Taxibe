@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Formatting
+        run: pnpm format:check
+
+      - name: Type check
+        run: pnpm typecheck
+
+      - name: Tests
+        run: pnpm test
+
+      - name: Client build
+        run: pnpm build:client
+
+      - name: Dependency vulnerabilities
+        run: pnpm audit --audit-level high
+
+  docker:
+    # Builds the server image with Docker Compose and checks that the container starts.
+    # Passes if, after the wait, the container is still running (a real server) or has exited
+    # with code 0 (the current skeleton, which prints a message and exits).
+    # When the server gets a health endpoint (M5), replace this with a health check.
+    runs-on: ubuntu-latest
+    env:
+      STARTUP_WAIT_SECONDS: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate compose file
+        run: docker compose config --quiet
+
+      - name: Build server image
+        run: docker compose build server
+
+      - name: Start server container
+        run: docker compose up --detach server
+
+      - name: Check the container started
+        run: |
+          sleep "$STARTUP_WAIT_SECONDS"
+          id="$(docker compose ps --all --quiet server)"
+          status="$(docker inspect --format '{{.State.Status}}' "$id")"
+          code="$(docker inspect --format '{{.State.ExitCode}}' "$id")"
+          echo "--- container logs ---"
+          docker compose logs server
+          echo "--- status: $status, exit code: $code ---"
+          if [ "$status" = "running" ] || { [ "$status" = "exited" ] && [ "$code" = "0" ]; }; then
+            echo "Server container OK"
+          else
+            echo "Server container failed"
+            exit 1
+          fi
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down

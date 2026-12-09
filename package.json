@@ -1,0 +1,32 @@
+{
+  "name": "mmo-taxibe",
+  "private": true,
+  "description": "MMO Taxi-be: a multiplayer game about the shared minibuses of Antananarivo",
+  "type": "module",
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "vitest run",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
+    "dev:client": "pnpm --filter @taxibe/client dev",
+    "dev:server": "pnpm --filter @taxibe/server dev",
+    "build:client": "pnpm --filter @taxibe/client build",
+    "gdd": "pnpm --filter @taxibe/tool-gdd build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,10 @@
+# Local stack: docker compose up --build
+# For now only the game server. PostgreSQL (M15) and Redis (M5) are added here when needed.
+services:
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    env_file:
+      - path: .env
+        required: false

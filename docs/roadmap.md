@@ -42,13 +42,15 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 **Owns:** root config files, `.github/`, `.gitignore`, `.env.example` · **Needs to start:** nothing · **Needs to test in-game:** — · **Owner:**
 
 - [x] P0 · Design notes, GDD generator, development rules, feature log, credits file
-- [ ] P0 · Repo layout: `shared/`, `client/`, `server/`, `tools/` packages (TypeScript workspaces)
-- [ ] P0 · ESLint + Prettier, enforced
-- [ ] P0 · Test runner set up for every package
-- [ ] P0 · `.env.example` and environment loading (no secrets in git)
-- [ ] P0 · CI: lint, tests and data/config validation on every push
-- [ ] P0 · Lockfile and automated dependency vulnerability checks in CI (1.18)
-- [ ] P0 · Docker setup: the server, and later PostgreSQL and Redis, run in containers, same setup locally and on any host (1.17)
+- [x] P0 · Repo layout: `shared/`, `client/`, `server/`, `tools/` packages (TypeScript workspaces)
+- [x] P0 · ESLint + Prettier, enforced
+- [x] P0 · Test runner set up for every package
+- [x] P0 · `.env.example` (no secrets in git)
+- [ ] P0 · Environment loading in the server (with M2's server bootstrap)
+- [x] P0 · CI: lint, formatting, type check, tests and client build on every push
+- [ ] P0 · CI: data/config validation (once M2 provides the validator)
+- [x] P0 · Lockfile and automated dependency vulnerability checks in CI, Dependabot (1.18)
+- [ ] P0 · Docker setup: the server, and later PostgreSQL and Redis, run in containers, same setup locally and on any host (1.17). Files written (`server/Dockerfile`, `compose.yaml`); tested by the `docker` CI job on every push. Tick once that job passes on GitHub
 - [ ] P0 · Choose the low-end reference Android phone for performance budgets
 
 ## M2. Core

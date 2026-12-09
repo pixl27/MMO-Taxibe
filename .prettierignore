@@ -1,0 +1,8 @@
+# Generated or third-party files
+pnpm-lock.yaml
+dist/
+coverage/
+docs/*.docx
+
+# Human-written docs keep their own formatting
+*.md

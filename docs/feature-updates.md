@@ -25,6 +25,13 @@ Template:
 
 ## Log
 
+### 2026-12-09: Repository setup (M1)
+- **Type:** Added
+- **Commit:** pending
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** repo root, `shared/`, `client/`, `server/`, `tools/gdd/`, `.github/`
+- **What changed:** pnpm workspace with `@taxibe/shared`, `@taxibe/client` (Vite), `@taxibe/server` (TypeScript run directly on Node 24) and `@taxibe/tool-gdd`; shared TypeScript config; ESLint (with the rule that `shared/` can't import other packages) and Prettier; Vitest in every package; `.gitattributes`, `.editorconfig`, `.env.example`; server Dockerfile and `compose.yaml`; GitHub Actions CI (a `check` job, and a `docker` job that builds the server image with Docker Compose and checks the container starts) and Dependabot; root README. New commands: `pnpm check`, `pnpm dev:client`, `pnpm dev:server`, `pnpm gdd`.
+
 ### 2026-12-09: Game design document generator
 - **Type:** Added
 - **Commit:** 59a5875

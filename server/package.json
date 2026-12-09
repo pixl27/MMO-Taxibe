@@ -1,0 +1,15 @@
+{
+  "name": "@taxibe/server",
+  "private": true,
+  "description": "The authoritative game server (Node.js, Colyseus)",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.ts",
+    "start": "node src/index.ts",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@taxibe/shared": "workspace:*"
+  }
+}

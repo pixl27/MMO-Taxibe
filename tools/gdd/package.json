@@ -1,7 +1,8 @@
 {
-  "name": "mmo-taxibe-gdd",
+  "name": "@taxibe/tool-gdd",
   "private": true,
-  "description": "Generates the MMO Taxi-be Game Design Document (.docx)",
+  "description": "Generates the MMO Taxi-be Game Design Document (docs/MMO-Taxibe-GDD.docx)",
+  "type": "commonjs",
   "scripts": {
     "build": "node generate-gdd.js"
   },

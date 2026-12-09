@@ -317,6 +317,11 @@ No architecture is secure by itself; security comes from specific protections, k
 | Language | TypeScript everywhere (client, server, tools), with shared types |
 | Repo layout | One repo: `shared/` (types, schemas, game rules), `client/`, `server/`, `tools/` |
 | Code quality | ESLint + Prettier; automated tests per module |
+| Package manager | pnpm workspaces (through Node's Corepack) |
+| Client build | Vite |
+| Tests | Vitest, for every package |
+| TypeScript | 6.0.x (7 once typescript-eslint supports it); the server runs TypeScript directly on Node 24, no build step |
+| CI | GitHub Actions: lint, formatting, type check, tests, client build, dependency audit; Docker image build and start test; Dependabot weekly |
 | Rendering | Three.js (WebGPU + WebGL fallback) |
 | Physics / driving | Rapier (arcade-style driving) |
 | City generation | Node.js scripts (OSM, Open Buildings, DEM) |

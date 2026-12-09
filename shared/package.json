@@ -1,0 +1,13 @@
+{
+  "name": "@taxibe/shared",
+  "private": true,
+  "description": "Code and data shared by client, server and tools: types, schemas, config, game rules",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run"
+  }
+}
