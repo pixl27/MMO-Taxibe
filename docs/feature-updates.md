@@ -27,7 +27,7 @@ Template:
 
 ### 2026-12-09: Game design document generator
 - **Type:** Added
-- **Commit:** pending
+- **Commit:** 59a5875
 - **Author:** MiradoRalafi (with Claude)
 - **Area:** `tools/gdd/`, `docs/`
 - **What changed:** Design notes (`docs/design-notes.md`) as the design source of truth, and a script that generates the Word game design document (`docs/MMO-Taxibe-GDD.docx`) with `npm run build` in `tools/gdd`.
