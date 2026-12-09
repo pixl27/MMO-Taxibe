@@ -1,0 +1,11 @@
+{
+  "name": "mmo-taxibe-gdd",
+  "private": true,
+  "description": "Generates the MMO Taxi-be Game Design Document (.docx)",
+  "scripts": {
+    "build": "node generate-gdd.js"
+  },
+  "dependencies": {
+    "docx": "^9.16.2"
+  }
+}

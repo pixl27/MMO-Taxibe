@@ -1,0 +1,514 @@
+# MMO Taxi-be: design notes
+
+Decisions and ideas from the first design discussion (2026-12-09).
+
+This file is the **source of truth** for the design. `docs/MMO-Taxibe-GDD.docx` is generated from `tools/gdd/generate-gdd.js`, which mirrors this file: change this file first, then the generator.
+
+## 0. Background and vision
+
+### 0.1 What a taxi-be is
+
+A taxi-be ("big taxi" in Malagasy) is the shared minibus that is Madagascar's main public transport, especially in Antananarivo (Tana).
+
+- **Fixed lines:** each bus runs a set route, and private cooperatives (*kaoperativa*) operate the lines.
+- **Two-person crew:** the driver drives; the *receveur* hangs out of the side door, shouts the destinations, packs passengers in and collects a flat fare.
+- **Flexible stops:** people flag the bus down anywhere along the route and get off wherever they ask.
+- **Old, crowded vehicles:** often aging Mercedes Sprinters and older Renault or Peugeot vans, full past capacity and stuck in Tana's traffic jams.
+- **Not the taxi-brousse:** that's the long-distance bush taxi between cities (a later expansion, see 4).
+
+### 0.2 Target audience
+
+- Mainly Malagasy players.
+- Most play on mobile, often low-end Android phones with little storage.
+- Mobile data is expensive and connections are unstable.
+- Few own a PC, but the game must also run on PC.
+
+### 0.3 Design pillars
+
+- **Authentic:** cooperatives, lines, crews and economics that match real life in Tana, so Malagasy players recognize it right away.
+- **Social:** cooperatives act as guilds; the driver and receveur depend on each other.
+- **Accessible:** opens from a link in any browser, no install, small download, tolerant of bad networks.
+- **Beautiful but light:** semi-realistic visuals and warm lighting that still run on cheap phones.
+- **Built to grow:** Tana first, but the architecture is ready for the whole country from day one.
+
+### 0.4 Scope
+
+- **Launch:** the city of Antananarivo only.
+- **Later:** other cities (e.g. Toamasina, Fianarantsoa) as their own zones, linked by intercity routes and the taxi-brousse.
+
+## 1. Game concept
+
+- An MMO where many players, mainly Malagasy, play at the same time in Antananarivo.
+- **Onboarding:** (1) create an account, (2) choose any cooperative to join, (3) the cooperative assigns a line (e.g. 147 D Mena) from its list, (4) choose a role: driver or receveur.
+- **Cooperatives:** At the start, the player joins a cooperative of their choice. Cooperatives are the main social group, working like guilds, and compete with each other for passengers and territory. Long-term player goal: found your own cooperative.
+- **Lines:** Each cooperative owns a set list of taxi-be lines. Each line defines a fixed route: every Red 147 follows the same path through the city. The player is assigned a line from their cooperative. Lines are **not just numbers** (see 1.1).
+- **Roles:** The player chooses to be either the **driver** or the **receveur** (the conductor who calls destinations, packs passengers and collects fares).
+  - **Driver:** drives the route with arcade-style handling tuned for touch controls; deals with Tana's traffic, hills, jams and narrow streets; decides when to stop for waiting passengers; races rival buses to the next group of passengers.
+  - **Receveur:** driving sounds more fun on paper, so the receveur needs a real skill game: calling destinations to attract passengers, choosing who to take on (by destination and fare), packing as many passengers as possible into the seats, and **collecting each passenger's fare by hand** and giving correct change. A fare isn't collected automatically: a passenger the receveur forgets to collect from rides for free (see 1.6).
+- **Passengers:** NPCs spawn along routes, wait at stops or flag the bus down anywhere, as in real life. Where and when they appear varies by time of day (tuned with the passenger heatmap tool, 7.9). Each has a destination and pays the line's flat fare.
+- **Routes** are authored in the route editor (7.1) and exported as GeoJSON, read by both the game client and the server.
+
+### 1.1 Line identity (decided 2026-12-09)
+
+Real Tana lines are identified by more than a number, and the data model must allow for all of it:
+
+- **Designation:** a number (`147`, `135`) or a letter (`E`, as in *Ligne E*). Always stored as text, never as an integer.
+- **Suffix / variant:** `147` and `147 D` are different routes.
+- **Color:** `147 Mena` (red) and `147 Manga` (blue) are different routes. Color combines with the suffix: Red 147 D, Blue 147 D…
+- **Branch symbol:** a line can have branches marked by a glyph, e.g. the epsilon-shaped `ε` branch of Line E runs a different route than the capital `E`.
+
+Model: a **line family** (e.g. "147", "E") groups several **line variants**. Each variant is one route with its own stable ID, stops, terminus, cooperative, fare and bus cap. The game, server and route editor always identify a route by the variant's ID, never by its number.
+
+#### Extensible variant marks
+
+Suffix, color and branch symbol are not hard-coded fields. They are **mark types** defined in a data file (a registry), so a new kind of variant can be added later without changing code or migrating data:
+
+- **Mark type registry:** each entry has a key (`suffix`, `color`, `branch`, …), a display label (Malagasy and French), a kind (`text`, `choice` from a list, or `symbol`), the allowed values for `choice` types (e.g. color: `mena`, `manga`, each with a display color), an optional icon, and its position in the display name.
+- **Variant data:** a variant stores its designation (text, required) plus a list of marks, each a `{type, value}` pair, e.g. `147` + `{suffix: "D"}` + `{color: "mena"}` → "147 D Mena".
+- **Adding a new kind** (say, a night service or an express mark) = adding one registry entry. Existing variants stay valid, since every mark is optional.
+- **Generated from the registry:** the route editor's form fields, the display name, the bus signboard and livery, filters and search. Code reads the registry and never switches on specific mark keys, except for optional special visuals (e.g. the color tinting the livery), which fall back to a plain text label for unknown types.
+- Unknown mark types in data (e.g. from a newer version) are kept and shown as text, never dropped.
+
+### Open design questions
+
+- **Pairing:** Can two players share one bus (driver + receveur)? Co-op pairing could be the heart of the game, but shouldn't be forced. Should an AI fill the missing role for solo players? Also open: matchmaking rules, what happens when a partner disconnects, how earnings are split.
+- **Role balance:** How to make the receveur as engaging as the driver (see Roles above).
+- **Line capacity:** If hundreds of players pick line 147, the route becomes a traffic jam of players. Cap the buses per line (set per line in the route editor), or spread new players across lines by how full each one is.
+- **Competition:** Rivalry between buses on the same line (racing for passengers), both inside a cooperative and across cooperatives. The route editor's overlap view shows where lines compete.
+- **Economy:** The real *versement* system, where the crew owes the bus owner a fixed daily sum and keeps the surplus. It creates daily pressure to hustle for every passenger. Progression loop: (1) work a line and pay the versement, (2) save the surplus, (3) buy your own bus (no more versement to an owner), (4) start your own cooperative and run your own lines.
+- **Economy values to tune:** fares per line, fuel prices, versement amounts, bus prices and running costs, player earnings (tracked in the economy dashboard, 7.9).
+- **Free vs member split** and **bonds** (see 1.2), **final server host** (see 1.3).
+- **Tuning:** exact fault rules and thresholds (1.7), upgrade effects (1.8), and every other value in 1.16, through playtesting.
+- **Art production:** the look depends on well-made 3D assets and Blender baking, which vibe coding can't fully do. Does the team have a 3D modeler, or do we plan around free and low-cost asset packs?
+
+## 1.2 Business model
+
+### Free-to-play + membership (decided 2026-12-09, details open)
+
+Model like RuneScape: the game is free to play with limits, and a cheap **membership** unlocks the rest. Free and member players share the **same world** (no separate servers), so the city stays crowded and free players see what membership offers.
+
+Proposed split (to tune):
+
+| | Free | Member |
+|---|---|---|
+| Roles | Driver and receveur | Same |
+| Cooperatives | Join one | Join, and found your own |
+| Lines | A few starter lines per cooperative | All lines and variants |
+| Progression | Earn money, pay the versement | Buy and own buses, run a fleet |
+| City | Core neighborhoods | Whole city; later other cities and the taxi-brousse |
+| Cosmetics | Basic earnable items; can buy from the store | Members-only earnable items too |
+
+Rules:
+
+- The free tier must be a real game, not a demo, so word of mouth works.
+- Membership unlocks **content and progression**, never raw power: a member's bus on the same line is not faster and does not earn more per passenger than a free player's.
+- Open: a RuneScape-style "bond" (membership bought with in-game money, after another player paid real money for it). It lets dedicated free players earn membership, but it effectively sells in-game money for real money, so decide carefully.
+
+### Membership pricing
+
+- About **4,000–5,000 Ar per month** (roughly 1 USD).
+- **Payment:** mobile money first (MVola, Orange Money, Airtel Money), since few players have bank cards. Card/Google Play as secondary options. Selling on the web avoids the Play Store's cut; an Android app sold through the Play Store must use Google Play billing for digital goods.
+- **Short passes:** players are used to buying phone data in daily/weekly bundles, so offer daily or weekly passes next to the monthly one (e.g. a weekly pass priced a bit above a quarter of the monthly).
+
+### Cosmetic microtransactions (decided 2026-12-09)
+
+- Cosmetics only, **never pay-to-win:** nothing that makes a bus faster, earns more or wins passengers.
+- Fits real taxi-be culture, where crews personalize their buses: paint jobs and liveries, names and slogans painted on the bus, stickers and decals, horns (including musical horns), interior music, curtains, seat covers, dashboard decorations, lights, receveur outfits, cooperative-wide liveries.
+- Sell items directly at a visible price. No loot boxes or random paid rewards.
+- Some cosmetics should also be earnable in-game, so non-paying players have goals too.
+- With a subscription on top, keep the store modest so it doesn't feel like paying twice.
+
+## 1.3 Server hosting (plan decided 2026-12-09, final host chosen by measurement)
+
+Idea: host the servers in Madagascar to minimize latency. Decision: don't commit to a host yet; follow the measure-then-choose plan below.
+
+- **For:** lower ping for players in Tana; possibly lower cost; local control.
+- **Risks:** power cuts (needs a UPS and generator), reliability of a single uplink, upload bandwidth, a static IP, DDoS protection, hardware failure, and someone available to fix it at any hour. Also check that traffic between Malagasy ISPs (Telma, Orange, Airtel) is routed locally; if it goes abroad and back, a local server loses its advantage for players on another network.
+- **Latency matters less than it seems:** with client prediction, an arcade driving game plays fine at moderate ping. Reliability and stability hurt more than distance.
+- **Plan (agreed):** keep the server code host-independent (Colyseus runs anywhere). Use a home/office server for development and closed tests. Before launch, measure real ping from phones on each operator to (a) a local server or local data center (colocation), and (b) the nearest cloud regions (e.g. South Africa, Europe). Then pick: local colocation for game rooms if it wins, with off-site database backups either way. Static assets (game files) go on a CDN.
+
+## 1.4 MVP: first playable version (decided 2026-12-09)
+
+- **A closed circuit**, not the real city yet: one loop of road with a few stops.
+- **Both roles:** driver and receveur, including manual fare collection.
+- **Basic economy:** fares, the daily versement, fuel.
+- **About 20 players** at once on one server.
+- **Functional passenger NPCs:** they wait, board, pay, and get off at their destination.
+
+The real Tana city, more lines and the rest of the systems below come after the MVP. The full task list is in `docs/roadmap.md`.
+
+## 1.5 Time and the day cycle (decided 2026-12-09)
+
+- **One game day lasts 1 real hour**, the same for everyone in a world.
+- Taxi-be don't run at night, so the night is a **short end-of-day phase**, not an idle period: **50 minutes of service** (roughly 05:00 to 21:00 game time, with dusk and headlights at the end), then **10 minutes of night** (21:00 to 05:00). All durations are config values (1.16).
+- **What happens at night:** buses return to their terminus or garage; the versement is settled; players repair and upgrade at shops, customize their bus, manage their cooperative and chat. Players who join at night start in the garage.
+- When the night starts, a bus on a run finishes it: passengers on board are dropped at their destinations, but no new ones board.
+- The versement is only due for days a player actually worked, never while they're offline.
+
+## 1.6 Fare collection and disconnects (decided 2026-12-09)
+
+- The receveur collects each fare **by hand**, passenger by passenger. Collected and uncollected passengers are tracked separately by the server.
+- **Closing the app or losing signal mid-run** depends on the rest of the crew:
+  - **The other crew member is still connected:** an **AI takes over the disconnected role** right away, so the partner keeps playing. The player gets their role back **whenever they reconnect, as long as the run is still going** (no time limit). No refunds are needed, since the bus keeps running.
+  - **Nobody in the crew is connected** (solo player, or both dropped): the server pulls the bus over and stops it, and a **grace period of 1 minute** (config value, 1.16) starts. If a crew member reconnects within it, the run continues as if nothing happened. If not, the bus is **emptied**: every passenger who already paid is **refunded** from the crew's earnings, passengers who hadn't paid leave without paying, and the bus is parked. The grace period is only this cooldown before refunds.
+- Penalties and fines are tied to the account, so closing the app never avoids them.
+- The AI crew member is the same one that fills the empty role for solo players (Phase 3 in the roadmap). Until it exists (MVP), every disconnect uses the pull-over-and-refund path.
+
+## 1.7 Accidents, police, fines and bribes (decided 2026-12-09, tuning open)
+
+- **Collisions are real, with penalties** instead of ghost buses. Crashes between players and with NPC vehicles both count.
+- **Fault is based on traffic law** (Madagascar's road rules, simplified for the game). The server keeps a short rolling record of every vehicle's last few seconds (position, lane, speed, signals, traffic lights) and, after a crash, checks it for offenses: speeding just before the impact, being out of place (wrong lane, wrong way, on the sidewalk), running a red light, failing to give way, hitting a vehicle from behind. Fault can be shared, as a percentage per vehicle, and fines follow that split. Exact rules and thresholds are config values (1.16).
+- **NPC driver profiles, not an "outlaw" verdict flag:** each NPC vehicle gets a hidden driving profile (careful, normal, reckless) that sets how often it speeds, cuts lanes, runs red lights or stops abruptly. That makes traffic feel like Tana and means accidents aren't always the players' fault. But the profile **only drives behavior**: fault is always judged from what actually happened in the record, never from the profile, so a reckless driver who obeyed the law in that moment isn't blamed, and a careful one who broke it is.
+- **Players have no profile;** their record is their actual behavior. Option for later: a police record of past offenses that makes cops stricter with repeat offenders.
+- **Police:** NPC cops patrol the city and man checkpoints. A cop who witnesses an accident or an offense (crash, speeding, overloading, stopping where it's forbidden) stops the responsible bus and **fines** the crew.
+- **Damage** to the bus also costs repairs (see 1.8).
+- **Bribing:** the crew can try to bribe a cop instead of paying the fine. It **doesn't always work** and depends on the cop: each cop has a personality (honest, open to bribes, greedy) that players can't see for sure. Cops are fairly inclined to accept: **on average 70–80% of bribes are accepted**. Default split (all config values, 1.16): honest cops (10% of cops) accept 20%, normal cops (70%) accept 80%, greedy cops (20%) accept 90% but ask for more; that averages about 76%. Offering too little lowers the chance. A refused bribe costs more than the fine would have.
+- Tone: authentic to daily life in Tana, treated lightly, never glorified.
+
+## 1.8 Bus simulation and shops (decided 2026-12-09)
+
+- **Fuel:** buses use fuel and must refuel at stations; fuel is a major running cost.
+- **Wear and breakdowns:** parts wear with use; worn parts make breakdowns more likely (stalling, flat tire, overheating). A broken-down bus loses time and passengers.
+- **Damage and repairs:** crashes damage the bus; repairs cost money.
+- **Shops:** garages and parts shops sell **replacement parts** and **upgrades** for in-game money only.
+- **Upgrades stay fair:** they mainly improve reliability, fuel efficiency, comfort and capacity, with only small effects on speed, so a wealthier player can't simply outrun everyone on a line. Upgrades are never sold for real money.
+- **Who pays:** owners of a bus pay its upkeep. A crew renting a bus from an (NPC or player) owner pays for damage they cause and for fuel; the owner handles normal wear.
+- These are the economy's **money sinks**, which keep in-game money from inflating.
+
+## 1.9 City life: traffic, police and weather (decided 2026-12-09)
+
+- **NPC traffic:** cars and motorbikes (and later other local vehicles), plus pedestrians around stops and markets. Traffic jams are part of the gameplay.
+- **Patrolling police** (see 1.7).
+- **Weather:** rain, fog, wind and thunderstorms. **No snow** (Madagascar has none). Rain makes roads slippery and can flood low-lying streets in the rainy season; fog is thick on Tana's hills in the morning.
+- **Seasons:** a rainy season and a dry season change how often each weather appears.
+- **Day-night lighting** follows the day cycle (1.5).
+
+## 1.10 Communication and moderation (decided 2026-12-09)
+
+- **Text chat:** world/local, crew and cooperative channels.
+- **Quick phrases:** one-tap messages (in Malagasy and French), light on data and usable while driving.
+- **Proximity voice chat:** hear players near your bus. Opt-in, push-to-talk by default, low bitrate to save data, easy to mute per player.
+- **Moderation:** reporting, muting and blocking, word filter for text, admin tools in the server admin panel. Extra care because some players will be minors.
+
+## 1.11 Accounts and login (decided 2026-12-09)
+
+- Login with **phone number + SMS code**, **Google** or **Facebook**. A player can link several methods to one account.
+- Account recovery through any linked method.
+- One account per person as the rule; detect obvious multi-accounting.
+
+## 1.12 Sound (decided 2026-12-09)
+
+- **Procedurally generated sounds for now** (Web Audio synthesis): engines, horns, brakes, doors, rain, crowds.
+- **Easy to replace:** the game plays sounds by ID (e.g. `horn.default`, `engine.sprinter`). A sound manifest (data file) maps each ID to either a procedural generator with its settings or an audio file. Replacing a sound = adding the file and changing its manifest entry, with no code change.
+- Custom recordings (horns, receveurs shouting destinations in Malagasy, music) come later. Music licenses must be checked and recorded in `docs/credits.md`.
+
+## 1.13 Legal, names and payments (decided 2026-12-09)
+
+- **Fictional cooperatives:** no real cooperative names or logos.
+- **Fictional vehicles:** similar-looking to the real taxi-be models, so players recognize them, but not copies: no brand names, logos, badges or exact grilles and body shapes, to avoid trademark and design-right problems.
+- **Payments:** mobile money integration (MVola, Orange Money, Airtel Money) usually needs a merchant account and a registered company. Plan for: company registration, taxes, terms of service, privacy policy, and compliance with Madagascar's personal data protection law.
+
+## 1.14 Caching and updates (decided 2026-12-09)
+
+- Game files are cached in the browser (service worker / PWA), so returning players don't download them again.
+- Updates download only what changed (versioned, content-hashed files), keeping patches small.
+
+## 1.15 Analytics and crash reports (decided 2026-12-09)
+
+- Collect crash reports and basic analytics from day one: errors, performance (FPS, load times) per device, session length, where players drop off.
+- Light on data (batched, small payloads, sent on good connections when possible) and privacy-friendly: no more personal data than needed, explained in the privacy policy.
+
+## 1.16 Tunable values and config files (decided 2026-12-09)
+
+**No magic numbers.** Every number or setting someone might want to tune (durations, prices, odds, limits, speeds, thresholds) lives in a **config file**, never in code. Code reads values by name.
+
+- **Where:** `shared/config/`, one file per domain (e.g. `time.json`, `network.json`, `economy.json`, `police.json`, `traffic.json`, `weather.json`), each with a schema. The build and the server fail on missing or invalid values.
+- **Who reads what:** the server is authoritative and loads all of them; the client only gets the values it needs for display and prediction.
+- **Changing a value** = editing the file (and restarting the server). Later, the admin panel can edit live values.
+- Each value has a short comment or description in its schema: what it does, its unit and a sensible range.
+
+Initial defaults (to tune in playtests):
+
+| Value | Default | Config domain |
+|---|---|---|
+| Real duration of a game day | 60 min | time |
+| Service (day) phase | 50 min (05:00–21:00 game time) | time |
+| Night phase | 10 min (21:00–05:00 game time) | time |
+| Grace period before refunds (whole crew offline) | 1 min | network |
+| Players per room (MVP) | 20 | network |
+| Share of honest / normal / greedy cops | 10% / 70% / 20% | police |
+| Bribe acceptance: honest / normal / greedy | 20% / 80% / 90% | police |
+| Refused bribe penalty | fine × 1.5 (proposal) | police |
+| Share of careful / normal / reckless NPC drivers | to tune | traffic |
+
+## 1.17 Server architecture and database (decided 2026-12-09)
+
+### Language
+
+**TypeScript on Node.js**, the same language as the client:
+
+- The `shared/` package (types, config, line data, game rules, fault rules) runs unchanged on client and server, avoiding "client and server disagree" bugs.
+- Rapier physics has a JavaScript/WebAssembly build (with a deterministic version), so the server's authoritative driving and the client's prediction use the same code.
+- Node handles rooms of 20–100 players well. If one part becomes too slow (e.g. city-wide NPC traffic), only that part is rewritten in Rust compiled to WebAssembly.
+
+### Architecture
+
+- **Start as one modular server process** (MVP and early phases), built from the roadmap modules. Simple to run, debug and host; modules talk through interfaces, so splitting later is easy.
+- **Split into services when the player count needs it:**
+
+| Service | Job |
+|---|---|
+| Game servers (Colyseus rooms) | Live simulation, one room per city area. In memory, authoritative, fixed tick rate (e.g. 20 per second, config value). Clients send inputs; the server sends back only what changed. |
+| API server (HTTP) | Login, accounts, profiles, store, payment notifications. Holds no game state, so it scales easily. |
+| Background jobs | Payment checks, daily economy tasks, analytics. |
+| Voice server | Proximity voice chat on a separate open-source, self-hostable voice server (e.g. LiveKit), kept off the game servers. |
+| CDN | Game files. |
+
+- **Everything runs in Docker containers**, so the same setup works on a local Malagasy server or in the cloud (fits the hosting plan in 1.3).
+
+### Database
+
+- **PostgreSQL** for everything permanent: accounts, cooperatives, buses, money, fines, purchases, cosmetics. The data is relational, money needs reliable transactions, and it's free, mature and self-hostable.
+- **Drizzle** as the TypeScript database library: light, type-safe, with migrations tracked in the repo.
+- **Redis**, added when there is more than one game server: online presence, matchmaking across servers, sessions, chat between rooms (Colyseus supports it natively).
+- **MVP:** the server can keep everything in memory; PostgreSQL arrives with accounts (M15, Phase 3), or earlier in Docker if the economy should write to the ledger from the start.
+
+### Money and persistence rules
+
+- **Money is a ledger:** every change is a row in an append-only transactions table (fare, versement, fuel, fine, bribe, refund, repair, purchase). A balance is the sum of its rows; rows are never edited or deleted, only corrected by new rows.
+- **Money is stored as whole ariary (integers)**, never as decimals.
+- **Rooms keep live state in memory but write important events to the database immediately:** payments, fines, purchases, bus ownership. A server crash can lose a bus's position, never money.
+
+## 1.18 Security (decided 2026-12-09)
+
+No architecture is secure by itself; security comes from specific protections, kept up to date. Assume everything on the player's device is visible and can be modified (web game code is public), and never rely on hiding or scrambling it.
+
+| Threat | Protection |
+|---|---|
+| **Cheating from the client** | Authoritative server: the client only sends inputs, never results. The server validates every input (speed and position limits, passenger really on board, receveur close enough, actions per second) and rate-limits messages. |
+| **Login abuse** | SMS codes: short lifetime, few attempts, then lockout. Limits per number, IP and device against SMS pumping (fraud that runs up SMS costs), plus a cost alert with the SMS provider. Google/Facebook as a second login method against SIM swap, and a fresh login before sensitive actions (transferring buses or money). No stored passwords; session tokens are hashed, expire and can be revoked. |
+| **Payment fraud** | Never trust the client's "I paid": membership and items are granted only after the server confirms the payment with the provider. Verify the signature of every payment notification; handle each payment ID only once. Combined with the ledger, every ariary is traceable. |
+| **Economy exploits and bots** | Bots, multi-accounts, gold farming and real-money trading are expected. Automatic alerts on the ledger (impossible earnings, money moving between linked accounts), admin tools to freeze accounts and roll back. |
+| **Server attacks (DDoS)** | A DDoS protection service or proxy in front of the game and API servers (biggest risk for a local server; part of the hosting decision). Only the game and API servers are reachable from the internet; PostgreSQL, Redis and internal services never are. HTTPS/WSS everywhere. |
+| **Data theft and loss** | Parameterized queries only (Drizzle), never SQL built from strings. A database user per service with only the access it needs. Encrypted, off-site backups, tested by actually restoring them. Minimal personal data (data protection law). |
+| **Malicious text** | Chat and every player-written text (bus names, slogans, cooperative names) is validated, length-limited, filtered, and always shown as plain text, never as HTML. |
+| **Admin and studio access** | Two-factor login, access only through a VPN or allowed addresses, a log of every admin action. |
+| **Supply chain** | Locked dependency versions (lockfile), automated vulnerability checks in CI, secrets only in `.env` files and the host's secret storage. |
+| **Unknown gaps** | An external security review or penetration test of login, payments and admin before the open beta. Monitoring and alerts: error spikes, login spikes, unusual money movements. |
+
+## 2. Platform and engine
+
+- Most Malagasy players are on mobile, often low-end Android with expensive data and unstable connections.
+- **Choice:** Three.js, web-first, with no install needed. One codebase for PC and mobile, and later an Android wrapper (Capacitor).
+- Rejected or alternative options:
+  - Unity: good tools and native Android, but heavy web builds and harder to vibe code. It's the fallback if native performance becomes critical.
+  - Unreal: too heavy for low-end phones.
+  - Godot: heavy web export on mobile.
+  - Babylon.js: a valid alternative, but Three.js has a larger community.
+- **Why Three.js is enough:** it's a rendering library, not a full engine, but most of the heavy work (city generation, building assembly, light baking, compression) runs beforehand in scripts and Blender. Three.js only displays the finished result. It's also all code, which suits a project vibe coded with Claude, and it has the largest community and most examples.
+- Three.js lacks a visual editor. Blender acts as the level editor, plus custom web tools.
+- If Unity ever becomes necessary, the data pipeline and art carry over.
+- **Server:** authoritative (game state can't be cheated from the client), one room or cluster per city area or region. Regional servers, one per city/region, rather than one giant world; this matches reality, since each city has its own lines and cooperatives.
+
+### Stack
+
+| Layer | Choice |
+|---|---|
+| Language | TypeScript everywhere (client, server, tools), with shared types |
+| Repo layout | One repo: `shared/` (types, schemas, game rules), `client/`, `server/`, `tools/` |
+| Code quality | ESLint + Prettier; automated tests per module |
+| Rendering | Three.js (WebGPU + WebGL fallback) |
+| Physics / driving | Rapier (arcade-style driving) |
+| City generation | Node.js scripts (OSM, Open Buildings, DEM) |
+| Art / baking | Blender |
+| Asset compression | glTF-Transform (KTX2, meshopt/Draco) |
+| Multiplayer | Colyseus on Node.js, authoritative server |
+| UI | HTML/CSS overlays, touch controls |
+| Android app | Capacitor (later) |
+| Database | PostgreSQL + Drizzle; Redis when scaling to several game servers (1.17) |
+
+### Network constraints
+
+- Tolerate lag (client prediction), reconnect smoothly (a driver who loses signal must not wreck the bus), keep traffic lean (mobile data is expensive).
+- Small initial download (< 20–30 MB). Optional HD packs for players on good connections.
+
+## 3. Visuals: semi-realistic, low resource
+
+- Target look: semi-realistic and beautiful, with strong lighting and atmosphere, at low resource cost. The mood to aim for: a dusty Tana sunset over the hills.
+- The key is to **bake** the lighting rather than compute it live, as most good-looking mobile games do.
+- Lighting **baked** in Blender (lightmaps, AO). Light probes, fog, gradient sky, golden-hour color grading.
+- PBR materials (worn paint on buses, dusty roads, wet asphalt).
+- Real-time shadows only near the player's bus. Headlights at night.
+
+### Optimization techniques
+
+- InstancedMesh / BatchedMesh for repeated objects
+- LOD + impostors for distant hills and buildings
+- KTX2 textures, meshopt/Draco geometry, texture atlases
+- Chunked city streaming along routes
+- Frustum culling + occlusion by hills and buildings
+- Adaptive resolution and quality presets (Low/Medium/High); quality drops automatically when the frame rate falls
+- WebGPU renderer gives stronger phones a boost, with WebGL fallback for the rest
+- Textures, not models, are the main cost for download size and memory: careful resolutions, atlases, and high-quality textures as an optional download
+
+## 4. World scale: Tana first, then the country
+
+- Data-driven world built from OSM, not hand-placed.
+- Procedural buildings from a modular kit; hand-made landmarks.
+- Tile-based chunk streaming.
+- **Floating origin** from day one (Madagascar is about 1,600 km long, so float precision becomes a problem).
+- Regional servers, one per city/region.
+- Expansion: each city is its own zone with its own lines and cooperatives, connected by intercity routes (taxi-brousse as a second vehicle type and career, e.g. a long drive down the RN7 to Fianarantsoa). Intercity roads can be simplified compared with cities.
+- Real limits: content (making each city recognizable), server cost as the player count grows, download size. All grow step by step, so they're paid for as the game succeeds.
+
+## 5. Map data sources
+
+- **Building footprints:** OpenStreetMap + Google Open Buildings (open license, covers Madagascar).
+- **Building heights:** Open Buildings 2.5D Temporal dataset (about 4 m effective resolution, 2016–2023).
+- **Terrain:** Copernicus DEM (about 30 m). Tana's hills matter.
+- **Roads / routes:** OpenStreetMap (some taxi-be lines may already be mapped; check).
+- **Street reference:** Mapillary street-level photos + our own photos (reference only unless the license allows direct use).
+- **Forbidden as game content:** Google Maps / Photorealistic 3D Tiles (terms ban extraction, derived content and offline use). Bing and Esri imagery are similar. They may be viewed on screen as reference only (e.g. BlenderGIS basemaps), never baked into shipped textures.
+- Check licenses before shipping (OSM ODbL: attribution + share-alike on the data itself; doesn't affect game code).
+
+### Generation pipeline
+
+1. Node.js scripts read OSM, Open Buildings and DEM data. **These scripts are the source of truth for the city.**
+2. Footprints + heights + terrain become 3D blocks, dressed procedurally with Malagasy-style façades, roofs, balconies and colors. The data supplies the shape; the art supplies the look, since raw data alone looks flat up close.
+3. Blender (with BlenderGIS as a helper) is used for landmarks, the modular kit and light baking.
+4. glTF-Transform compresses everything and exports it for Three.js.
+
+Because generation is scripted, fixing one bug or changing one style regenerates the whole city (or later the country) with one command.
+
+## 6. Building appearance
+
+No dataset exists for the appearance of Tana's buildings. Plan:
+
+1. **Modular kit by Tana building style:**
+   - red-brick highland houses (*trano gasy*) with wooden balconies, columns, steep roofs
+   - colonial buildings (Analakely, Haute-Ville)
+   - concrete blocks with ground-floor shops
+   - tin-roof houses in low-lying neighborhoods
+   - market stalls / Analakely pavilions
+
+   Each style has a set of parts: walls, windows, doors, balconies, roofs, signs. A script assembles buildings from footprint + height, picks the style by neighborhood, and varies color, wear and details. A few dozen well-made parts can produce thousands of unique-looking buildings.
+2. **Photos:** Mapillary street-level photos for reference (check the license). Our own photos of façades, walls, rust and painted signs make the best textures and give the game its authentic feel.
+3. **Scans** (RealityScan, Polycam, KIRI Engine, phone photogrammetry) only for landmarks and props: the Rova, the train station, Analakely stairs, a real taxi-be, market props, the Lake Anosy area. Raw scans are simplified and their detail baked into textures on lighter models for mobile.
+
+## 7. Tools
+
+One internal web app with a login (working name: **Taxi-be Studio**), with modules that share a map component (MapLibre GL / Leaflet + OSM) and a 3D preview component (Three.js, the same renderer as the game). Plus command-line scripts for the build pipeline. Every tool saves **data** (JSON/GeoJSON) into the repo or database; the build scripts turn that data into game files. (Tool list decided 2026-12-09.)
+
+### 7.1 Line and route editor (first tool)
+
+- Create line families and variants; form fields are generated from the mark type registry (see 1.1), and the registry itself is editable here.
+- Draw routes on the map, snapped to the road graph. Place and name stops (*arrêts*), set the terminus at each end.
+- Set cooperative, fare and bus cap. Show several lines at once to see where they overlap and compete.
+- **Create new routes and stops** from scratch, not only edit or import existing ones, e.g. when ground checks find a line or stop that's missing from the data, or for new lines.
+- Import existing OSM bus routes if mapped. Export GeoJSON, read by the game and the server.
+- Real routes need checking on the ground: OSM will be incomplete, so someone verifies each line's actual path and stops.
+
+### 7.2 Bus livery editor
+
+Blender plus image files do most of the work, but a small tool is still worth having:
+
+- **Blender:** one model per vehicle type (Mercedes Sprinter, Renault, Peugeot…), each with a clean UV layout and base textures (body, glass, wheels, interior, wear/dirt).
+- **Liveries as layers, not one painted texture per bus:** base paint → cooperative livery → line signboard and colors → decals and cosmetics → wear and dust. The game combines the layers on the phone into one texture.
+- **Why:** hundreds of line × cooperative × cosmetic combinations would each need a full texture if painted by hand. Layers keep the download small, and the signboard is generated automatically from the line's data (designation, Mena/Manga color, symbol).
+- **The tool:** a 3D preview of the bus where you pick layers, place decals and see the result, then save it as a small JSON recipe.
+- The in-game customization screen (for cosmetics) reuses the same layer system, so the tool also serves as the editor for store items.
+
+### 7.3 City and building style editor
+
+Goal: every building looks the same for every player, without hand-assigning a texture to each of Tana's buildings.
+
+- **Deterministic by default:** each building has a stable ID (from OSM or the Open Buildings dataset). The generator picks its style, palette, texture set and details from the neighborhood style plus a random seed derived from that ID. Same ID → same look, everywhere, with no stored data.
+- **Neighborhood style zones:** paint areas on the map (e.g. colonial in Haute-Ville, tin roofs in low-lying areas) with their style mix and color palette.
+- **Per-building overrides:** click a building in the map or 3D preview and pin its style, texture set, colors or signage, or replace it with a hand-made landmark model. Overrides are saved by building ID, with the footprint's position as a fallback, because IDs can change when map data is updated.
+- **Also here:** placing landmarks and props on the terrain, and fixing bad footprints or heights.
+- The build script bakes the result into the city chunk files. Players download finished chunks, so everyone sees the same city and the phone doesn't compute any of it.
+
+### 7.4 Texture library
+
+- Catalog of the texture pool: tag each texture by style, material (brick, plaster, tin, wood…), color and neighborhood, with a preview.
+- Turn our own façade photos into tileable, compressed game textures (crop, make seamless, resize, KTX2).
+- The building and livery editors pick textures from here, so nothing is referenced by file path by hand.
+
+### 7.5 Road network editor
+
+OSM data for Tana's roads is incomplete for driving: lanes, one-way streets, road surface (paved, dirt), traffic lights, speed, turn restrictions, stairs and footpaths. This tool fixes the road graph that routes snap to and that NPC traffic and pathfinding use. It can live in the same map module as the route editor.
+
+### 7.6 City viewer
+
+Fly or drive through the generated city in the browser. Click any object to see its ID, style, source data and overrides (and jump to the editor). Toggle LOD levels and show performance stats (draw calls, triangles, memory) per chunk.
+
+### 7.7 Asset pipeline and budget checker (command line)
+
+Runs glTF-Transform on every model and texture, then checks budgets: triangles per model, texture sizes, file size per chunk, total initial download (< 20–30 MB). The build fails when something goes over budget, so mobile limits are enforced automatically.
+
+### 7.8 Load and network tester (command line)
+
+Simulates hundreds of bot players connecting to a Colyseus server, with fake lag, packet loss and disconnects, to test the server under load and on Malagasy-style unstable connections before real players do.
+
+### 7.9 Later
+
+- **Passenger demand editor and heatmap:** where and when NPC passengers appear, and where they go.
+- **Economy dashboard and simulator:** fares, fuel, versement, bus prices, earnings; simulate a week of play to check balance before changing live values.
+- **Store and cosmetics catalog:** items, prices, members-only and earnable flags (uses the livery layers).
+- **Server admin panel:** live map of all buses and players, moderation, cooperative management.
+- **Translation table:** game text in Malagasy and French.
+
+### 7.10 Suggested order
+
+1. Line and route editor (with the road network fixes it needs).
+2. City generator + city viewer.
+3. Texture library + city and building style editor.
+4. Bus livery editor.
+5. Asset budget checker (as soon as real assets exist) and load tester (before multiplayer scales up).
+6. The rest when their game systems are built.
+
+### BlenderGIS
+
+Useful as a side tool: quick prototyping of a neighborhood (OSM + terrain) to feel density and hills, an accurate base for modeling landmark areas, bringing terrain into Blender for baking.
+Not the main pipeline: it's manual, not repeatable, OSM-only heights (mostly missing in Tana), and its basemap imagery has license issues (on-screen reference only). It's a community add-on: check that it works with our Blender version.
+
+## 8. Roadmap
+
+The full task list is in `docs/roadmap.md`, **grouped by module** (M1–M28) so each person can own a module and work without merge conflicts. Each task has a phase tag: P0 foundations, P1 MVP (1.4), P2 first real neighborhood and route editor, P3 core MMO systems, P4 progression and business, P5 later.
+
+Module rules (decided 2026-12-09): one owner per module at a time; a module only edits its own folders (e.g. `shared/police/`, `server/police/`, `client/police/`); modules use each other only through their `index.ts`; config, translations, sounds and data are per-module files discovered automatically, so no central list is edited by several modules; Core (M2) is the only shared hotspot and changes there are agreed first.
+
+**Interfaces first** (decided 2026-12-09): M1 sets up the repo, then M2 publishes its interfaces as typed stubs, and each module defines its own `index.ts` interface before implementing it. Each module lists what it **needs to start** (usually M1 and other modules' interfaces) separately from what it **needs to test in-game**. Every code module has a **sandbox** (a small test page or script running it alone with fake inputs), so most modules can be built and tested in parallel after the first week or so.
+
+### Working conventions
+
+- Keep mobile performance and download size (< 20–30 MB initial) in mind for every feature.
+- Scripts are the source of truth for the generated city; Blender is for landmarks, the kit and baking.
+- Respect data licenses (OSM ODbL attribution and share-alike).
+- The code is vibe coded with Claude.
+- The full development rules (modularity, no bandage fixes, tests, data schemas, security, dependencies, translations, credits, commits, feature log) are in `CLAUDE.md` under "Development rules" (decided 2026-12-09).
+
+## Glossary
+
+| Term | Meaning |
+|---|---|
+| Taxi-be | Shared minibus on a fixed city line ("big taxi"). |
+| Taxi-brousse | Long-distance bush taxi between cities. |
+| Receveur | Conductor: calls destinations, packs passengers, collects fares. |
+| Kaoperativa | Cooperative that operates taxi-be lines. |
+| Versement | Fixed daily sum the crew owes the bus owner. |
+| Arrêt | Bus stop. |
+| Mena / Manga | Red / blue: colors that distinguish variants of the same line number. |
+| Line family / variant | A family groups routes sharing a designation (147, E); each variant is one specific route (e.g. 147 D Mena). |
+| Membership | Paid tier unlocking content on top of the free game. |
+| Trano gasy | Traditional red-brick highland house. |
+| Tana | Short name for Antananarivo. |
+| Floating origin | Keeping the 3D world centered on the player to avoid precision errors over large distances. |
+| Lightmap | Texture holding pre-computed (baked) lighting. |
+
+## References
+
+- Google Map Tiles API policies: https://developers.google.com/maps/documentation/tile/policies
+- Google Photorealistic 3D Tiles FAQ: https://mapsplatform.google.com/resources/blog/commonly-asked-questions-about-our-recently-launched-photorealistic-3d-tiles/
+- Open Buildings dataset: https://blog.google/products-and-platforms/products/maps/google-open-buildings-dataset/
+- Open Buildings 2.5D Temporal: https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_Research_open-buildings-temporal_v1
