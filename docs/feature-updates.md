@@ -25,6 +25,13 @@ Template:
 
 ## Log
 
+### 2026-12-10: Generated test city as the default driving level
+- **Type:** Added
+- **Commit:** pending
+- **Author:** NyAvoKevin (with Claude)
+- **Area:** `shared/src/city/` + `shared/config/client/city.json` (M20), `client/src/driving/` (M4)
+- **What changed:** A seeded street-grid city (blocks with kerbs, box buildings, parks, lane marks, edge walls) generated from config, drawn in a few merged meshes with box colliders, opens by default; the Godot test track stays available with `?level=test-track`. The driving template now takes a level builder.
+
 ### 2026-12-10: Test track: van handling fixed with Vehicle Fundamentals formulas
 - **Type:** Modified
 - **Commit:** a3094c0

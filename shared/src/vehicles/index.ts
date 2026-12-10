@@ -1,6 +1,6 @@
 // Public interface of the vehicles module (M4, shared part): vehicle data types, driving config,
 // events and the driving rules (pure functions, so the server can run the same rules later).
-export { DRIVE_ACTIONS, type DriveAction } from './actions.ts';
+export { DRIVE_ACTIONS, DRIVING_LEVELS, type DriveAction, type DrivingLevel } from './actions.ts';
 export type { VehicleSpec } from './data.schema.ts';
 export { drivingConfig, type DrivingConfig } from './config.ts';
 export {

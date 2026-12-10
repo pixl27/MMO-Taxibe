@@ -2,7 +2,7 @@
 // Per-vehicle values live in the vehicle data (shared/data/vehicles/); these are the rules and
 // settings common to every vehicle. Each value says what it does and its unit (rule 11).
 import { defineConfigSchema, z } from '../schema.ts';
-import { DRIVE_ACTIONS } from './actions.ts';
+import { DRIVE_ACTIONS, DRIVING_LEVELS } from './actions.ts';
 
 const vec3 = z.tuple([z.number(), z.number(), z.number()]);
 const positive = z.number().positive();
@@ -13,6 +13,9 @@ const keyCodes = z
   .describe('KeyboardEvent.code values, e.g. "KeyW", "ArrowUp".');
 
 export const drivingConfigSchema = z.strictObject({
+  defaultLevel: z
+    .enum(DRIVING_LEVELS)
+    .describe('Level opened when the page URL has no valid ?level=.'),
   testTrack: z.strictObject({
     levelUrl: z
       .string()

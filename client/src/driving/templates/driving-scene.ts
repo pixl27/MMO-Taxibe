@@ -1,7 +1,7 @@
 // Template: how a driving scene is put together, without saying which level or vehicle.
 // Level + player vehicle + camera + input, one physics world, and the events other modules
 // follow (telemetry for the HUD and sounds, hits, touch controls).
-import { Vector3 } from 'three';
+import { Vector3, type Scene } from 'three';
 import {
   driveControl,
   vehicleImpact,
@@ -17,16 +17,17 @@ import { attachKeyboard } from '../molecules/keyboard-source.ts';
 import { attachLook } from '../molecules/look-input.ts';
 import type { Pose, VehicleControls } from '../molecules/vehicle-body.ts';
 import { createChaseCamera, type RayHit } from '../organisms/chase-camera.ts';
-import { createLevel } from '../organisms/level.ts';
+import type { Level } from '../organisms/level.ts';
 import { createVehicle, type VehicleModels } from '../organisms/vehicle.ts';
-import type { GLTF, RenderWorld } from '../../render/index.ts';
+import type { RenderWorld } from '../../render/index.ts';
 
 export interface DrivingSceneParts {
   readonly render: RenderWorld;
   readonly world: RAPIER.World;
   readonly events: EventBus;
   readonly cfg: DrivingConfig;
-  readonly level: { readonly model: GLTF; readonly offroadPrefixes: readonly string[] };
+  /** Builds the level in this scene's render scene and physics world. */
+  readonly level: (scene: Scene, world: RAPIER.World) => Level;
   readonly vehicle: {
     readonly spec: VehicleSpec;
     readonly models: VehicleModels;
@@ -42,7 +43,7 @@ export interface DrivingScene {
 
 export function createDrivingScene(p: DrivingSceneParts): DrivingScene {
   const { render, world, events, cfg } = p;
-  const level = createLevel(p.level.model, render.scene, world, p.level.offroadPrefixes);
+  const level = p.level(render.scene, world);
   const vehicle = createVehicle({
     world,
     scene: render.scene,

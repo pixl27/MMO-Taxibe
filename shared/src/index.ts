@@ -10,3 +10,4 @@ export * from './vehicles/index.ts';
 export * from './render/index.ts';
 export * from './ui/index.ts';
 export * from './audio/index.ts';
+export * from './city/index.ts';

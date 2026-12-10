@@ -1,20 +1,14 @@
 // Page: the test track. The driving template filled with real content: the simple road level
 // from the Godot prototype, the van, and the spawn point from shared/config/client/driving.json.
-import { drivingConfig, type ConfigReader, type EventBus } from '@taxibe/shared';
-import type { AssetLoader } from '../../core/index.ts';
-import type { GLTF, RenderWorld } from '../../render/index.ts';
+import { drivingConfig } from '@taxibe/shared';
+import type { GLTF } from '../../render/index.ts';
 import { publicUrl } from '../atoms/asset-url.ts';
 import { createPhysicsWorld, initPhysics } from '../atoms/physics.ts';
 import { vehicleSpec } from '../atoms/vehicle-data.ts';
+import { createLevel } from '../organisms/level.ts';
 import { spawnPose } from '../organisms/vehicle.ts';
 import { createDrivingScene, type DrivingScene } from '../templates/driving-scene.ts';
-
-export interface PageContext {
-  readonly config: ConfigReader;
-  readonly assets: AssetLoader;
-  readonly events: EventBus;
-  readonly render: RenderWorld;
-}
+import type { PageContext } from './page-context.ts';
 
 export async function openTestTrack(context: PageContext): Promise<DrivingScene> {
   const cfg = context.config.get(drivingConfig);
@@ -32,7 +26,7 @@ export async function openTestTrack(context: PageContext): Promise<DrivingScene>
     world: createPhysicsWorld(cfg.physics),
     events: context.events,
     cfg,
-    level: { model: levelModel, offroadPrefixes: track.offroadMeshPrefixes },
+    level: (scene, world) => createLevel(levelModel, scene, world, track.offroadMeshPrefixes),
     vehicle: {
       spec,
       models: { body: bodyModel, wheel: wheelModel },

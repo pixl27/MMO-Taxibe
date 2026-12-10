@@ -237,8 +237,9 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 - [ ] P4 · Livery editor in the studio
 
 ## M20. City generation
-**Owns:** `tools/citygen/`, `data/city/` · **Needs to start:** M1, M2 interfaces · **Needs to test in-game:** M3 or M22 (to view the result) · **Owner:**
+**Owns:** `tools/citygen/`, `data/city/`, `shared/city/` · **Needs to start:** M1, M2 interfaces · **Needs to test in-game:** M3 or M22 (to view the result) · **Owner:**
 
+- [x] P1 · Generated test city (seeded street grid, blocks, buildings, parks) to test driving in streets (`shared/src/city/`, opened by M4)
 - [ ] P2 · Sandbox: generate a small test area and open it in a plain viewer
 - [ ] P2 · Import roads, terrain, footprints and heights for one neighborhood (e.g. Analakely)
 - [ ] P2 · Deterministic building looks from stable IDs + neighborhood styles, with overrides (7.3)

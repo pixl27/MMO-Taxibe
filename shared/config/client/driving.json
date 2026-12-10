@@ -1,4 +1,5 @@
 {
+  "defaultLevel": "test-city",
   "testTrack": {
     "levelUrl": "models/driving/test-track.glb",
     "vehicleId": "van",

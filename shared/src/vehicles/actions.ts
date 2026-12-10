@@ -10,3 +10,8 @@ export const DRIVE_ACTIONS = [
 ] as const;
 
 export type DriveAction = (typeof DRIVE_ACTIONS)[number];
+
+// The levels the driving module can open; `?level=<id>` in the page URL picks one.
+export const DRIVING_LEVELS = ['test-city', 'test-track'] as const;
+
+export type DrivingLevel = (typeof DRIVING_LEVELS)[number];
