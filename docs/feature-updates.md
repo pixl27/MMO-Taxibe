@@ -27,7 +27,7 @@ Template:
 
 ### 2026-12-10: Passengers: server NPCs and the test-city bus run side by side
 - **Type:** Modified
-- **Commit:** pending
+- **Commit:** f8eaac2
 - **Author:** MiradoRalafi (with Claude)
 - **Area:** `shared/src/passengers/`, `client/src/passengers/`, `server/src/passengers/`, `shared/config/client/passengers.json` (M7)
 - **What changed:** The server passenger NPCs and the test-city bus run (both M7, built in parallel) now live in one module: one config file with the `run`, `visuals` and `guide` sections plus `npcs` for the server simulation; `run.ts` and `simulation.ts` side by side (the simulation's passenger type is now `SimPassenger`); the client module runs the bus run and also reports the server's passengers (`organisms/synced-passengers.ts`). No behavior change.
