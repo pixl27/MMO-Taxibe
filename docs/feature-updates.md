@@ -27,7 +27,7 @@ Template:
 
 ### 2026-12-10: Passenger NPCs (M7)
 - **Type:** Added
-- **Commit:** pending
+- **Commit:** 51e9f1e (Networking part: ce8ece2, Lines part: abf87d6)
 - **Author:** MiradoRalafi (with Claude)
 - **Area:** `shared/src/passengers/`, `server/src/passengers/`, `client/src/passengers/`, `shared/config/client/passengers.json`; Lines: world origin and map-to-meters conversion (`shared/config/client/lines.json`); Networking: world features (other modules add state and per-step logic to the world room) and the client `roomJoined` event
 - **What changed:** Passengers appear along test line 0 Mena (at stops or anywhere on the route), board a bus that stops next to them with room, ask to stop near their destination and get off when the bus stops there (or at the next stop if it drives past). Each rider is paid or unpaid, ready for fare collection (M8); server events for boarding, stop requests, getting off and giving up. Until real buses exist, every player is a bus of line 0 Mena. Sandbox: `/src/passengers/sandbox/index.html`, offline with a scripted bus or online with your own dot.
