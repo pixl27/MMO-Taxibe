@@ -1,0 +1,27 @@
+# Networking, client part (M5)
+
+Connects the game to the server and predicts the local player. Overview, interface and config: `shared/src/networking/README.md`.
+
+## Inputs and outputs (events only)
+
+- **In:** `connectRequested { name }`, `disconnectRequested`, `moveIntentChanged { throttle, steer }` (kept until changed).
+- **Out:** `connectionStatusChanged` (`connecting`, `connected`, `dropped`, `reconnected`, `offline`, `failed` with a translation key), `playersRendered` once per frame while in a room (reused array: read it during the event).
+
+The game page loads the module but does not connect until something emits `connectRequested` (the main menu, M13).
+
+## Files
+
+| File | What it does |
+|---|---|
+| `module.ts` | Turns the events into a session; `createNetworkingModule({ openSession, location, now })` for tests |
+| `session.ts` | One room connection: join, reconnection settings, one input per server step, prediction (Colyseus `Predict`: reconciler for the local player, interpolation for the others) |
+| `endpoint.ts` | Server address: same host and port as the page, under the config path; WSS on HTTPS pages |
+| `sandbox/` | Sandbox page |
+
+## Sandbox
+
+Start the game server (`corepack pnpm --filter @taxibe/server start`) and `corepack pnpm dev:client`, then open http://localhost:5173/src/networking/sandbox/index.html. Click Connect, drive with W/A/S/D or the arrows. Open a second tab with another name: each tab shows its own player in blue (moves at once, predicted) and the other in red (smooth, slightly delayed). Stop and restart the server: the status shows the drop, then the reconnection attempts.
+
+## Tests
+
+`networking.test.ts`: endpoint rules, join error keys, the module with a fake session (connect once, input forwarded, players reported each frame, leave). The real connection is covered by the server's tests.

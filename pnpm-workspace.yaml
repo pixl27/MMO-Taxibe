@@ -3,3 +3,8 @@ packages:
   - client
   - server
   - tools/*
+
+# Packages whose install scripts may run. msgpackr-extract (native speed-up for
+# Colyseus message decoding) is optional; denied so installs stay script-free.
+allowBuilds:
+  msgpackr-extract: false

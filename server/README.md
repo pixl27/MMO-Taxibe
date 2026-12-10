@@ -16,6 +16,7 @@ Node 24 runs the TypeScript sources directly (type stripping), so there is no bu
 |---|---|
 | `src/index.ts` | Entry point: starts Core's bootstrap |
 | `src/core/` | Core (M2): bootstrap, environment, module discovery, room registry. See its README |
+| `src/networking/` | Networking (M5): Colyseus server, test room. See its README |
 | `src/<module>/` | One folder per feature module, registered by its `module.ts` |
 | `test/` | Package-level tests |
 | `Dockerfile` | Container image (also runs locally with Docker Compose from the repo root) |
@@ -36,4 +37,4 @@ CI's `docker` job builds the image and checks the container starts on every push
 
 ## Status
 
-Core's bootstrap (M2) is in place: the server validates its config, finds no feature modules yet and exits. Networking (M5) adds Colyseus. Sandbox: `pnpm --filter @taxibe/server sandbox:core`.
+Core (M2) and Networking (M5) are in place: the server validates its config and serves the test room on port 2567 (or `SERVER_PORT`) until stopped with Ctrl+C. Sandboxes: `pnpm --filter @taxibe/server sandbox:core` and `sandbox:networking`.

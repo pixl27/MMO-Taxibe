@@ -48,13 +48,14 @@ jobs:
         run: pnpm audit --audit-level high
 
   docker:
-    # Builds the server image with Docker Compose and checks that the container starts.
-    # Passes if, after the wait, the container is still running (a real server) or has exited
-    # with code 0 (the current skeleton, which prints a message and exits).
-    # When the server gets a health endpoint (M5), replace this with a health check.
+    # Builds the server image with Docker Compose, starts it and checks that the game server
+    # really listens: it must answer HTTP on its port (compose.yaml maps 2567, the default in
+    # shared/config/server/network.json). A running container alone is not enough: a server
+    # that never opens its port would pass that.
     runs-on: ubuntu-latest
     env:
-      STARTUP_WAIT_SECONDS: 10
+      STARTUP_WAIT_SECONDS: 20
+      SERVER_PORT: 2567
     steps:
       - uses: actions/checkout@v7
 
@@ -67,19 +68,22 @@ jobs:
       - name: Start server container
         run: docker compose up --detach server
 
-      - name: Check the container started
+      - name: Check the server answers on its port
         run: |
-          sleep "$STARTUP_WAIT_SECONDS"
-          id="$(docker compose ps --all --quiet server)"
-          status="$(docker inspect --format '{{.State.Status}}' "$id")"
-          code="$(docker inspect --format '{{.State.ExitCode}}' "$id")"
+          ok=0
+          for attempt in $(seq 1 "$STARTUP_WAIT_SECONDS"); do
+            if curl --silent --fail --output /dev/null "http://localhost:$SERVER_PORT/"; then
+              ok=1
+              break
+            fi
+            sleep 1
+          done
           echo "--- container logs ---"
           docker compose logs server
-          echo "--- status: $status, exit code: $code ---"
-          if [ "$status" = "running" ] || { [ "$status" = "exited" ] && [ "$code" = "0" ]; }; then
-            echo "Server container OK"
+          if [ "$ok" = 1 ]; then
+            echo "Server answers on port $SERVER_PORT"
           else
-            echo "Server container failed"
+            echo "Server did not answer on port $SERVER_PORT within $STARTUP_WAIT_SECONDS s"
             exit 1
           fi
 

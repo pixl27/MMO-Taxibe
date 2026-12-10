@@ -19,6 +19,7 @@ Code and data used by both the client and the server (and by tools): types, data
 | `src/<module>/` | One folder per feature module |
 | `src/schema.ts`, `src/node.ts` | Entry points `@taxibe/shared/schema` and `@taxibe/shared/node` |
 | `src/lines/` | Lines and routes (M6). See its README |
+| `src/networking/` | Networking (M5): wire formats, events, network config. See its README |
 | `config/client/`, `config/server/` | Config values, one JSON file per domain |
 | `data/<module>/` | Content data files (lines…), schemas in `src/<module>/data.schema.ts` |
 | `i18n/<module>/` | Translations, one file per language |
