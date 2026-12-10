@@ -18,7 +18,9 @@ export {
   type DisplayPart,
   type Translate,
 } from './display.ts';
+export { linesConfig, type LinesConfig } from './config.ts';
 export { distanceMeters, drivenPath, routeLengthMeters } from './route.ts';
+export { toLocalMeters, type LocalPoint } from './local-meters.ts';
 export {
   MARK_TYPES_FILE,
   allVariants,
