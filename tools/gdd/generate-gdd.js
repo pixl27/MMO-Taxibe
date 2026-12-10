@@ -127,7 +127,7 @@ const content = [
   new Paragraph({
     alignment: AlignmentType.CENTER,
     spacing: { before: 1200 },
-    children: [new TextRun({ text: 'Version 0.12 (draft)  ·  9 December 2026', size: 22 })],
+    children: [new TextRun({ text: 'Version 0.13 (draft)  ·  10 December 2026', size: 22 })],
   }),
   new Paragraph({
     alignment: AlignmentType.CENTER,
@@ -397,6 +397,9 @@ const content = [
       ['Night phase', '10 min (21:00–05:00)', 'time'],
       ['Grace period before refunds (whole crew offline)', '1 min', 'network'],
       ['Players per room (MVP)', '20', 'network'],
+      ['Server steps / state updates per second', '30 / 10', 'network'],
+      ['Seat held for a dropped player', '60 s', 'network'],
+      ['Player name length', '2–16 characters', 'network'],
       ['Share of honest / normal / greedy cops', '10% / 70% / 20%', 'police'],
       ['Bribe acceptance: honest / normal / greedy', '20% / 80% / 90%', 'police'],
       ['Refused bribe penalty', 'fine × 1.5 (proposal)', 'police'],
@@ -663,7 +666,7 @@ const content = [
       ['Service', 'Job'],
       [
         'Game servers (Colyseus rooms)',
-        'Live simulation, one room per city area. In memory, authoritative, fixed tick rate (config). Clients send inputs; the server sends only what changed.',
+        'Live simulation, one room per city area. In memory, authoritative, 30 steps per second (config). Clients send inputs; the server sends only what changed, 10 times per second.',
       ],
       [
         'API server (HTTP)',
@@ -678,6 +681,16 @@ const content = [
     ],
   ),
   gap(),
+  h3('Networking'),
+  ...bl([
+    '**Colyseus 0.18**, minimal packages, pinned (below 1.0, minor versions can break the protocol). Adds about 75 KB gzipped to the game.',
+    '**One origin:** the game reaches the server under `/net` on its own site. The HTTPS reverse proxy forwards it, so the page always talks WSS and the game server is never exposed directly.',
+    '**Authoritative fixed step:** one two-byte input per step (throttle, steering), clamped by the server, which applies one per step.',
+    '**Prediction:** the own bus moves at once and is corrected smoothly from the server; other players are drawn 150 ms in the past, interpolated.',
+    '**Reconnection:** a dropped player keeps the seat 60 s and the client retries on its own; crew rules on top come from Crews.',
+    '**Limits:** more than 120 messages per second or a message over 4 KB disconnects the client. Test login with a checked name until accounts exist.',
+    '**Open question:** a full room opens another copy of itself (like a second channel); decide whether to keep that, refuse players or queue them.',
+  ]),
   h3('Database'),
   ...bl([
     '**PostgreSQL** for everything permanent: accounts, cooperatives, buses, money, fines, purchases, cosmetics.',

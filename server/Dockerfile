@@ -20,6 +20,8 @@ COPY shared/src shared/src
 COPY shared/config shared/config
 COPY shared/data shared/data
 COPY server/src server/src
+# Game server port (shared/config/server/network.json defaultPort, or SERVER_PORT)
+EXPOSE 2567
 # Never run as root
 USER node
 CMD ["node", "server/src/index.ts"]

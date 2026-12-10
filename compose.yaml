@@ -8,3 +8,7 @@ services:
     env_file:
       - path: .env
         required: false
+    # Game server (WebSocket). Default from shared/config/server/network.json; in production
+    # only the HTTPS reverse proxy is public, never this port.
+    ports:
+      - '${SERVER_PORT:-2567}:${SERVER_PORT:-2567}'

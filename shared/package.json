@@ -16,6 +16,7 @@
     "sandbox:passengers": "node src/passengers/node/sandbox.ts"
   },
   "dependencies": {
+    "@colyseus/schema": "~5.0.52",
     "zod": "^4.6.7"
   }
 }

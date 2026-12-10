@@ -1,0 +1,15 @@
+{
+  "path": "/net",
+  "reconnect": {
+    "maxRetries": 15,
+    "minDelayMs": 200,
+    "maxDelayMs": 5000,
+    "minUptimeMs": 2000
+  },
+  "interpolationDelayMs": 150,
+  "correctionSmoothingMs": 100,
+  "testMover": {
+    "speedMetersPerSecond": 12,
+    "turnRadiansPerSecond": 1.8
+  }
+}

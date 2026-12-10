@@ -8,9 +8,16 @@
     "start": "node src/index.ts",
     "typecheck": "tsc --noEmit -p .",
     "test": "vitest run",
-    "sandbox:core": "node src/core/sandbox.ts"
+    "sandbox:core": "node src/core/sandbox.ts",
+    "sandbox:networking": "node src/networking/sandbox.ts"
   },
   "dependencies": {
+    "@colyseus/core": "~0.18.30",
+    "@colyseus/schema": "~5.0.52",
+    "@colyseus/ws-transport": "~0.18.5",
     "@taxibe/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@colyseus/sdk": "~0.18.10"
   }
 }

@@ -102,7 +102,7 @@ describe('discoverServerModules', () => {
     expect(modules.map((m) => m.id)).toEqual(['police']);
   });
 
-  it('finds no modules in the real server yet', async () => {
-    expect(await discoverServerModules()).toEqual([]);
+  it('finds the real server modules', async () => {
+    expect((await discoverServerModules()).map((m) => m.id)).toContain('networking');
   });
 });

@@ -90,15 +90,15 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 - [ ] P3 · Collision events with impact data (consumed by M11)
 
 ## M5. Networking
-**Owns:** `server/net/`, `client/net/` · **Needs to start:** M1, M2 interfaces · **Needs to test in-game:** M2, M4 (something to sync) · **Owner:**
+**Owns:** `shared/src/networking/`, `server/src/networking/`, `client/src/networking/` · **Needs to start:** M1, M2 interfaces · **Needs to test in-game:** M2, M4 (something to sync) · **Owner:** MiradoRalafi
 
-- [ ] P1 · Sandbox: two headless test clients moving dots through a room, with lag and drop simulation
-- [ ] P1 · Colyseus server, authoritative, one room for ~20 players
-- [ ] P1 · State sync, lean messages (mobile data)
-- [ ] P1 · Client prediction and reconciliation
-- [ ] P1 · Reconnection and connection events (connected, dropped, back) for other modules
-- [ ] P1 · Simple test login (replaced by M15)
-- [ ] P1 · Validate and rate-limit every client message; HTTPS/WSS only (1.18)
+- [x] P1 · Sandbox: two headless test clients moving dots through a room, with lag and drop simulation
+- [x] P1 · Colyseus server, authoritative, one room for ~20 players
+- [x] P1 · State sync, lean messages (mobile data)
+- [x] P1 · Client prediction and reconciliation (stand-in dot movement until M4's driving runs on the server)
+- [x] P1 · Reconnection and connection events (connected, dropped, back) for other modules
+- [x] P1 · Simple test login (replaced by M15)
+- [x] P1 · Validate and rate-limit every client message; HTTPS/WSS only (1.18) (TLS itself is set up on the reverse proxy when deploying)
 - [ ] P3 · Redis for presence, matchmaking and sessions across several game servers (1.17)
 - [ ] P4 · Split into services when needed: game servers, API server, background jobs (1.17)
 

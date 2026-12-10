@@ -67,6 +67,13 @@ Template:
 - **Area:** `client/src/render/` (M3), `client/src/driving/` + `shared/src/vehicles/` + `shared/data/vehicles/` (M4), `client/src/ui/` (M13), `client/src/audio/` + `shared/src/audio/` + `shared/data/audio/` (M14), `tools/assets/` (M24), `assets/` (M26)
 - **What changed:** The game page now opens a drivable test track: the simple road level and minibus of the Godot driving prototype (city maps not ported), rendered with Three.js (WebGPU, WebGL fallback) and driven with Rapier ray-cast wheels plus arcade assists. Chase, cab and far cameras with mouse or finger look; HUD, phone touch controls, keyboard help and loading screen in Malagasy and French; procedural engine, turbo, tyre, road and impact sounds played by id through a sound manifest. Vehicles, driving, rendering, UI and audio values are data and config. New asset pipeline `pnpm assets` (meshopt + WebP: 12.7 MB of models down to 2.3 MB). Client feature modules follow Atomic Design (atoms, molecules, organisms, templates, pages). Fixed a steering bug carried over from the prototype: the first turn-in step from centre used the faster return speed.
 
+### 2026-12-10: Networking (M5)
+- **Type:** Added
+- **Commit:** a1a28ca (Core part: 1f67c3e)
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `shared/src/networking/`, `server/src/networking/`, `client/src/networking/`, `shared/config/*/network.json`, `shared/i18n/networking/`; Core: modules loaded at client start, `MS_PER_SECOND`
+- **What changed:** Colyseus game server with one test room (about 20 players): authoritative fixed step (30/s), state sent 10 times per second, two-byte inputs, clamped and rate-limited. Simple test login (validated player name). Client prediction of the own player with smooth server corrections; other players interpolated. Dropped players keep their seat for 60 s and the client reconnects on its own. Connection events for other modules on both sides. The game page reaches the server under `/net` on its own origin (HTTPS → WSS). Sandboxes: a browser page with dots, and a headless script with two bots, lag and a dropped connection. Tests cover the protections (rate limit, message size, input bounds, seat timeout). CI's Docker job now checks that the server answers on its port, not only that the container runs.
+
 ### 2026-12-09: Lines and routes data (M6), data files in Core
 - **Type:** Added
 - **Commit:** e9016b8

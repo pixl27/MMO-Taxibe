@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Networking sandbox</title>
+    <style>
+      body {
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        margin: 16px;
+        background: #f4f4f4;
+        color: #222;
+      }
+      canvas {
+        background: #fff;
+        border-radius: 6px;
+        display: block;
+        margin: 8px 0;
+        max-width: 100%;
+      }
+      button,
+      input {
+        margin-right: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Networking sandbox (M5)</h1>
+    <p>
+      Needs the game server: <code>corepack pnpm --filter @taxibe/server start</code>. Open this
+      page in two tabs to see two players. W/S or arrows: drive, A/D: turn. Developer page, not part
+      of the game.
+    </p>
+    <p>
+      <input id="name" value="Test" maxlength="16" /><button id="connect">Connect</button
+      ><button id="leave">Leave</button>
+    </p>
+    <p id="status"></p>
+    <canvas id="view" width="640" height="420"></canvas>
+    <pre id="app"></pre>
+    <script type="module" src="./sandbox.ts"></script>
+  </body>
+</html>
