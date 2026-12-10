@@ -1,5 +1,6 @@
 // Fixed-timestep game loop: the simulation always advances in equal steps (same results on
 // fast and slow phones), while rendering runs once per browser frame.
+import { MS_PER_SECOND } from '@taxibe/shared';
 
 export interface FixedStepLoopOptions {
   stepSeconds: number;
@@ -39,8 +40,6 @@ export function createFixedStepLoop(options: FixedStepLoopOptions): FixedStepLoo
     },
   };
 }
-
-const MS_PER_SECOND = 1000;
 
 export interface FrameScheduler {
   request(callback: (timeMs: number) => void): number;

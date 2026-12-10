@@ -1,0 +1,14 @@
+{
+  "status": {
+    "offline": "Hors ligne",
+    "connecting": "Connexion...",
+    "connected": "Connecté",
+    "dropped": "Connexion perdue, nouvelle tentative...",
+    "reconnected": "Reconnecté",
+    "failed": "Connexion impossible"
+  },
+  "errors": {
+    "invalidName": "Ce nom n'est pas valide",
+    "joinFailed": "Impossible de rejoindre la partie"
+  }
+}

@@ -4,7 +4,7 @@ App shell for the browser. Overview of Core and how modules plug in: `shared/src
 
 ## What it does
 
-- **Discovers modules:** every `client/src/<module>/module.ts` (found at build time, no list to edit), ordered by `dependsOn`.
+- **Discovers modules:** every `client/src/<module>/module.ts` (found at build time, no list to edit), loaded when `startClient()` runs (not at import time, which would be a circular import with Core's `index.ts`), ordered by `dependsOn`.
 - **Gives each module a context:** config (bundled from `shared/config/client/`), translator (bundled from `shared/i18n/`), event bus, asset loader, scoped logger, seeded random numbers, root element.
 - **Runs the game loop:** fixed-timestep `fixedUpdate(stepSeconds)` at `client/loop.fixedStepsPerSecond`, then `frame(frameSeconds, alpha)` once per browser frame. Long stalls are clamped to `client/loop.maxFrameSeconds`.
 - **Loads assets:** `assets.load(url)` downloads each URL once and reports progress. JSON and `.bin` are built in; other modules register formats with `assets.registerFormat(ext, parser)` (e.g. Rendering, M3, for glTF and KTX2).

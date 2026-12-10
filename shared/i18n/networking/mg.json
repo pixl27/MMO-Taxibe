@@ -1,0 +1,14 @@
+{
+  "status": {
+    "offline": "Tsy mifandray",
+    "connecting": "Mifandray...",
+    "connected": "Mifandray",
+    "dropped": "Tapaka ny fifandraisana, miezaka indray...",
+    "reconnected": "Mifandray indray",
+    "failed": "Tsy afaka mifandray"
+  },
+  "errors": {
+    "invalidName": "Tsy mety io anarana io",
+    "joinFailed": "Tsy afaka niditra ny lalao"
+  }
+}

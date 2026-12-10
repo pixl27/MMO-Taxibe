@@ -1,0 +1,15 @@
+{
+  "defaultPort": 2567,
+  "maxPlayers": 20,
+  "ticksPerSecond": 30,
+  "patchesPerSecond": 10,
+  "reconnectSeconds": 60,
+  "maxMessagesPerSecond": 120,
+  "maxMessageBytes": 4096,
+  "inputBufferSize": 32,
+  "playerName": {
+    "minLength": 2,
+    "maxLength": 16
+  },
+  "spawnSpacingMeters": 4
+}

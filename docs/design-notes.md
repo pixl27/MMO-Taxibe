@@ -244,6 +244,10 @@ Initial defaults (to tune in playtests):
 | Night phase | 10 min (21:00–05:00 game time) | time |
 | Grace period before refunds (whole crew offline) | 1 min | network |
 | Players per room (MVP) | 20 | network |
+| Server steps / state updates per second | 30 / 10 | network |
+| Seat held for a dropped player | 60 s | network |
+| Player name length | 2–16 characters | network |
+| Other players drawn in the past | 150 ms | network (client) |
 | Share of honest / normal / greedy cops | 10% / 70% / 20% | police |
 | Bribe acceptance: honest / normal / greedy | 20% / 80% / 90% | police |
 | Refused bribe penalty | fine × 1.5 (proposal) | police |
@@ -266,13 +270,26 @@ Initial defaults (to tune in playtests):
 
 | Service | Job |
 |---|---|
-| Game servers (Colyseus rooms) | Live simulation, one room per city area. In memory, authoritative, fixed tick rate (e.g. 20 per second, config value). Clients send inputs; the server sends back only what changed. |
+| Game servers (Colyseus rooms) | Live simulation, one room per city area. In memory, authoritative, fixed tick rate (30 steps per second, config value). Clients send inputs; the server sends back only what changed (10 updates per second). |
 | API server (HTTP) | Login, accounts, profiles, store, payment notifications. Holds no game state, so it scales easily. |
 | Background jobs | Payment checks, daily economy tasks, analytics. |
 | Voice server | Proximity voice chat on a separate open-source, self-hostable voice server (e.g. LiveKit), kept off the game servers. |
 | CDN | Game files. |
 
 - **Everything runs in Docker containers**, so the same setup works on a local Malagasy server or in the cloud (fits the hosting plan in 1.3).
+
+### Networking (decided 2026-12-10, M5)
+
+- **Colyseus 0.18**, minimal packages only: `@colyseus/core`, `@colyseus/ws-transport` and `@colyseus/schema` on the server, `@colyseus/sdk` in the client (about 55 KB gzipped; with the shared wire schemas the networking code adds about 75 KB gzipped to the game). MIT licensed. Pinned to `~0.18`: Colyseus is below 1.0 and minor versions break things, so a minor upgrade is a deliberate change. The optional native speed-up `msgpackr-extract` is not built (installs run no scripts).
+- **One origin:** the game reaches the server under a path of its own site (`/net`, config). The reverse proxy in front terminates TLS and forwards that path, so a page on HTTPS always talks WSS and the game server itself is never exposed (1.18). In development, the Vite dev server forwards the path the same way.
+- **Authoritative fixed step:** the server simulates 30 steps per second and sends state 10 times per second. Each client sends one input per step (two bytes: throttle and steering, quantized), the server buffers a few per player, clamps them (never trust the wire) and applies one per step; with no input, the player stands still.
+- **Prediction:** the client applies its own inputs at once with the same shared step function, then rewinds and replays when the server's state arrives, blending corrections in over 100 ms so they never jump (Colyseus' built-in reconciler). Other players are drawn 150 ms in the past and interpolated.
+- **Reconnection:** a dropped player's seat and position are held 60 s (shown as not connected); the client retries automatically (up to 15 times, 0.2 s to 5 s apart). The crew rules on top (AI takes over, pull over, refunds; 1.6) belong to Crews (M8), which listens to the connection events.
+- **Rate limits:** a client sending more than 120 messages per second, or one message over 4 KB, is disconnected.
+- **Test login (until accounts, M15):** a player name of 2–16 characters, trimmed, without control characters or text-direction tricks, always shown as plain text.
+- **Modules never touch Colyseus:** they use events (connected, dropped, reconnected, left on the server; connect, leave, input, connection status and players to draw on the client) and register their own rooms in Core's room registry.
+- **Stand-in movement:** until driving (M4) runs on the server, players move as dots with a simple shared movement rule (12 m/s, 1.8 rad/s).
+- **Open question:** when a room is full, Colyseus opens another copy of it (like a second channel of the same area). Decide whether full rooms should do that, or refuse players, or send them to a queue.
 
 ### Database
 

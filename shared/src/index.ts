@@ -6,3 +6,4 @@
 // re-exported here (CLAUDE.md rule 8).
 export * from './core/index.ts';
 export * from './lines/index.ts';
+export * from './networking/index.ts';

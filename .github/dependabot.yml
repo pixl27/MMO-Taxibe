@@ -13,6 +13,10 @@ updates:
       # once it does, then let Dependabot propose the upgrade.
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
+      # Colyseus is below 1.0: a minor version (0.18 -> 0.19) can break the protocol between
+      # client and server. Upgrade it on purpose, all @colyseus packages together.
+      - dependency-name: '@colyseus/*'
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:

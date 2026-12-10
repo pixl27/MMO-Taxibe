@@ -15,11 +15,16 @@ import { bundledConfig, bundledTranslator } from './bundled-data.ts';
 import { createFixedStepLoop, runLoop } from './loop.ts';
 import type { ClientContext, ClientModule } from './client-module.ts';
 
-/** Every client/src/<module>/module.ts, found at build time. */
-const discovered = import.meta.glob<ClientModule>('../*/module.ts', {
-  eager: true,
-  import: 'default',
-});
+/**
+ * Every client/src/<module>/module.ts, found at build time and loaded when the client starts.
+ * Not loaded eagerly: modules import Core's index.ts, which imports this file, so loading them
+ * here at import time would be a circular import (it breaks under the test runner).
+ */
+const discovered = import.meta.glob<ClientModule>('../*/module.ts', { import: 'default' });
+
+async function loadDiscoveredModules(): Promise<ClientModule[]> {
+  return Promise.all(Object.values(discovered).map((load) => load()));
+}
 
 export interface StartClientOptions {
   root: HTMLElement;
@@ -50,7 +55,7 @@ export async function startClient(options: StartClientOptions): Promise<RunningC
     onListenerError: (error, name) => logger.error(`Listener failed for "${name}"`, error),
   });
   const assets = createAssetLoader();
-  const modules = orderModules(options.modules ?? Object.values(discovered));
+  const modules = orderModules(options.modules ?? (await loadDiscoveredModules()));
   document.documentElement.lang = i18n.language;
 
   for (const module of modules) {

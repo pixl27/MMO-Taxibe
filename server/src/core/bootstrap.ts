@@ -5,6 +5,7 @@ import {
   createEventBus,
   createLogger,
   createRng,
+  MS_PER_SECOND,
   orderModules,
   serverCoreConfig,
   type ConfigReader,
@@ -16,7 +17,6 @@ import { loadEnv, type ServerEnv } from './env.ts';
 import type { ServerContext, ServerModule } from './server-module.ts';
 import { createRoomRegistry, type RoomRegistry } from './rooms.ts';
 
-const MS_PER_SECOND = 1000;
 const SHUTDOWN_SIGNALS = ['SIGINT', 'SIGTERM'] as const;
 
 export interface StartServerOptions {
