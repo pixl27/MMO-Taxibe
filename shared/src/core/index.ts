@@ -48,3 +48,4 @@ export {
 } from './logger.ts';
 export { ModuleOrderError, orderModules, type ModuleDefinition } from './modules.ts';
 export { createRng, hashSeed, type Rng } from './random.ts';
+export { MS_PER_SECOND } from './units.ts';
