@@ -27,7 +27,7 @@ Template:
 
 ### 2026-12-10: Networking (M5)
 - **Type:** Added
-- **Commit:** pending
+- **Commit:** a1a28ca (Core part: 1f67c3e)
 - **Author:** MiradoRalafi (with Claude)
 - **Area:** `shared/src/networking/`, `server/src/networking/`, `client/src/networking/`, `shared/config/*/network.json`, `shared/i18n/networking/`; Core: modules loaded at client start, `MS_PER_SECOND`
 - **What changed:** Colyseus game server with one test room (about 20 players): authoritative fixed step (30/s), state sent 10 times per second, two-byte inputs, clamped and rate-limited. Simple test login (validated player name). Client prediction of the own player with smooth server corrections; other players interpolated. Dropped players keep their seat for 60 s and the client reconnects on its own. Connection events for other modules on both sides. The game page reaches the server under `/net` on its own origin (HTTPS → WSS). Sandboxes: a browser page with dots, and a headless script with two bots, lag and a dropped connection. Tests cover the protections (rate limit, message size, input bounds, seat timeout). CI's Docker job now checks that the server answers on its port, not only that the container runs.
