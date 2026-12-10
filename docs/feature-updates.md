@@ -15,7 +15,7 @@ Template:
 ```markdown
 ### YYYY-MM-DD: Short title
 - **Type:** Added | Modified | Removed
-- **Commit:** ab0ef38
+- **Commit:** pending
 - **Author:** git account name
 - **Area:** module or folder
 - **What changed:** one or two sentences.
