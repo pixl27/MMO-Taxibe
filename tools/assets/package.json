@@ -1,0 +1,18 @@
+{
+  "name": "@taxibe/tool-assets",
+  "private": true,
+  "description": "Asset pipeline: optimizes source models in assets/ into small files the game client downloads",
+  "type": "module",
+  "scripts": {
+    "build": "node optimize.ts",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "meshoptimizer": "^1.3.0",
+    "sharp": "^0.35.6"
+  }
+}

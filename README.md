@@ -20,7 +20,8 @@ A massively multiplayer game about the taxi-be, the shared minibuses of Antanana
 | `shared/` | `@taxibe/shared` | Types, schemas, config and game rules used by client, server and tools |
 | `client/` | `@taxibe/client` | The game client (browser) |
 | `server/` | `@taxibe/server` | The authoritative game server |
-| `tools/*` | `@taxibe/tool-*` | Internal tools (for now: the GDD generator) |
+| `tools/*` | `@taxibe/tool-*` | Internal tools: the GDD generator, the asset pipeline |
+| `assets/` | | Source models and textures (optimized by `pnpm assets`) |
 
 Each package has its own README.
 
@@ -63,6 +64,7 @@ Run from the repo root:
 | `pnpm build:client` | Production build of the client |
 | `pnpm dev:server` | Server, restarting on file changes |
 | `pnpm gdd` | Rebuild `docs/MMO-Taxibe-GDD.docx` |
+| `pnpm assets` | Optimize the source models in `assets/` into `client/public/` |
 | `docker compose up --build` | Run the server in a container (needs Docker) |
 
 ## Contributing

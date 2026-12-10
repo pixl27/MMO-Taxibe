@@ -14,7 +14,20 @@ Planned sources (add them above once used): OpenStreetMap (ODbL: attribution "©
 
 | Asset | Source / author | License | Attribution | Used in |
 |---|---|---|---|---|
-| _(none yet)_ | | | | |
+| Test track level model (terrain, road) | NyAvoKevin (own work, Godot prototype) | Project-owned | None | `assets/models/driving/test-track.glb` |
+| Minibus body and wheel models | NyAvoKevin (own work, Godot prototype; body re-exported from NyAvoKevin's `van-body.blend` with two paint zones) | Project-owned | None | `assets/models/driving/van-*.glb` |
+| Texture `Road001` (inside the test track) | ambientCG (to confirm) | CC0 (to confirm) | None | `test-track.glb` |
+| Textures `floor_tiles_09`, `brick_floor_003`, `white_plaster_02` (inside the test track) | Poly Haven (to confirm) | CC0 (to confirm) | None | `test-track.glb` |
+| Texture `TX_Grass` (inside the test track) | Unknown: to confirm before release | To confirm | To confirm | `test-track.glb` |
+| Engine, turbo, tyre, road and impact sounds | Generated in code (`client/src/audio/atoms/recipes.ts`) | Project-owned | None | `shared/data/audio/vehicle.json` |
+
+## References (formulas and methods)
+
+| Reference | License | Used for |
+|---|---|---|
+| Vehicle Fundamentals, Prototype Everything (https://vehicle-fundamentals.prototypeeverything.com) | Code snippets MIT-0 (credit welcome, not required); only formulas used, no code copied | Suspension rest sink and damping ratio, anti-roll bar, grip-limited turn rate (`shared/src/vehicles/suspension.ts`, `assists.ts`, `shared/data/vehicles/van.json`) |
+
+| ToonShader V4.1 (Blender node group used in `van-body.blend`) | Author and license to confirm | Only its recipe and the material values set in the .blend were rebuilt as game code and data; no file, node group or image (matcaps) of the pack is shipped | Toon skins (`client/src/livery/atoms/toon-material.ts`, `shared/data/livery/toon-*.json`) |
 
 ## Code libraries
 
@@ -22,4 +35,5 @@ Libraries are listed in each package's `package.json`. Record here only those wh
 
 | Library | License | Obligation |
 |---|---|---|
-| _(none yet)_ | | |
+| `@dimforge/rapier3d-compat` (client) | Apache-2.0 | Keep the license and NOTICE text if redistributed |
+| `sharp` (asset tool only, not shipped) | Apache-2.0; its prebuilt binaries include libvips (LGPL-3.0) | None for the game: only used on developer machines |

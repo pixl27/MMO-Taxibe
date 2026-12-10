@@ -1,0 +1,106 @@
+{
+  "defaultLevel": "test-city",
+  "testTrack": {
+    "levelUrl": "models/driving/test-track.glb",
+    "vehicleId": "van",
+    "spawnPosition": [-72.55, 2.2, 41.58],
+    "spawnYaw": 0.5555,
+    "offroadMeshPrefixes": ["Terrain"]
+  },
+  "physics": {
+    "gravity": -9.8,
+    "substeps": 2
+  },
+  "keyboard": {
+    "forward": ["KeyW", "ArrowUp"],
+    "back": ["KeyS", "ArrowDown"],
+    "left": ["KeyA", "ArrowLeft"],
+    "right": ["KeyD", "ArrowRight"],
+    "handbrake": ["Space"],
+    "reset": ["KeyR"],
+    "camera": ["KeyC"]
+  },
+  "controls": {
+    "engineBrake": 2,
+    "powerFadeFraction": 0.15,
+    "overspeedBrake": 8,
+    "reverseEngineFactor": 0.6,
+    "reverseSwitchSpeedKmh": 1,
+    "brakeStopSpeedKmh": 2,
+    "handbrakeBrakeFactor": 1.5,
+    "handbrakeGripFactor": 0.45
+  },
+  "assists": {
+    "stabilityGain": 4,
+    "stabilityDamping": 0.6,
+    "handbrakeYawFactor": 0.4,
+    "minGroundedWheels": 2,
+    "flipUpDot": 0.3,
+    "flipMaxSpeed": 3,
+    "flipSeconds": 2
+  },
+  "reset": {
+    "fallHeight": -60,
+    "liftHeight": 2
+  },
+  "gearbox": {
+    "movingSpeedKmh": 2,
+    "downshiftFactor": 0.8,
+    "gearOverlap": 0.7,
+    "idleOffsetRpm": 300,
+    "standstillSpeedKmh": 4,
+    "standstillRevRpm": 1800,
+    "shiftSeconds": 0.28,
+    "shiftRpmFactor": 0.78,
+    "shiftThrottleFactor": 0.2,
+    "rpmRiseRate": 8,
+    "rpmFallRate": 4,
+    "loadRate": 6
+  },
+  "skid": {
+    "lateralStartSpeed": 1.8,
+    "lateralRange": 4,
+    "handbrakeMinSpeedKmh": 8,
+    "handbrakeFullSpeedKmh": 40,
+    "handbrakeMinAmount": 0.3,
+    "brakeInputThreshold": 0.5,
+    "brakeStartSpeedKmh": 35,
+    "brakeRangeKmh": 60,
+    "brakeMaxAmount": 0.7,
+    "minSpeedKmh": 6,
+    "offroadFactor": 0.3
+  },
+  "impact": {
+    "minDeltaV": 2.2,
+    "fullDeltaV": 8,
+    "spawnQuietSeconds": 1.5,
+    "cooldownSeconds": 0.35
+  },
+  "camera": {
+    "fovDegrees": 70,
+    "near": 0.1,
+    "far": 600,
+    "chaseDistance": 10,
+    "chaseDistanceMin": 6,
+    "chaseDistanceMax": 25,
+    "zoomStep": 1,
+    "farDistanceFactor": 2.2,
+    "chasePitch": 0.36,
+    "farPitch": 0.75,
+    "pitchMin": -0.05,
+    "pitchMax": 1.35,
+    "lookPitchLimit": 0.9,
+    "pivotHeight": 1.5,
+    "followRate": 6,
+    "recenterDelaySeconds": 1.5,
+    "recenterRate": 1.5,
+    "recenterMinSpeedKmh": 5,
+    "cabPitchFactor": 0.8,
+    "cabLookAhead": 10,
+    "cabLookDown": 0.35,
+    "collisionPadding": 0.4,
+    "collisionLift": 0.3,
+    "mouseSensitivity": 0.0035,
+    "touchSensitivity": 0.006
+  }
+}

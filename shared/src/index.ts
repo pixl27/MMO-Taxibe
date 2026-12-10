@@ -6,4 +6,11 @@
 // re-exported here (CLAUDE.md rule 8).
 export * from './core/index.ts';
 export * from './lines/index.ts';
+export * from './vehicles/index.ts';
+export * from './render/index.ts';
+export * from './ui/index.ts';
+export * from './audio/index.ts';
+export * from './city/index.ts';
+export * from './passengers/index.ts';
+export * from './livery/index.ts';
 export * from './networking/index.ts';
