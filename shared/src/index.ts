@@ -7,3 +7,4 @@
 export * from './core/index.ts';
 export * from './lines/index.ts';
 export * from './networking/index.ts';
+export * from './passengers/index.ts';

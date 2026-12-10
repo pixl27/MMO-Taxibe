@@ -127,7 +127,7 @@ const content = [
   new Paragraph({
     alignment: AlignmentType.CENTER,
     spacing: { before: 1200 },
-    children: [new TextRun({ text: 'Version 0.13 (draft)  ·  10 December 2026', size: 22 })],
+    children: [new TextRun({ text: 'Version 0.14 (draft)  ·  10 December 2026', size: 22 })],
   }),
   new Paragraph({
     alignment: AlignmentType.CENTER,
@@ -318,6 +318,14 @@ const content = [
     '**About 20 players** at once on one server.',
     '**Functional passenger NPCs:** they wait, board, pay and get off at their destination.',
   ]),
+  h3('Passenger NPCs'),
+  ...bl([
+    '**Appearing:** at a steady rate per line variant, with a cap on how many wait. Most wait at a stop, the rest flag the bus down anywhere on the route. Each has a destination further along the route. Demand by time and area comes later (Phase 4).',
+    '**Boarding:** a bus of their line must stop next to them, with room, for a moment. The receveur will be able to accept or refuse them (Crews).',
+    '**Getting off:** near their destination they ask to stop and get off when the bus stops; if the driver drives on, they get off at the next stop.',
+    '**Fares:** everyone boards unpaid; the receveur collects by hand. The server tracks paid and unpaid riders separately.',
+    'A passenger who waits too long leaves. Until real buses run on the server, every player counts as a bus of test line 0 Mena with 18 seats.',
+  ]),
   p(
     'The real city, more lines and the systems below come after the MVP. The full task list is kept in docs/roadmap.md.',
   ),
@@ -400,6 +408,10 @@ const content = [
       ['Server steps / state updates per second', '30 / 10', 'network'],
       ['Seat held for a dropped player', '60 s', 'network'],
       ['Player name length', '2–16 characters', 'network'],
+      ['New passenger per line variant / waiting limit', 'every 4 s / 12', 'passengers'],
+      ['Passengers waiting at a stop (others flag the bus down)', '60%', 'passengers'],
+      ['Ride length', '300–2,200 m', 'passengers'],
+      ['Passenger gives up waiting', '300 s', 'passengers'],
       ['Share of honest / normal / greedy cops', '10% / 70% / 20%', 'police'],
       ['Bribe acceptance: honest / normal / greedy', '20% / 80% / 90%', 'police'],
       ['Refused bribe penalty', 'fine × 1.5 (proposal)', 'police'],
@@ -689,6 +701,7 @@ const content = [
     '**Prediction:** the own bus moves at once and is corrected smoothly from the server; other players are drawn 150 ms in the past, interpolated.',
     '**Reconnection:** a dropped player keeps the seat 60 s and the client retries on its own; crew rules on top come from Crews.',
     '**Limits:** more than 120 messages per second or a message over 4 KB disconnects the client. Test login with a checked name until accounts exist.',
+    '**World features:** modules that live inside the world room (passengers, later traffic and weather) add their own synced state and per-step logic without editing Networking.',
     '**Open question:** a full room opens another copy of itself (like a second channel); decide whether to keep that, refuse players or queue them.',
   ]),
   h3('Database'),

@@ -1,0 +1,23 @@
+# Passengers, server part (M7)
+
+Runs the passenger simulation (`shared/src/passengers/`) in every world room, authoritative. Rules and config: `shared/src/passengers/README.md`.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `module.ts` | Loads the line data, builds the route of the stand-in buses' variant, and adds the passengers feature to the world room (`worldFeatureRegistered`, from Networking) |
+| `world-feature.ts` | Per room: steps the simulation after the players moved, with every player as a stand-in bus (speed measured from the last step); mirrors passengers into the synced `passengers` map; turns what happened into server events; applies `passengerFarePaid` |
+
+## Inputs and outputs
+
+- **In:** `client/passengers.json`, `client/lines.json` (world origin), `shared/data/lines/`, player positions in the room, the `passengerFarePaid` command.
+- **Out:** the `passengers` map in the world room state (only changes are sent: a waiting passenger costs its first appearance, then one byte or so per change); events `passengerBoarded`, `passengerStopRequested`, `passengerAlighted`, `passengerGaveUp`, each with the room id.
+
+## Try it
+
+Start the server (`corepack pnpm --filter @taxibe/server start`) and the client (`corepack pnpm dev:client`), open `/src/passengers/sandbox/index.html`, press **Online**. Players spawn at the first stop (Tsena); standing still there picks up whoever appears at it.
+
+## Tests
+
+`passengers.test.ts` runs the real server with a real SDK client: passengers are synced, a player stopped at a stop picks them up, and a fare paid on the server reaches the client. It also checks that a world feature reusing a state field stops the server at start.

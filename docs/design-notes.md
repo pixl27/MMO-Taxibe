@@ -143,6 +143,16 @@ Idea: host the servers in Madagascar to minimize latency. Decision: don't commit
 - **About 20 players** at once on one server.
 - **Functional passenger NPCs:** they wait, board, pay, and get off at their destination.
 
+### Passenger NPCs (decided 2026-12-10, M7)
+
+- **Appearing:** passengers appear along a line variant at a steady rate, with a cap on how many wait at once. Most wait at a stop; the rest wait anywhere along the route and flag the bus down. Each picks a destination further along the route. Demand by time of day and area comes later (Phase 4, from the passenger demand editor).
+- **Boarding:** a bus of their line has to **stop** next to them, with room, for a moment; they don't jump on a moving bus. When Crews (M8) arrives, the receveur can accept or refuse them.
+- **Getting off:** near their destination they ask the bus to stop; they get off when it stops there. If the driver drives on, they get off at the next place the bus stops.
+- **Fares:** everyone boards **unpaid**; the receveur collects by hand (M8). The server tracks paid and unpaid riders separately, and tells other modules when an unpaid rider got off (a free ride).
+- **Giving up:** a passenger who waits too long leaves. Riders of a bus that leaves the game are dropped (the crew disconnect rules in 1.6 come with M8).
+- **Until real buses exist on the server** (driving M4, crews M8), every player counts as a bus of test line 0 Mena with 18 seats.
+- **Cost:** the server runs the rules and sends clients only changes (a waiting passenger's position once, then its boarding and fare state). The same rules run in the browser sandbox.
+
 The real Tana city, more lines and the rest of the systems below come after the MVP. The full task list is in `docs/roadmap.md`.
 
 ## 1.5 Time and the day cycle (decided 2026-12-09)
@@ -248,6 +258,12 @@ Initial defaults (to tune in playtests):
 | Seat held for a dropped player | 60 s | network |
 | Player name length | 2–16 characters | network |
 | Other players drawn in the past | 150 ms | network (client) |
+| New passenger per line variant / waiting limit | every 4 s / 12 | passengers |
+| Passengers waiting at a stop (others flag the bus down) | 60% | passengers |
+| Ride length | 300–2,200 m | passengers |
+| Passenger gives up waiting | 300 s | passengers |
+| Bus "stopped" / boarding distance / time to board | ≤ 0.5 m/s / 8 m / 1 s | passengers |
+| Rider asks to stop / gets off within | 150 m / 25 m of the destination | passengers |
 | Share of honest / normal / greedy cops | 10% / 70% / 20% | police |
 | Bribe acceptance: honest / normal / greedy | 20% / 80% / 90% | police |
 | Refused bribe penalty | fine × 1.5 (proposal) | police |
@@ -289,6 +305,7 @@ Initial defaults (to tune in playtests):
 - **Test login (until accounts, M15):** a player name of 2–16 characters, trimmed, without control characters or text-direction tricks, always shown as plain text.
 - **Modules never touch Colyseus:** they use events (connected, dropped, reconnected, left on the server; connect, leave, input, connection status and players to draw on the client) and register their own rooms in Core's room registry.
 - **Stand-in movement:** until driving (M4) runs on the server, players move as dots with a simple shared movement rule (12 m/s, 1.8 rad/s).
+- **World features:** modules that live inside the world room (passengers now; traffic, weather later) add their own synced state fields and per-step logic through Networking's feature hook, without editing Networking. Two features claiming the same field stop the server at start.
 - **Open question:** when a room is full, Colyseus opens another copy of it (like a second channel of the same area). Decide whether full rooms should do that, or refuse players, or send them to a queue.
 
 ### Database
