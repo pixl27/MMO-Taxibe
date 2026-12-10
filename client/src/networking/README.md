@@ -5,7 +5,7 @@ Connects the game to the server and predicts the local player. Overview, interfa
 ## Inputs and outputs (events only)
 
 - **In:** `connectRequested { name }`, `disconnectRequested`, `moveIntentChanged { throttle, steer }` (kept until changed).
-- **Out:** `connectionStatusChanged` (`connecting`, `connected`, `dropped`, `reconnected`, `offline`, `failed` with a translation key), `playersRendered` once per frame while in a room (reused array: read it during the event).
+- **Out:** `connectionStatusChanged` (`connecting`, `connected`, `dropped`, `reconnected`, `offline`, `failed` with a translation key), `roomJoined` (the room's synced state, for modules whose server part adds world features), `playersRendered` once per frame while in a room (reused array: read it during the event).
 
 The game page loads the module but does not connect until something emits `connectRequested` (the main menu, M13).
 

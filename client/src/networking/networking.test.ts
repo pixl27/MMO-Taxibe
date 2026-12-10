@@ -5,6 +5,7 @@ import {
   JOIN_ERRORS,
   moveIntentChanged,
   playersRendered,
+  roomJoined,
   type ConnectionStatusPayload,
   type MoverInput,
   type PlayerView,
@@ -47,6 +48,7 @@ describe('networking module', () => {
 
   async function setup() {
     const opened: SessionOptions[] = [];
+    const roomState = { players: new Map() };
     const intents: MoverInput[] = [];
     let left = 0;
     const players: PlayerView[] = [
@@ -57,6 +59,7 @@ describe('networking module', () => {
       options.onStatus({ status: 'connected', sessionId: 'me' });
       return Promise.resolve({
         sessionId: 'me',
+        state: roomState,
         setIntent: (intent) => void intents.push({ ...intent }),
         frame: () => players,
         leave: () => {
@@ -81,9 +84,21 @@ describe('networking module', () => {
     const events = probe!.events;
     const statuses: ConnectionStatusPayload[] = [];
     const rendered: number[] = [];
+    const joined: unknown[] = [];
+    events.on(roomJoined, ({ state }) => joined.push(state));
     events.on(connectionStatusChanged, (s) => statuses.push(s));
     events.on(playersRendered, ({ players: list }) => rendered.push(list.length));
-    return { module, events, opened, intents, statuses, rendered, left: () => left };
+    return {
+      module,
+      events,
+      opened,
+      intents,
+      statuses,
+      rendered,
+      joined,
+      roomState,
+      left: () => left,
+    };
   }
 
   it('connects on request, forwards input and reports players each frame', async () => {
@@ -96,6 +111,8 @@ describe('networking module', () => {
     expect(t.opened[0]?.endpoint).toMatchObject({ secure: true, pathname: '/net' });
     expect(t.statuses.map((s) => s.status)).toEqual(['connected']);
     expect(t.intents.at(-1)).toEqual({ throttle: 1, steer: -1 });
+    // Other modules get the room's synced state, to read the fields their server part adds
+    expect(t.joined).toEqual([t.roomState]);
     t.module.frame?.(0, 0);
     expect(t.rendered).toEqual([1]);
   });

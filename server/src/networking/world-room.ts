@@ -3,6 +3,7 @@
 // Dependencies come in through a closure, never through room options: Colyseus merges the
 // client's join options into onCreate's options, so a client could otherwise override them.
 import { Room, ServerError, type Client } from '@colyseus/core';
+import { schema, t } from '@colyseus/schema';
 import {
   applyMoveInput,
   JOIN_ERRORS,
@@ -19,26 +20,56 @@ import {
   type EventBus,
   type JoinOptions,
   type Logger,
+  type Rng,
   type ServerNetworkConfig,
 } from '@taxibe/shared';
+import type { WorldFeature, WorldFeatureInstance } from './world-features.ts';
 
 export interface WorldRoomDependencies {
   readonly network: ServerNetworkConfig;
   readonly mover: ClientNetworkConfig['testMover'];
   readonly events: EventBus;
   readonly logger: Logger;
+  /** Seeded random numbers; each room gets its own fork. */
+  readonly rng: Rng;
+  /** Features registered by other modules. Read when the first room opens. */
+  readonly features: readonly WorldFeature[];
+  /** The state class with the features' fields (see createWorldStateClass). */
+  readonly stateClass: () => typeof WorldState;
+}
+
+const BASE_FIELDS = ['players'];
+
+/** The world state with every feature's fields added. Throws if two use the same field. */
+export function createWorldStateClass(features: readonly WorldFeature[]): typeof WorldState {
+  if (features.every((f) => !f.stateFields)) return WorldState;
+  const fields: Record<string, unknown> = { players: t.map(PlayerState) };
+  for (const feature of features) {
+    for (const [name, field] of Object.entries(feature.stateFields ?? {})) {
+      if (name in fields || BASE_FIELDS.includes(name)) {
+        throw new Error(`World feature "${feature.id}": state field "${name}" is already used`);
+      }
+      fields[name] = field;
+    }
+  }
+  return schema(
+    fields as Parameters<typeof schema>[0],
+    'WorldState',
+  ) as unknown as typeof WorldState;
 }
 
 type WorldRoomOptions = { state: WorldState; input: MoveInput };
 
 export function createWorldRoom(deps: WorldRoomDependencies) {
   const { network, mover, events, logger } = deps;
+  let roomsCreated = 0;
 
   return class WorldRoom extends Room<WorldRoomOptions> {
     override maxClients = network.maxPlayers;
     override patchRate = MS_PER_SECOND / network.patchesPerSecond;
     override maxMessagesPerSecond = network.maxMessagesPerSecond;
-    override state = new WorldState();
+    override state = new (deps.stateClass())();
+    private features: WorldFeatureInstance[] = [];
     /** Spawn slots handed out so far (the test room spreads players along a line). */
     private spawnCount = 0;
 
@@ -51,12 +82,28 @@ export function createWorldRoom(deps: WorldRoomDependencies) {
     });
 
     override onCreate(): void {
+      // Seeded per room, in creation order (rule 12)
+      const roomRng = deps.rng.fork(`room${roomsCreated++}`);
+      this.features = deps.features.map((feature) =>
+        feature.create({
+          roomId: this.roomId,
+          state: this.state as unknown as Record<string, unknown>,
+          players: this.state.players,
+          rng: roomRng.fork(feature.id),
+          logger: logger.child(feature.id),
+        }),
+      );
       this.setFixedTimestep((step) => {
         for (const [sessionId, player] of this.state.players) {
           const command = this.inputs.get(sessionId).next();
           if (command) applyMoveInput(player, command, step.dt, mover);
         }
+        for (const feature of this.features) feature.step?.(step.dt);
       }, network.ticksPerSecond);
+    }
+
+    override onDispose(): void {
+      for (const feature of this.features) feature.dispose?.();
     }
 
     override onAuth(_client: Client, options: unknown): JoinOptions {
@@ -97,6 +144,7 @@ export function createWorldRoom(deps: WorldRoomDependencies) {
       const player = this.state.players.get(client.sessionId);
       if (!player) return;
       this.state.players.delete(client.sessionId);
+      for (const feature of this.features) feature.playerLeft?.(client.sessionId);
       logger.info(`"${player.name}" left`);
       events.emit(playerLeft, { sessionId: client.sessionId, name: player.name });
     }

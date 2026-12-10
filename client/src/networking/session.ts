@@ -24,6 +24,8 @@ export interface SessionOptions {
 
 export interface Session {
   readonly sessionId: string;
+  /** The room's synced state (updated in place by Colyseus). */
+  readonly state: unknown;
   /** Input used for the next steps; kept until changed. */
   setIntent(intent: MoverInput): void;
   /** Call once per rendered frame. Sends due inputs and returns every player to draw. */
@@ -102,6 +104,7 @@ export async function openSession(options: SessionOptions): Promise<Session> {
 
   return {
     sessionId,
+    state: room.state,
     setIntent(next) {
       intent.throttle = next.throttle;
       intent.steer = next.steer;

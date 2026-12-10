@@ -15,6 +15,7 @@ export {
   playerLeft,
   playerReconnected,
   playersRendered,
+  roomJoined,
   type ConnectionStatus,
   type ConnectionStatusPayload,
   type PlayerRef,

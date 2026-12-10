@@ -25,7 +25,7 @@ Connects players to the authoritative game server (Colyseus) and keeps everyone'
 | `WORLD_ROOM`, `MoveInput`, `PlayerState`, `WorldState`, `JoinOptions` | Room name and wire formats (Colyseus schemas) |
 | `playerConnected`, `playerDropped`, `playerReconnected`, `playerLeft` | Server events, payload `{ sessionId, name }` |
 | `connectRequested`, `disconnectRequested`, `moveIntentChanged` | Client events other modules emit to drive the connection |
-| `connectionStatusChanged`, `playersRendered` | Client events other modules listen to (status with a translation key on failure; players to draw each frame) |
+| `connectionStatusChanged`, `roomJoined`, `playersRendered` | Client events other modules listen to (status with a translation key on failure; the joined room's synced state, for modules that add fields to it on the server; players to draw each frame) |
 | `cleanPlayerName`, `parseJoinOptions`, `JOIN_ERRORS`, `JOIN_ERROR_KEYS` | Name rules and join errors |
 | `applyMoveInput` | Stand-in movement, shared by server and prediction |
 | `clientNetworkConfig`, `serverNetworkConfig` | Config keys |
