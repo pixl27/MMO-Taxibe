@@ -10,6 +10,7 @@ import { moveToward } from './math.ts';
 import { powertrain } from './powertrain.ts';
 import { skidAmount, type SkidInput } from './skid.ts';
 import { nextSteer, steerLock } from './steering.ts';
+import { antiRollForces } from './suspension.ts';
 import { vec3, ZERO } from './vector.ts';
 
 let van: VehicleSpec;
@@ -140,7 +141,7 @@ describe('arcade assists', () => {
   };
 
   it('does nothing to an upright car going straight, apart from downforce', () => {
-    const { force, torque } = arcadeAssists(upright, van, cfg.assists);
+    const { force, torque } = arcadeAssists(upright, van, cfg.assists, cfg.physics.gravity);
     expect(force.x).toBeCloseTo(0);
     expect(force.y).toBeLessThan(0);
     expect(torque.x).toBeCloseTo(0);
@@ -150,24 +151,41 @@ describe('arcade assists', () => {
 
   it('pushes against a sideways slide', () => {
     const sliding = { ...upright, linearVelocity: vec3(3, 0, 20) };
-    expect(arcadeAssists(sliding, van, cfg.assists).force.x).toBeLessThan(0);
+    expect(arcadeAssists(sliding, van, cfg.assists, cfg.physics.gravity).force.x).toBeLessThan(0);
   });
 
   it('lets the car slide with the handbrake', () => {
     const drifting = { ...upright, linearVelocity: vec3(3, 0, 20), handbrake: true };
-    expect(arcadeAssists(drifting, van, cfg.assists).force.x).toBeCloseTo(0);
+    expect(arcadeAssists(drifting, van, cfg.assists, cfg.physics.gravity).force.x).toBeCloseTo(0);
   });
 
   it('yaws left when steering left while moving forwards', () => {
     const turning = { ...upright, steer: 0.3 };
-    expect(arcadeAssists(turning, van, cfg.assists).torque.y).toBeGreaterThan(0);
+    expect(arcadeAssists(turning, van, cfg.assists, cfg.physics.gravity).torque.y).toBeGreaterThan(
+      0,
+    );
   });
 
   it('only rights a car in the air', () => {
     const tilted = { ...upright, up: vec3(0.5, 0.866, 0), groundedWheels: 0 };
-    const { force, torque } = arcadeAssists(tilted, van, cfg.assists);
+    const { force, torque } = arcadeAssists(tilted, van, cfg.assists, cfg.physics.gravity);
     expect(force).toEqual(ZERO);
     expect(torque.z).toBeGreaterThan(0); // rolls the roof (leaning to +X) back up
+  });
+
+  it('leaves body roll to the suspension on the ground', () => {
+    const leaning = { ...upright, up: vec3(0.2, 0.98, 0), angularVelocity: vec3(0, 0, 1) };
+    const { torque } = arcadeAssists(leaning, van, cfg.assists, cfg.physics.gravity);
+    expect(torque.x).toBeCloseTo(0);
+    expect(torque.z).toBeCloseTo(0);
+  });
+
+  it('never asks for a faster turn than the tyres can hold', () => {
+    const speed = 30;
+    const fast = { ...upright, linearVelocity: vec3(0, 0, speed), steer: 0.6 };
+    const gripYawRate = (van.wheels.grip * Math.abs(cfg.physics.gravity)) / speed;
+    const { torque } = arcadeAssists(fast, van, cfg.assists, cfg.physics.gravity);
+    expect(torque.y).toBeCloseTo(gripYawRate * van.performance.mass * van.assists.yawAssist);
   });
 
   it('detects a car stuck on its roof', () => {
@@ -200,5 +218,30 @@ describe('skid', () => {
 
   it('squeals on hard braking at speed', () => {
     expect(skidAmount({ ...base, speedKmh: 100, brake: 1 }, cfg.skid)).toBeGreaterThan(0);
+  });
+});
+
+describe('anti-roll bar', () => {
+  const wheel = (compression: number, force = 5000, grounded = true) => ({
+    grounded,
+    compression,
+    force,
+  });
+
+  it('pushes the more compressed side up and the other down by the same amount', () => {
+    const [left, right] = antiRollForces(wheel(0.2), wheel(0.1), 1000);
+    expect(left).toBeCloseTo(100);
+    expect(right).toBeCloseTo(-100);
+  });
+
+  it('never makes a spring pull', () => {
+    const [, right] = antiRollForces(wheel(0.2), wheel(0, 30), 1000);
+    expect(right).toBe(-30);
+  });
+
+  it('gives nothing to a wheel in the air', () => {
+    const [left, right] = antiRollForces(wheel(0.2), wheel(0.3, 5000, false), 1000);
+    expect(right).toBe(0);
+    expect(left).toBeCloseTo(200);
   });
 });

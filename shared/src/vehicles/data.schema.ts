@@ -40,7 +40,10 @@ export const vehicleSpecSchema = z.strictObject({
     yawAssist: z.number().min(0).describe('Helps the vehicle turn the way the player steers.'),
     slideAssist: z.number().min(0).describe('Removes sideways sliding (grip feel).'),
     downforce: z.number().min(0).describe('Extra grip that grows with speed squared.'),
-    stability: z.number().min(0).describe('Keeps the vehicle upright (anti-rollover).'),
+    stability: z
+      .number()
+      .min(0)
+      .describe('Turns the vehicle back upright in the air, so it lands on its wheels.'),
   }),
   wheels: z.strictObject({
     radius: positive.describe('Unit: meters.'),
@@ -54,7 +57,15 @@ export const vehicleSpecSchema = z.strictObject({
     dampingCompression: positive.describe('Damping when compressing (physics engine units).'),
     dampingRelaxation: positive.describe('Damping when extending (physics engine units).'),
     maxSuspensionForcePerKg: positive.describe('Strongest spring force per kg of vehicle mass.'),
-    grip: positive.describe('Tyre friction slip: higher = more grip.'),
+    antiRollFront: z
+      .number()
+      .min(0)
+      .describe('Front anti-roll bar stiffness: less body roll. Unit: newtons per meter.'),
+    antiRollRear: z
+      .number()
+      .min(0)
+      .describe('Rear anti-roll bar stiffness: less body roll. Unit: newtons per meter.'),
+    grip: positive.describe('Tyre friction coefficient (road tyres about 0.9 to 1.1).'),
   }),
   body: z.strictObject({
     collisionSize: vec3.describe('Collision box size. Unit: meters.'),

@@ -16,4 +16,5 @@ export { KMH_PER_MPS } from './math.ts';
 export { powertrain, type Pedals, type PowertrainOutput } from './powertrain.ts';
 export { skidAmount, type SkidInput } from './skid.ts';
 export { nextSteer, steerLock } from './steering.ts';
+export { antiRollForces, type WheelSuspension } from './suspension.ts';
 export type { Vec3 } from './vector.ts';

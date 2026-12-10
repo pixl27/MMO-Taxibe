@@ -21,6 +21,12 @@ Planned sources (add them above once used): OpenStreetMap (ODbL: attribution "©
 | Texture `TX_Grass` (inside the test track) | Unknown: to confirm before release | To confirm | To confirm | `test-track.glb` |
 | Engine, turbo, tyre, road and impact sounds | Generated in code (`client/src/audio/atoms/recipes.ts`) | Project-owned | None | `shared/data/audio/vehicle.json` |
 
+## References (formulas and methods)
+
+| Reference | License | Used for |
+|---|---|---|
+| Vehicle Fundamentals, Prototype Everything (https://vehicle-fundamentals.prototypeeverything.com) | Code snippets MIT-0 (credit welcome, not required); only formulas used, no code copied | Suspension rest sink and damping ratio, anti-roll bar, grip-limited turn rate (`shared/src/vehicles/suspension.ts`, `assists.ts`, `shared/data/vehicles/van.json`) |
+
 ## Code libraries
 
 Libraries are listed in each package's `package.json`. Record here only those whose license needs attribution or has conditions beyond MIT/BSD/Apache.

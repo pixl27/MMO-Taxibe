@@ -23,7 +23,9 @@ The rules themselves (steering, pedals, gearbox, assists, squeal) are pure funct
 
 - Physics runs `physics.substeps` (2) substeps per game step: at the 30 Hz loop that is 60 Hz, the rate the Godot values (brakes, suspension) were tuned for. Ray-cast vehicle brakes are impulses per step, so changing the rate changes brake strength.
 - Every level mesh gets an exact triangle collider. Meshes whose name starts with an `offroadMeshPrefixes` entry count as dirt (less squeal).
-- Godot's per-wheel roll influence has no Rapier equivalent; body roll is held by the stability assist.
+- Handling follows Vehicle Fundamentals (credited in `docs/credits.md`): springs sink to half their travel at rest (Rapier spring force = stiffness × mass × compression, so stiffness = g / (2 × travel)), damping ratio = damping / √stiffness (0.4 compressing, 0.54 extending), road-tyre grip (about 1.1), and front and rear anti-roll bars (`antiRollForces`, applied at each contact point after `updateVehicle`).
+- The stability assist only acts in the air (to land on the wheels); on the ground, roll and pitch come from the suspension. The yaw assist never asks for a turn rate above grip × g / speed, so full steering at speed understeers instead of spinning.
+- Rapier applies the tyre side force at the centre of mass height (Godot's roll influence has no equivalent), so body roll in turns stays small; the anti-roll bars mostly act on bumps and kerbs. Their load shift does not change Rapier's grip limit.
 
 ## Test
 

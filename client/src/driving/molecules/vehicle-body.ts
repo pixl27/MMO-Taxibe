@@ -3,12 +3,14 @@
 // (steering, powertrain, arcade assists).
 import { Quaternion, Vector3 } from 'three';
 import {
+  antiRollForces,
   arcadeAssists,
   KMH_PER_MPS,
   nextSteer,
   powertrain,
   type DrivingConfig,
   type VehicleSpec,
+  type WheelSuspension,
 } from '@taxibe/shared';
 import { RAPIER } from '../atoms/physics.ts';
 
@@ -63,7 +65,7 @@ export function createVehicleBody(
   world: RAPIER.World,
   spec: VehicleSpec,
   spawn: Pose,
-  cfg: Pick<DrivingConfig, 'controls' | 'assists' | 'reset'>,
+  cfg: Pick<DrivingConfig, 'controls' | 'assists' | 'reset' | 'physics'>,
 ): VehicleBody {
   const chassis = world.createRigidBody(
     RAPIER.RigidBodyDesc.dynamic()
@@ -132,6 +134,27 @@ export function createVehicleBody(
   };
   const groundedWheels = (): number =>
     mounts.reduce((count, _, i) => count + Number(controller.wheelIsInContact(i)), 0);
+  const suspension = (i: number): WheelSuspension => ({
+    grounded: controller.wheelIsInContact(i),
+    compression: w.suspensionRest - (controller.wheelSuspensionLength(i) ?? w.suspensionRest),
+    force: controller.wheelSuspensionForce(i) ?? 0,
+  });
+  // shortcut: the bar's load shift does not reach Rapier's tyre grip limit (it reads its own
+  // spring force); replace with custom tyre forces if the handling needs load-sensitive grip.
+  const applyAntiRoll = ([left, right]: readonly number[], stiffness: number, dt: number): void => {
+    const forces = antiRollForces(suspension(left!), suspension(right!), stiffness);
+    [left!, right!].forEach((i, side) => {
+      const point = controller.wheelContactPoint(i);
+      const normal = controller.wheelContactNormal(i);
+      const impulse = forces[side]! * dt;
+      if (!point || !normal || impulse === 0) return;
+      chassis.applyImpulseAtPoint(
+        { x: normal.x * impulse, y: normal.y * impulse, z: normal.z * impulse },
+        point,
+        true,
+      );
+    });
+  };
 
   const body: VehicleBody = {
     chassis,
@@ -184,10 +207,13 @@ export function createVehicleBody(
         },
         spec,
         cfg.assists,
+        cfg.physics.gravity,
       );
       chassis.applyImpulse({ x: force.x * dt, y: force.y * dt, z: force.z * dt }, true);
       chassis.applyTorqueImpulse({ x: torque.x * dt, y: torque.y * dt, z: torque.z * dt }, true);
       controller.updateVehicle(dt);
+      applyAntiRoll(FRONT_WHEELS, w.antiRollFront, dt);
+      applyAntiRoll(REAR_WHEELS, w.antiRollRear, dt);
     },
     reset(atSpawn) {
       let position = spawn.position.clone();

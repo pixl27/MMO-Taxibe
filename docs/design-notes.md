@@ -147,7 +147,7 @@ Idea: host the servers in Madagascar to minimize latency. Decision: don't commit
 
 Driving was first prototyped in Godot (separate project). Its **simple road level** (terrain and a winding road, no city) and its minibus were ported to Three.js as the **test track**: the first playable scene, used to tune driving before the closed circuit exists. The city maps of the Godot prototype (Antananarivo + RN7, real RN7 Ambatolampy) were not ported: the real city comes from the generation pipeline (sections 4–5).
 
-- Same feel as the prototype: ray-cast wheels (Rapier), Forza-style assists (yaw assist, slide assist, downforce, anti-rollover), automatic 6-speed gearbox, chase / cab / far cameras with mouse or finger look, handbrake drifts, self-reset when flipped or fallen off.
+- Same feel as the prototype: ray-cast wheels (Rapier), Forza-style assists (yaw assist capped at the tyres' grip, slide assist, downforce, righting in the air only), suspension and anti-roll bars tuned with the Vehicle Fundamentals formulas (rest sink at half travel, damping ratio 0.4 to 0.55, road-tyre grip), automatic 6-speed gearbox, chase / cab / far cameras with mouse or finger look, handbrake drifts, self-reset when flipped or fallen off.
 - Vehicles are data (`shared/data/vehicles/`); the driving rules are pure functions in `shared/src/vehicles/` so the server can run them later (authoritative driving, M4/M5).
 - The prototype minibus keeps a fictional name ("Tsaradia"); its real-brand name was dropped (1.13).
 - Models go through the asset pipeline (`pnpm assets`: meshopt + WebP textures): 12.7 MB of source models became 2.3 MB.

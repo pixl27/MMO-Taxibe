@@ -25,6 +25,13 @@ Template:
 
 ## Log
 
+### 2026-12-10: Test track: van handling fixed with Vehicle Fundamentals formulas
+- **Type:** Modified
+- **Commit:** pending
+- **Author:** NyAvoKevin (with Claude)
+- **Area:** `shared/src/vehicles/` (assists, new `suspension.ts`), `shared/data/vehicles/van.json`, `client/src/driving/molecules/vehicle-body.ts` (M4)
+- **What changed:** Softer springs (rest sink at half the travel) with a 0.4 damping ratio, road-tyre grip 1.1 instead of 4.5, higher centre of mass, front and rear anti-roll bars. The stability torque now only acts in the air and the yaw assist is capped at the grip limit, so the van no longer corners at 4 g or spins out at full steering, and handbrake drifts really slide.
+
 ### 2026-12-09: Test track: driving prototype ported from Godot to Three.js
 - **Type:** Added
 - **Commit:** f3e73c8
