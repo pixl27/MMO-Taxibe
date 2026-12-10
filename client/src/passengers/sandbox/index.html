@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Passengers sandbox</title>
+    <style>
+      body {
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        margin: 16px;
+        background: #f4f4f4;
+        color: #222;
+      }
+      canvas {
+        background: #fff;
+        border-radius: 6px;
+        display: block;
+        margin: 8px 0;
+        max-width: 100%;
+      }
+      button,
+      input {
+        margin-right: 8px;
+      }
+      #log {
+        font:
+          12px/1.4 ui-monospace,
+          monospace;
+        white-space: pre;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Passengers sandbox (M7)</h1>
+    <p>
+      <b>Offline:</b> a scripted bus drives test line 0 Mena, stopping at stops, for people flagging
+      it down, and where riders ask. <b>Online:</b> needs the game server (<code
+        >corepack pnpm --filter @taxibe/server start</code
+      >); your dot is the bus: stop next to waiting passengers to pick them up, stop near their
+      destination to drop them. W/S or arrows: drive, A/D: turn. Developer page, not part of the
+      game.
+    </p>
+    <p>
+      <button id="offline">Offline (scripted bus)</button>
+      <input id="name" value="Test" maxlength="16" /><button id="online">Online</button
+      ><button id="leave">Leave</button>
+    </p>
+    <p id="status"></p>
+    <canvas id="view" width="720" height="560"></canvas>
+    <div id="log"></div>
+    <pre id="app"></pre>
+    <script type="module" src="./sandbox.ts"></script>
+  </body>
+</html>

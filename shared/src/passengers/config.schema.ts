@@ -1,12 +1,17 @@
 // Config schema for passengers and bus runs (M7): shared/config/client/passengers.json.
-// Client side for now: there is no game server room yet, so the client runs the shared rules
-// (run.ts). The server reuses the same rules when runs move there (rule 16).
+// `run`, `visuals`, `guide`: the bus run in the test city, run by the client for now (run.ts).
+// `npcs`: the passenger simulation the server runs in the world room (simulation.ts); client
+// side too, since the offline sandbox runs the same rules and nothing in it is secret.
 import { defineConfigSchema, z } from '../schema.ts';
 
 const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'color like "#bfd1e6"');
 const positive = z.number().positive();
 const meters = (text: string) => positive.describe(`${text} Unit: meters.`);
 const seconds = (text: string) => positive.describe(`${text} Unit: seconds.`);
+const npcSeconds = (what: string, max: number) =>
+  z.number().min(0).max(max).describe(`${what} Unit: seconds.`);
+const npcMeters = (what: string, max: number) =>
+  z.number().min(0).max(max).describe(`${what} Unit: meters.`);
 
 export const passengersConfigSchema = z.strictObject({
   run: z.strictObject({
@@ -53,8 +58,83 @@ export const passengersConfigSchema = z.strictObject({
     ringLift: meters('Height of the circle above the road (no flicker with the asphalt).'),
     ringSegments: z.number().int().min(8).describe('Smoothness of the circle.'),
   }),
+  npcs: z
+    .strictObject({
+      spawnEverySeconds: z
+        .number()
+        .positive()
+        .max(600)
+        .describe('A new passenger appears on each line variant this often. Unit: seconds.'),
+      maxWaitingPerVariant: z
+        .number()
+        .int()
+        .min(0)
+        .max(200)
+        .describe('No new passengers on a variant while this many are already waiting.'),
+      atStopShare: z
+        .number()
+        .min(0)
+        .max(1)
+        .describe(
+          'Share of passengers who wait at a stop; the others flag the bus down anywhere along the route. 0 to 1.',
+        ),
+      minRideMeters: npcMeters(
+        'Shortest ride: the destination is at least this far along the route.',
+        50_000,
+      ),
+      maxRideMeters: npcMeters('Longest ride along the route.', 50_000),
+      maxWaitSeconds: npcSeconds('A waiting passenger gives up and leaves after this long.', 3600),
+      boardRadiusMeters: npcMeters(
+        'A bus must stop this close to a waiting passenger to pick them up.',
+        100,
+      ),
+      stoppedSpeedMetersPerSecond: z
+        .number()
+        .min(0)
+        .max(10)
+        .describe('A bus at or below this speed counts as stopped. Unit: meters per second.'),
+      boardSeconds: npcSeconds(
+        'Time a bus must stay stopped next to a passenger for them to get in.',
+        60,
+      ),
+      alightRadiusMeters: npcMeters(
+        "A bus must stop this close to a passenger's destination to drop them.",
+        200,
+      ),
+      alightSeconds: npcSeconds(
+        'Time a bus must stay stopped at the destination for the passenger to get out.',
+        60,
+      ),
+      requestStopMeters: npcMeters(
+        'A riding passenger asks to get off when the bus comes this close to their destination.',
+        1000,
+      ),
+      standInBus: z
+        .strictObject({
+          variantId: z
+            .string()
+            .min(1)
+            .describe(
+              'Line variant every stand-in bus serves (a variant id from shared/data/lines/).',
+            ),
+          capacity: z
+            .number()
+            .int()
+            .min(1)
+            .max(100)
+            .describe('Passengers a stand-in bus can carry.'),
+        })
+        .describe(
+          'Until driving and crews put real buses on the server, every player in the room counts as a bus with these values.',
+        ),
+    })
+    .describe(
+      'Passenger NPCs simulated on the server (simulation.ts): they appear along a line, wait or flag the bus down, ride, and get off. Synced to every player.',
+    ),
 });
 
 export type PassengersConfig = z.infer<typeof passengersConfigSchema>;
+/** The `npcs` section: settings of the passenger simulation. */
+export type PassengerNpcConfig = PassengersConfig['npcs'];
 
 export const configSchemas = [defineConfigSchema('client', 'passengers', passengersConfigSchema)];

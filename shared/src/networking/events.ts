@@ -33,6 +33,14 @@ export interface ConnectionStatusPayload {
 export const connectionStatusChanged = defineEvent<ConnectionStatusPayload>(
   'networking.connectionStatusChanged',
 );
+/**
+ * The client joined a room. `state` is the room's synced state (kept up to date by Colyseus):
+ * modules that add state on the server (world features) read their own field from it.
+ */
+export const roomJoined = defineEvent<{ readonly sessionId: string; readonly state: unknown }>(
+  'networking.roomJoined',
+);
+
 /** Ask the client module to connect (e.g. from the main menu). */
 export const connectRequested = defineEvent<{ readonly name: string }>(
   'networking.connectRequested',

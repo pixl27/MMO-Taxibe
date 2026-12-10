@@ -14,3 +14,4 @@ export * from './city/index.ts';
 export * from './passengers/index.ts';
 export * from './livery/index.ts';
 export * from './networking/index.ts';
+export * from './passengers/index.ts';

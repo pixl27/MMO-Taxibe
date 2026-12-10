@@ -31,6 +31,7 @@ Per file (schemas in `data.schema.ts`) and across files: unique variant IDs ever
 | `variantDisplayName(...)` | E.g. `147 D Mena` |
 | `markTypeKey`, `markValueKey` | Translation keys |
 | `distanceMeters`, `drivenPath`, `routeLengthMeters` | Route geometry |
+| `toLocalMeters(position, origin)`, `linesConfig` | Map coordinates to game meters (x east, z north) around the world origin in `shared/config/client/lines.json` (MVP: the first stop of line 0, where players spawn) |
 
 Loading on the server or in tools: `linesFromFiles(await loadModuleData('lines'))` (from `@taxibe/shared/node`). How the client gets line data is decided with Networking (M5) / Rendering (M3).
 

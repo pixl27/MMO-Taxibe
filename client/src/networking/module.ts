@@ -1,6 +1,6 @@
 // Networking (M5), client part. Driven by events, so other modules never touch Colyseus:
 //   connectRequested / disconnectRequested / moveIntentChanged  → in
-//   connectionStatusChanged / playersRendered                   → out
+//   connectionStatusChanged / roomJoined / playersRendered      → out
 import {
   clientNetworkConfig,
   connectionStatusChanged,
@@ -8,6 +8,7 @@ import {
   disconnectRequested,
   moveIntentChanged,
   playersRendered,
+  roomJoined,
   type ConnectionStatusPayload,
   type MoverInput,
   type PlayerView,
@@ -53,6 +54,7 @@ export function createNetworkingModule(options: NetworkingModuleOptions = {}): C
         },
       });
       session.setIntent(intent);
+      context.events.emit(roomJoined, { sessionId: session.sessionId, state: session.state });
     } catch (error) {
       // The session already reported 'failed' with a reason; keep the detail in the log
       context.logger.warn('Could not join the room', error);

@@ -3,7 +3,8 @@
 import { clientNetworkConfig, serverNetworkConfig, WORLD_ROOM } from '@taxibe/shared';
 import { defineServerModule, type ServerModule } from '../core/index.ts';
 import { createGameServer, type GameServer } from './game-server.ts';
-import { createWorldRoom } from './world-room.ts';
+import { worldFeatureRegistered, type WorldFeature } from './world-features.ts';
+import { createWorldRoom, createWorldStateClass } from './world-room.ts';
 
 export interface NetworkingModuleOptions {
   /** Overrides SERVER_PORT and the config's default port (tests and sandboxes use 0: any free port). */
@@ -21,6 +22,15 @@ export function createNetworkingModule(options: NetworkingModuleOptions = {}): S
     id: 'networking',
     init(context) {
       const network = context.config.get(serverNetworkConfig);
+      // Modules that depend on networking register their features in their own init()
+      const features: WorldFeature[] = [];
+      let stateClass: ReturnType<typeof createWorldStateClass> | undefined;
+      context.events.on(worldFeatureRegistered, (feature) => {
+        if (features.some((f) => f.id === feature.id)) {
+          throw new Error(`World feature "${feature.id}" is already registered`);
+        }
+        features.push(feature);
+      });
       context.rooms.register(
         WORLD_ROOM,
         createWorldRoom({
@@ -28,11 +38,16 @@ export function createNetworkingModule(options: NetworkingModuleOptions = {}): S
           mover: context.config.get(clientNetworkConfig).testMover,
           events: context.events,
           logger: context.logger.child(WORLD_ROOM),
+          rng: context.rng.fork(WORLD_ROOM),
+          features,
+          stateClass: () => stateClass ?? (stateClass = createWorldStateClass(features)),
         }),
       );
       const port = options.port ?? context.env.SERVER_PORT ?? network.defaultPort;
       // Rooms are read at start, after every module has registered its own
       open = async () => {
+        // Every module is initialized: build the world state now, so a clash stops the start
+        stateClass = createWorldStateClass(features);
         server = createGameServer({
           rooms: context.rooms,
           maxMessageBytes: network.maxMessageBytes,

@@ -33,5 +33,23 @@
     "ringWidth": 0.5,
     "ringLift": 0.03,
     "ringSegments": 40
+  },
+  "npcs": {
+    "spawnEverySeconds": 4,
+    "maxWaitingPerVariant": 12,
+    "atStopShare": 0.6,
+    "minRideMeters": 300,
+    "maxRideMeters": 2200,
+    "maxWaitSeconds": 300,
+    "boardRadiusMeters": 8,
+    "stoppedSpeedMetersPerSecond": 0.5,
+    "boardSeconds": 1,
+    "alightRadiusMeters": 25,
+    "alightSeconds": 1,
+    "requestStopMeters": 150,
+    "standInBus": {
+      "variantId": "0-mena",
+      "capacity": 18
+    }
   }
 }

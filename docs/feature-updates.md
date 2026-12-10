@@ -25,6 +25,20 @@ Template:
 
 ## Log
 
+### 2026-12-10: Passengers: server NPCs and the test-city bus run side by side
+- **Type:** Modified
+- **Commit:** f8eaac2
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `shared/src/passengers/`, `client/src/passengers/`, `server/src/passengers/`, `shared/config/client/passengers.json` (M7)
+- **What changed:** The server passenger NPCs and the test-city bus run (both M7, built in parallel) now live in one module: one config file with the `run`, `visuals` and `guide` sections plus `npcs` for the server simulation; `run.ts` and `simulation.ts` side by side (the simulation's passenger type is now `SimPassenger`); the client module runs the bus run and also reports the server's passengers (`organisms/synced-passengers.ts`). No behavior change.
+
+### 2026-12-10: Passenger NPCs (M7)
+- **Type:** Added
+- **Commit:** 51e9f1e (Networking part: ce8ece2, Lines part: abf87d6)
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `shared/src/passengers/`, `server/src/passengers/`, `client/src/passengers/`, `shared/config/client/passengers.json`; Lines: world origin and map-to-meters conversion (`shared/config/client/lines.json`); Networking: world features (other modules add state and per-step logic to the world room) and the client `roomJoined` event
+- **What changed:** Passengers appear along test line 0 Mena (at stops or anywhere on the route), board a bus that stops next to them with room, ask to stop near their destination and get off when the bus stops there (or at the next stop if it drives past). Each rider is paid or unpaid, ready for fare collection (M8); server events for boarding, stop requests, getting off and giving up. Until real buses exist, every player is a bus of line 0 Mena. Sandbox: `/src/passengers/sandbox/index.html`, offline with a scripted bus or online with your own dot.
+
 ### 2026-12-10: Direction arrow and stop circle for bus runs
 - **Type:** Added
 - **Commit:** ab0ef38

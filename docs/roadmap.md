@@ -113,13 +113,13 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 - [ ] P2 · Real lines for the first neighborhood (from M21)
 
 ## M7. Passengers
-**Owns:** `shared/passengers/`, `server/passengers/`, `client/passengers/` · **Needs to start:** M1, interfaces of M2, M6 · **Needs to test in-game:** M3, M4, M6 · **Owner:**
+**Owns:** `shared/src/passengers/`, `server/src/passengers/`, `client/src/passengers/` · **Needs to start:** M1, interfaces of M2, M6 · **Needs to test in-game:** M3, M4, M6 · **Owner:** MiradoRalafi
 
 - [x] P1 · Sandbox: a fake bus moving along a test route, with passengers spawning, boarding and leaving
 - [x] P1 · Test city bus run: accept the route at the terminus (bus free → working), people wait at stops with a destination, get on and off while the bus stands at a stop
-- [ ] P1 · Passenger NPCs: spawn, wait at stops or flag the bus down, board, ride, get off at their destination
-- [ ] P1 · Paid / unpaid state per passenger, readable by M8
-- [ ] P1 · Passenger visuals and simple animations
+- [x] P1 · Passenger NPCs: spawn, wait at stops or flag the bus down, board, ride, get off at their destination (server, synced; until real buses run on the server, every player is a stand-in bus)
+- [x] P1 · Paid / unpaid state per passenger, readable by M8
+- [ ] P1 · Passenger visuals and simple animations (2D sandbox and test-city capsules so far; real models and animations to do)
 - [ ] P4 · Demand by time of day and area (data from the passenger demand editor, M23)
 
 ## M8. Crews and receveur gameplay
