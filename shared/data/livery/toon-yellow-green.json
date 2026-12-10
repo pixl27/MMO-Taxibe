@@ -1,0 +1,129 @@
+{
+  "id": "toon-yellow-green",
+  "nameKey": "livery.skins.toonYellowGreen",
+  "shading": "toon",
+  "light": {
+    "threshold": 0.25,
+    "softness": 0.02
+  },
+  "edge": {
+    "bias": 0.6,
+    "start": 0.523,
+    "end": 0.718,
+    "color": "#19191d"
+  },
+  "outline": {
+    "width": 0.018,
+    "color": "#19191d"
+  },
+  "slots": {
+    "paint": {
+      "color": "#f5c414",
+      "shade": "#a7840a",
+      "ambient": "#796003",
+      "specular": 0.5,
+      "specularColor": "#fffad2",
+      "specularSize": 0.07,
+      "matcap": 0
+    },
+    "paint2": {
+      "color": "#12803c",
+      "shade": "#074e22",
+      "ambient": "#033716",
+      "specular": 0.5,
+      "specularColor": "#aaffbe",
+      "specularSize": 0.07,
+      "matcap": 0
+    },
+    "trim": {
+      "color": "#1d1d1e",
+      "shade": "#121212",
+      "ambient": "#0a0a0a",
+      "specular": 0.3,
+      "specularColor": "#787878",
+      "specularSize": 0.1,
+      "matcap": 0
+    },
+    "glass": {
+      "color": "#283e4e",
+      "shade": "#1d2d3a",
+      "ambient": "#121e28",
+      "specular": 0.8,
+      "specularColor": "#c8ebff",
+      "specularSize": 0.12,
+      "matcap": 0.35
+    },
+    "chrome": {
+      "color": "#b9bcc0",
+      "shade": "#87898c",
+      "ambient": "#626366",
+      "specular": 0.8,
+      "specularColor": "#ffffff",
+      "specularSize": 0.12,
+      "matcap": 0.35
+    },
+    "headlight": {
+      "color": "#ebf0f5",
+      "shade": "#cfd3d8",
+      "ambient": "#989b9e",
+      "specular": 1,
+      "specularColor": "#ffffff",
+      "specularSize": 0.3,
+      "matcap": 0
+    },
+    "taillight": {
+      "color": "#d21914",
+      "shade": "#9a100a",
+      "ambient": "#700707",
+      "specular": 0.8,
+      "specularColor": "#ffb4aa",
+      "specularSize": 0.2,
+      "matcap": 0
+    },
+    "indicator": {
+      "color": "#ff8c00",
+      "shade": "#c46a00",
+      "ambient": "#8f4c00",
+      "specular": 0.8,
+      "specularColor": "#ffdca0",
+      "specularSize": 0.2,
+      "matcap": 0
+    },
+    "interior": {
+      "color": "#37373a",
+      "shade": "#262628",
+      "ambient": "#19191b",
+      "specular": 0,
+      "specularColor": "#ffffff",
+      "specularSize": 0.1,
+      "matcap": 0
+    },
+    "metal": {
+      "color": "#2d2f32",
+      "shade": "#1e1f22",
+      "ambient": "#141416",
+      "specular": 0.3,
+      "specularColor": "#b4b4b4",
+      "specularSize": 0.1,
+      "matcap": 0
+    },
+    "rim": {
+      "color": "#b9bcc0",
+      "shade": "#87898c",
+      "ambient": "#626366",
+      "specular": 0.8,
+      "specularColor": "#ffffff",
+      "specularSize": 0.12,
+      "matcap": 0.35
+    },
+    "tire": {
+      "color": "#1d1d1e",
+      "shade": "#121212",
+      "ambient": "#0a0a0a",
+      "specular": 0.3,
+      "specularColor": "#787878",
+      "specularSize": 0.1,
+      "matcap": 0
+    }
+  }
+}

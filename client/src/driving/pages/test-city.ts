@@ -1,6 +1,6 @@
 // Page: the test city. The driving template filled with a generated street grid
 // (shared/config/client/city.json) and the van, dropped on a street of the city.
-import { cityConfig, drivingConfig, generateGridCity } from '@taxibe/shared';
+import { cityConfig, cityOpened, drivingConfig, generateGridCity } from '@taxibe/shared';
 import type { GLTF } from '../../render/index.ts';
 import { publicUrl } from '../atoms/asset-url.ts';
 import { createPhysicsWorld, initPhysics } from '../atoms/physics.ts';
@@ -21,7 +21,7 @@ export async function openTestCity(context: PageContext): Promise<DrivingScene> 
     load(spec.models.body),
     load(spec.models.wheel),
   ]);
-  return createDrivingScene({
+  const scene = createDrivingScene({
     render: context.render,
     world: createPhysicsWorld(cfg.physics),
     events: context.events,
@@ -37,4 +37,6 @@ export async function openTestCity(context: PageContext): Promise<DrivingScene> 
       spawn: spawnPose(layout.spawn.position, layout.spawn.yaw),
     },
   });
+  context.events.emit(cityOpened, { layout });
+  return scene;
 }

@@ -37,6 +37,17 @@ export const cityConfigSchema = z.strictObject({
     groundMargin: meters('Ground beyond the walls, so the edge is out of sight.'),
     colliderThickness: meters('Thickness of the ground collider below the road.'),
     spawnHeight: meters('Height the vehicle is dropped from.'),
+    route: z.strictObject({
+      blocksX: z.number().int().min(1).describe('Blocks inside the route loop, along X.'),
+      blocksZ: z.number().int().min(1).describe('Blocks inside the route loop, along Z.'),
+      stops: z
+        .number()
+        .int()
+        .min(2)
+        .describe('Stops on the loop, terminus included; at most one per block side.'),
+      signInset: meters('Stop sign distance from the kerb, on the sidewalk.'),
+      spawnBehind: meters('The vehicle starts this far before the terminus, on its lane.'),
+    }),
     colors: z.strictObject({
       road: color,
       sidewalk: color,

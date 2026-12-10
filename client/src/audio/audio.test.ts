@@ -42,6 +42,7 @@ describe('vehicle mix', () => {
     skid: 0,
     grounded: true,
     offroad: false,
+    position: [0, 0, 0],
   };
   const mix = (t: Partial<VehicleTelemetry>, skid = 0) =>
     vehicleMix(

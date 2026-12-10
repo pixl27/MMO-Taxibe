@@ -1,9 +1,22 @@
 {
   "speed": "{speed} km/h",
   "vehicleLine": "{name} · {max} km/h farafahabetsany",
-  "keyboardHelp": "W/S: mandeha/frena · A/D: mivily · Space: frein à main · R: averina · C: fakantsary · Totozy: mijery · Kodiarana: zoom · Esc: totozy malalaka",
+  "keyboardHelp": "W/S: mandeha/frena · A/D: mivily · Space: frein à main · R: averina · C: fakantsary · E: ekena ny làlana · G: garazy · Totozy: mijery · Kodiarana: zoom · Esc: totozy malalaka",
   "clickToDrive": "Tsindrio ny efijery raha hitondra",
   "loading": "Andraso kely... {percent}%",
+  "run": {
+    "free": "Malalaka",
+    "working": "Miasa",
+    "goToTerminus": "Mijanona eo amin'ny takelaka mena eo amin'ny terminus",
+    "offer": "Terminus · làlana misy fiantsonana {stops}",
+    "accept": "Ekena ny làlana",
+    "terminus": "Terminus",
+    "stopName": "Fiantsonana {number}",
+    "nextStop": "Fiantsonana manaraka: {stop}",
+    "exchange": "{off} hidina · {waiting} miandry",
+    "onBoard": "ao anaty {riders}/{cap}",
+    "delivered": "Vita ny làlana: mpandeha {delivered} nampidinina"
+  },
   "touch": {
     "left": "◀",
     "right": "▶",
@@ -12,5 +25,10 @@
     "handbrake": "FREIN",
     "camera": "FAKANA",
     "reset": "AVERINA"
+  },
+  "garage": {
+    "open": "GARAZY",
+    "title": "Garazy · safidio ny loko",
+    "close": "Hidio"
   }
 }

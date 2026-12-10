@@ -1,11 +1,13 @@
-// Template: screen layout while driving. HUD at the top, touch controls on phones, keyboard help
+// Template: screen layout while driving. HUD at the top, bus run panel top right, garage top left, touch controls on phones, keyboard help
 // on PCs, loading screen over everything until the vehicle is ready.
 import type { EventBus, Translator, UiConfig } from '@taxibe/shared';
 import type { AssetLoader } from '../../core/index.ts';
 import { el } from '../atoms/element.ts';
 import { createHelpBar } from '../molecules/help-bar.ts';
 import { createHud } from '../organisms/hud.ts';
+import { createGaragePanel } from '../organisms/garage-panel.ts';
 import { createLoadingOverlay } from '../organisms/loading-overlay.ts';
+import { createRunPanel } from '../organisms/run-panel.ts';
 import { createTouchControls } from '../organisms/touch-controls.ts';
 
 export interface DrivingHudOptions {
@@ -30,17 +32,23 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
 
   const hud = createHud(o.events, o.i18n);
   const loading = createLoadingOverlay(o.assets, o.events, o.i18n);
-  layer.append(hud.element);
+  const runPanel = createRunPanel(o.events, o.i18n);
+  const garage = createGaragePanel(o.events, o.i18n, o.cfg.garage);
+  const topLeft = el('div', 'ui-top-left');
+  topLeft.append(...garage.elements);
+  layer.append(hud.element, runPanel.element, topLeft);
   let help: ReturnType<typeof createHelpBar> | undefined;
   if (o.touch) layer.append(createTouchControls(o.events, o.i18n));
   else {
     help = createHelpBar(o.i18n);
-    layer.append(help.element);
+    topLeft.append(help.element);
   }
   layer.append(loading.element);
   o.root.append(layer);
   return () => {
     hud.dispose();
+    runPanel.dispose();
+    garage.dispose();
     loading.dispose();
     help?.dispose();
     layer.remove();

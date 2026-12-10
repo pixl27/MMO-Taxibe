@@ -3,6 +3,7 @@
 // Pure and seeded per block (rule 12), so the client, tools and server get the same city.
 import { createRng } from '../core/random.ts';
 import type { CityConfig } from './config.schema.ts';
+import { generateRouteLoop, type CityRoute } from './route-loop.ts';
 
 /** A box standing on `y`. x and z are its centre. Unit: meters. */
 export interface CityBox {
@@ -28,7 +29,9 @@ export interface CityLayout {
   /** Paint on the road: looks only, not solid. */
   readonly markings: readonly CityBox[];
   readonly walls: readonly CityBox[];
-  /** On the right-hand lane of a street, heading +Z. */
+  /** The bus route: a loop with a terminus and stops. */
+  readonly route: CityRoute;
+  /** On the right-hand lane, a little before the terminus, facing it. */
   readonly spawn: { readonly position: [number, number, number]; readonly yaw: number };
 }
 
@@ -104,8 +107,13 @@ export function generateGridCity(cfg: CityConfig['testCity']): CityLayout {
     { ...wall, x: 0, z: (sizeZ + t) / 2, width: sizeX, depth: t },
   ];
 
-  // Facing +Z, the right-hand side is -X; Madagascar drives on the right
-  const spawnStreet = Math.min(1, cfg.blocksX);
+  const route = generateRouteLoop(
+    cfg,
+    { pitch, streetX, streetZ },
+    createRng(cfg.seed).fork('route'),
+  );
+  const terminus = route.stops[0]!;
+  const back = cfg.route.spawnBehind;
   return {
     ground: {
       width: sizeX + 2 * (t + cfg.groundMargin),
@@ -117,9 +125,14 @@ export function generateGridCity(cfg: CityConfig['testCity']): CityLayout {
     buildings,
     markings,
     walls,
+    route,
     spawn: {
-      position: [streetX(spawnStreet) - roadWidth / 4, cfg.spawnHeight, streetZ(0) + pitch / 2],
-      yaw: 0,
+      position: [
+        terminus.position[0] - Math.sin(terminus.yaw) * back,
+        cfg.spawnHeight,
+        terminus.position[1] - Math.cos(terminus.yaw) * back,
+      ],
+      yaw: terminus.yaw,
     },
   };
 }

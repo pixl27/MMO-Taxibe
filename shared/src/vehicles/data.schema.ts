@@ -1,6 +1,7 @@
 // Schema for vehicle definitions (M4). Files: shared/data/vehicles/<id>.json, one per vehicle.
 // A vehicle is data: models, dimensions, mass, engine, steering, assists, gearbox. Code never
 // hard-codes a vehicle (CLAUDE.md rule 10).
+import { LIVERY_SLOTS } from '../livery/index.ts';
 import { ANY_DATA_FILE, defineDataSchema, z } from '../schema.ts';
 
 const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'lowercase letters, digits and dashes');
@@ -19,6 +20,12 @@ export const vehicleSpecSchema = z.strictObject({
     body: modelUrl.describe('Body model: faces +Z, ground at y = 0.'),
     wheel: modelUrl.describe('One left-side wheel, centred, axle along X.'),
   }),
+  materialSlots: z
+    .record(z.string().min(1), z.enum(LIVERY_SLOTS))
+    .optional()
+    .describe(
+      'Livery slot of each model material not already named after a slot (shared/src/livery/), so skins fit this vehicle.',
+    ),
   bodyOffsetY: z.number().describe('Moves the body model down onto the tyres. Unit: meters.'),
   performance: z.strictObject({
     maxSpeedKmh: positive.describe('Top speed forwards. Unit: km/h.'),

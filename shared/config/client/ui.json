@@ -5,5 +5,8 @@
     "buttonMaxPx": 140,
     "smallButtonFactor": 0.6,
     "marginPx": 18
+  },
+  "garage": {
+    "toggleKeys": ["KeyG"]
   }
 }

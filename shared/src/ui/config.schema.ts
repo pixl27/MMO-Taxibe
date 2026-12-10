@@ -11,6 +11,12 @@ export const uiConfigSchema = z.strictObject({
     smallButtonFactor: z.number().min(0.2).max(1).describe('Small button size, × big button.'),
     marginPx: pixels.describe('Gap between buttons and screen edges. Unit: CSS pixels.'),
   }),
+  garage: z.strictObject({
+    toggleKeys: z
+      .array(z.string().min(1))
+      .min(1)
+      .describe('Keyboard codes (KeyboardEvent.code) that open and close the garage.'),
+  }),
 });
 
 export type UiConfig = z.infer<typeof uiConfigSchema>;

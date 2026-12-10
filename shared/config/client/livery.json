@@ -1,0 +1,10 @@
+{
+  "defaultSkin": "stock",
+  "storageKey": "taxibe.livery.skin",
+  "outlines": true,
+  "toon": {
+    "highlightCutoff": 0.6,
+    "matcapSky": [0.55, 0.45],
+    "matcapGround": [0.12, 0.25]
+  }
+}

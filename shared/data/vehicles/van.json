@@ -5,6 +5,12 @@
     "body": "models/driving/van-body.glb",
     "wheel": "models/driving/van-wheel.glb"
   },
+  "materialSlots": {
+    "SPR_DarkMetal": "metal",
+    "SPR_Chrome": "chrome",
+    "SPR_Rim": "rim",
+    "SPR_Tire": "tire"
+  },
   "bodyOffsetY": -0.1,
   "performance": {
     "maxSpeedKmh": 150,

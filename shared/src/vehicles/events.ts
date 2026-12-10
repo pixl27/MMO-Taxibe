@@ -31,6 +31,8 @@ export interface VehicleTelemetry {
   readonly skid: number;
   readonly grounded: boolean;
   readonly offroad: boolean;
+  /** Where the vehicle is, as drawn this frame: [x, y, z]. Unit: meters. */
+  readonly position: readonly [number, number, number];
 }
 
 export const vehicleTelemetry = defineEvent<VehicleTelemetry>('vehicles.telemetry');

@@ -167,6 +167,7 @@ export function createVehicle(o: VehicleOptions): Vehicle {
       skid,
       grounded: body.groundedWheels() > 0,
       offroad,
+      position: [object.position.x, object.position.y, object.position.z],
     }),
     reset(atSpawn) {
       body.reset(atSpawn);

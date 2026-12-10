@@ -5,7 +5,7 @@ Opens a level and runs the player's vehicle. Levels: the generated **test city**
 ## Inputs and outputs
 
 - **In:** `shared/config/client/driving.json` (default level, test track, physics, keys, controls, assists, gearbox, squeal, hits, camera), vehicle data `shared/data/vehicles/*.json`, the test city layout from `generateGridCity` (`shared/src/city/`, config `shared/config/client/city.json`), models in `client/public/models/driving/`, `driveControl` events (touch buttons from the UI).
-- **Out (events, in `@taxibe/shared`):** `vehicleSpawned` once the vehicle is on the road, `vehicleTelemetry` every frame (speed, gear, rpm, load, squeal, ground), `vehicleImpact` on hits.
+- **Out (events, in `@taxibe/shared`):** `vehicleSpawned` once the vehicle is on the road, `vehicleTelemetry` every frame (speed, gear, rpm, load, squeal, ground, position), `vehicleImpact` on hits, `cityOpened` with the city layout when the test city opens. `playerVehicle()` in `index.ts` gives the visible vehicle and its data (for liveries, M19), valid from `vehicleSpawned` until the level closes.
 
 The rules themselves (steering, pedals, gearbox, assists, squeal) are pure functions in `shared/src/vehicles/`, so the server can run the same rules later.
 
@@ -13,7 +13,7 @@ The rules themselves (steering, pedals, gearbox, assists, squeal) are pure funct
 
 | Level | Files | Job |
 |---|---|---|
-| atoms | `physics.ts`, `keyboard.ts`, `trimesh.ts`, `box-mesh.ts`, `vehicle-data.ts`, `model.ts`, `asset-url.ts` | One small job each |
+| atoms | `physics.ts`, `keyboard.ts`, `trimesh.ts`, `box-mesh.ts`, `vehicle-data.ts`, `model.ts`, `asset-url.ts`, `player-vehicle.ts` | One small job each |
 | molecules | `drive-input.ts`, `keyboard-source.ts`, `look-input.ts`, `vehicle-body.ts`, `wheel-visual.ts` | Input merging, mouse and finger look, physics-only vehicle, one wheel |
 | organisms | `level.ts`, `city-level.ts`, `vehicle.ts`, `chase-camera.ts` | Drivable level (from a model, or from a city layout), full vehicle, camera |
 | templates | `driving-scene.ts` | How a driving scene is assembled (no concrete content; the page passes a level builder) |

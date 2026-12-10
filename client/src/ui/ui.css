@@ -36,11 +36,137 @@
   opacity: 0.9;
 }
 
-/* Keyboard help (PC) */
-.help-bar {
+/* Top-left column: garage, then keyboard help (stacked, never overlapping) */
+.ui-top-left {
   position: absolute;
   top: var(--edge-top);
   left: var(--edge-left);
+  bottom: var(--edge-bottom);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  width: min(22rem, calc(100% - var(--edge-left) - var(--edge-right)));
+}
+
+/* Garage (skins) */
+.garage-open {
+  padding: 0.45rem 0.9rem;
+  border: 2px solid #fff;
+  border-radius: 0.4rem;
+  background: rgb(0 0 0 / 0.45);
+  color: #fff;
+  font:
+    700 0.9rem system-ui,
+    sans-serif;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.garage {
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.75rem;
+  border-radius: 0.6rem;
+  background: rgb(20 20 24 / 0.85);
+  pointer-events: auto;
+}
+
+.garage__title {
+  margin-bottom: 0.6rem;
+  font-weight: 700;
+}
+
+.garage__list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.garage__skin {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.6rem;
+  border: 2px solid transparent;
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+  font:
+    0.95rem system-ui,
+    sans-serif;
+  text-align: left;
+  touch-action: manipulation;
+}
+
+.garage__skin.is-selected {
+  border-color: #ffd24a;
+  background: rgb(255 210 74 / 0.15);
+}
+
+/* Two paint colors, split diagonally */
+.garage__swatch {
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--paint) 50%, var(--paint2) 50%);
+}
+
+.garage__close {
+  width: 100%;
+  margin-top: 0.6rem;
+  padding: 0.45rem;
+  border: 2px solid #fff;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: #fff;
+  font:
+    700 0.9rem system-ui,
+    sans-serif;
+  touch-action: manipulation;
+}
+
+/* Bus run panel */
+.run-panel {
+  position: absolute;
+  top: var(--edge-top);
+  right: var(--edge-right);
+  max-width: 34ch;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: rgb(0 0 0 / 0.35);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-align: right;
+}
+
+.run-panel__status {
+  font-weight: 700;
+  color: #ffd24a;
+}
+
+.run-panel.is-working .run-panel__status {
+  color: #5fe07a;
+}
+
+.run-panel__accept {
+  margin-top: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border: 2px solid #fff;
+  border-radius: 0.4rem;
+  background: #d23b2b;
+  color: #fff;
+  font:
+    700 0.95rem system-ui,
+    sans-serif;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+/* Keyboard help (PC) */
+.help-bar {
   max-width: 30ch;
   font-size: 0.8rem;
   line-height: 1.4;

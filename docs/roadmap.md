@@ -115,7 +115,8 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 ## M7. Passengers
 **Owns:** `shared/passengers/`, `server/passengers/`, `client/passengers/` · **Needs to start:** M1, interfaces of M2, M6 · **Needs to test in-game:** M3, M4, M6 · **Owner:**
 
-- [ ] P1 · Sandbox: a fake bus moving along a test route, with passengers spawning, boarding and leaving
+- [x] P1 · Sandbox: a fake bus moving along a test route, with passengers spawning, boarding and leaving
+- [x] P1 · Test city bus run: accept the route at the terminus (bus free → working), people wait at stops with a destination, get on and off while the bus stands at a stop
 - [ ] P1 · Passenger NPCs: spawn, wait at stops or flag the bus down, board, ride, get off at their destination
 - [ ] P1 · Paid / unpaid state per passenger, readable by M8
 - [ ] P1 · Passenger visuals and simple animations
@@ -231,6 +232,7 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 ## M19. Liveries
 **Owns:** `shared/livery/`, `client/livery/`, `tools/studio/livery/` · **Needs to start:** M1, interfaces of M4, M6 · **Needs to test in-game:** M3, M4, M6 · **Owner:**
 
+- [x] P1 · Skins per livery slot (PBR and toon, data in `shared/data/livery/`), any vehicle fits through slot names or `materialSlots`; garage panel to pick one (`client/src/livery/`, UI in M13)
 - [ ] P4 · Sandbox: a bus preview page that stacks livery layers
 - [ ] P4 · Layered livery recipes, combined into one texture on the phone (7.2)
 - [ ] P4 · Signboard layer generated from line data

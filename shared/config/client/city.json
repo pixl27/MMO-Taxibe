@@ -19,6 +19,7 @@
     "groundMargin": 60,
     "colliderThickness": 1,
     "spawnHeight": 1.5,
+    "route": { "blocksX": 2, "blocksZ": 2, "stops": 5, "signInset": 1, "spawnBehind": 15 },
     "colors": {
       "road": "#4a4c50",
       "sidewalk": "#a7a39a",

@@ -17,3 +17,4 @@ export function renderWorld(): RenderWorld {
 export function setRenderWorld(value: RenderWorld | undefined): void {
   world = value;
 }
+export { sunOffset } from './atoms/sun.ts';

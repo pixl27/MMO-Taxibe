@@ -12,6 +12,7 @@ import {
   type VehicleSpec,
 } from '@taxibe/shared';
 import { RAPIER } from '../atoms/physics.ts';
+import { setPlayerVehicle } from '../atoms/player-vehicle.ts';
 import { createDriveInput } from '../molecules/drive-input.ts';
 import { attachKeyboard } from '../molecules/keyboard-source.ts';
 import { attachLook } from '../molecules/look-input.ts';
@@ -99,6 +100,7 @@ export function createDrivingScene(p: DrivingSceneParts): DrivingScene {
     events.emit(vehicleTelemetry, telemetry);
   });
 
+  setPlayerVehicle({ object: vehicle.object, spec: p.vehicle.spec });
   events.emit(vehicleSpawned, {
     vehicleId: p.vehicle.spec.id,
     nameKey: p.vehicle.spec.nameKey,
@@ -125,6 +127,7 @@ export function createDrivingScene(p: DrivingSceneParts): DrivingScene {
       vehicle.afterStep(controls, stepSeconds);
     },
     dispose() {
+      setPlayerVehicle(undefined);
       offRender();
       detachLook();
       offTouch();

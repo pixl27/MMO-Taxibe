@@ -1,0 +1,76 @@
+{
+  "id": "stock",
+  "nameKey": "livery.skins.stock",
+  "shading": "pbr",
+  "slots": {
+    "paint": {
+      "color": "#f6f7f8",
+      "metalness": 0.1,
+      "roughness": 0.2,
+      "clearcoat": 1
+    },
+    "paint2": {
+      "color": "#f6f7f8",
+      "metalness": 0.1,
+      "roughness": 0.2,
+      "clearcoat": 1
+    },
+    "trim": {
+      "color": "#303030",
+      "metalness": 0,
+      "roughness": 0.7
+    },
+    "glass": {
+      "color": "#30383f",
+      "metalness": 0.3,
+      "roughness": 0.03,
+      "opacity": 0.55
+    },
+    "chrome": {
+      "color": "#ededf1",
+      "metalness": 1,
+      "roughness": 0.08
+    },
+    "headlight": {
+      "color": "#f3f6f9",
+      "metalness": 0.3,
+      "roughness": 0.05,
+      "opacity": 0.6
+    },
+    "taillight": {
+      "color": "#cb2727",
+      "metalness": 0,
+      "roughness": 0.1,
+      "opacity": 0.85,
+      "emissive": "#ff0000",
+      "emissiveIntensity": 1
+    },
+    "indicator": {
+      "color": "#ffb327",
+      "metalness": 0,
+      "roughness": 0.2,
+      "emissive": "#ffad00",
+      "emissiveIntensity": 1.2
+    },
+    "interior": {
+      "color": "#505055",
+      "metalness": 0,
+      "roughness": 0.8
+    },
+    "metal": {
+      "color": "#6c6c6f",
+      "metalness": 0.8,
+      "roughness": 0.4
+    },
+    "rim": {
+      "color": "#dadbde",
+      "metalness": 0.9,
+      "roughness": 0.25
+    },
+    "tire": {
+      "color": "#2c2c2c",
+      "metalness": 0,
+      "roughness": 0.9
+    }
+  }
+}

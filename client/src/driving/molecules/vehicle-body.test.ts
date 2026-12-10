@@ -1,13 +1,13 @@
 import { Quaternion, Vector3 } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { DrivingConfig, VehicleSpec } from '@taxibe/shared';
+import type { DrivingConfig } from '@taxibe/shared';
 import drivingJson from '../../../../shared/config/client/driving.json';
-import vanJson from '../../../../shared/data/vehicles/van.json';
 import { createPhysicsWorld, initPhysics, RAPIER } from '../atoms/physics.ts';
+import { vehicleSpec } from '../atoms/vehicle-data.ts';
 import { createVehicleBody, type VehicleControls } from './vehicle-body.ts';
 
 const cfg = drivingJson as DrivingConfig;
-const van = vanJson as VehicleSpec;
+const van = vehicleSpec('van');
 const STEP = 1 / 60;
 
 function setup() {
