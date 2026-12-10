@@ -1,0 +1,34 @@
+{
+  "speed": "{speed} km/h",
+  "vehicleLine": "{name} · max {max} km/h",
+  "keyboardHelp": "W/S : gaz/frein · A/D : tourner · Espace : frein à main · R : replacer · C : caméra · E : accepter le trajet · G : garage · Souris : regarder · Molette : zoom · Échap : libérer la souris",
+  "clickToDrive": "Cliquez sur l'écran pour conduire",
+  "loading": "Chargement... {percent} %",
+  "run": {
+    "free": "Libre",
+    "working": "En service",
+    "goToTerminus": "Arrêtez-vous au panneau rouge du terminus",
+    "offer": "Terminus · trajet de {stops} arrêts",
+    "accept": "Accepter le trajet",
+    "terminus": "Terminus",
+    "stopName": "Arrêt {number}",
+    "nextStop": "Prochain arrêt : {stop}",
+    "exchange": "{off} descendent · {waiting} attendent",
+    "onBoard": "à bord {riders}/{cap}",
+    "delivered": "Trajet fini : {delivered} passagers déposés"
+  },
+  "touch": {
+    "left": "◀",
+    "right": "▶",
+    "forward": "GAZ",
+    "back": "FREIN",
+    "handbrake": "FREIN À MAIN",
+    "camera": "CAMÉRA",
+    "reset": "REPLACER"
+  },
+  "garage": {
+    "open": "GARAGE",
+    "title": "Garage · choisir un habillage",
+    "close": "Fermer"
+  }
+}

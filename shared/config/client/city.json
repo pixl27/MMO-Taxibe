@@ -1,0 +1,33 @@
+{
+  "testCity": {
+    "seed": "test-city-1",
+    "vehicleId": "van",
+    "blocksX": 6,
+    "blocksZ": 6,
+    "blockSize": 50,
+    "roadWidth": 12,
+    "sidewalkWidth": 3,
+    "sidewalkHeight": 0.15,
+    "lotsPerSide": [1, 3],
+    "buildingGap": 1,
+    "floors": [2, 9],
+    "floorHeight": 3,
+    "parkChance": 0.12,
+    "marking": { "dashLength": 3, "gapLength": 3, "width": 0.15, "height": 0.02 },
+    "wallHeight": 4,
+    "wallThickness": 2,
+    "groundMargin": 60,
+    "colliderThickness": 1,
+    "spawnHeight": 1.5,
+    "route": { "blocksX": 2, "blocksZ": 2, "stops": 5, "signInset": 1, "spawnBehind": 15 },
+    "colors": {
+      "road": "#4a4c50",
+      "sidewalk": "#a7a39a",
+      "park": "#5f8a3e",
+      "marking": "#e8e4d6",
+      "wall": "#8c7b68",
+      "buildings": ["#d9c7a7", "#c98f6b", "#e3d9c6", "#b5694a", "#d4b26a", "#9fb4a8", "#e8e1d0"],
+      "roofShade": 0.6
+    }
+  }
+}

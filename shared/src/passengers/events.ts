@@ -1,7 +1,16 @@
-// Events of Passengers (M7), on the server. Crews (M8) and the economy (M9) build on these:
-// fare collection marks riders paid, arrivals of unpaid riders are free rides, and so on.
+// Events of passengers and runs, so the UI shows the run without importing the module, and of
+// the server's passenger NPCs, so Crews (M8) and the economy (M9) build on them.
 import { defineEvent } from '../core/events.ts';
+import type { RunView } from './run.ts';
 import type { AlightReason } from './simulation.ts';
+
+/** The crew asked to accept the route (button or key); applied only at the terminus. */
+export const runAcceptRequested = defineEvent('passengers.acceptRequested');
+
+/** The run changed: status, offer at the terminus, next stop, riders. */
+export const runChanged = defineEvent<RunView>('passengers.runChanged');
+
+// Server: passenger NPCs in the world room (simulation.ts)
 
 export interface PassengerRef {
   /** Room the passenger is in (each copy of a room has its own passengers). */

@@ -25,12 +25,61 @@ Template:
 
 ## Log
 
+### 2026-12-10: Passengers: server NPCs and the test-city bus run side by side
+- **Type:** Modified
+- **Commit:** pending
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `shared/src/passengers/`, `client/src/passengers/`, `server/src/passengers/`, `shared/config/client/passengers.json` (M7)
+- **What changed:** The server passenger NPCs and the test-city bus run (both M7, built in parallel) now live in one module: one config file with the `run`, `visuals` and `guide` sections plus `npcs` for the server simulation; `run.ts` and `simulation.ts` side by side (the simulation's passenger type is now `SimPassenger`); the client module runs the bus run and also reports the server's passengers (`organisms/synced-passengers.ts`). No behavior change.
+
 ### 2026-12-10: Passenger NPCs (M7)
 - **Type:** Added
 - **Commit:** 51e9f1e (Networking part: ce8ece2, Lines part: abf87d6)
 - **Author:** MiradoRalafi (with Claude)
 - **Area:** `shared/src/passengers/`, `server/src/passengers/`, `client/src/passengers/`, `shared/config/client/passengers.json`; Lines: world origin and map-to-meters conversion (`shared/config/client/lines.json`); Networking: world features (other modules add state and per-step logic to the world room) and the client `roomJoined` event
 - **What changed:** Passengers appear along test line 0 Mena (at stops or anywhere on the route), board a bus that stops next to them with room, ask to stop near their destination and get off when the bus stops there (or at the next stop if it drives past). Each rider is paid or unpaid, ready for fare collection (M8); server events for boarding, stop requests, getting off and giving up. Until real buses exist, every player is a bus of line 0 Mena. Sandbox: `/src/passengers/sandbox/index.html`, offline with a scripted bus or online with your own dot.
+
+### 2026-12-10: Direction arrow and stop circle for bus runs
+- **Type:** Added
+- **Commit:** ab0ef38
+- **Author:** NyAvoKevin (with Claude)
+- **Area:** `client/src/passengers/organisms/guide.ts` + `guide` in `shared/config/client/passengers.json` (M7), `routeGuide` in `shared/src/city/` (M20)
+- **What changed:** An arrow above the bus shows the way to the terminus (free) or the next stop (working), along the route when the bus is on it; a circle on the road marks where to stop, red at the terminus and blue at stops.
+
+### 2026-12-10: Vehicle skins and garage panel
+- **Type:** Added
+- **Commit:** ab0ef38
+- **Author:** NyAvoKevin (with Claude)
+- **Area:** `shared/src/livery/` + `shared/data/livery/` + `shared/config/client/livery.json`, `client/src/livery/` (M19), garage panel in `client/src/ui/` (M13), `materialSlots` in vehicle data and `playerVehicle()` in `client/src/driving/` (M4), van body re-exported from `van-body.blend` (`tools/assets/blender/export-vehicle.py`)
+- **What changed:** A garage panel (key G or the button top left) picks a skin for the van: stock (PBR), or toon skins from the .blend ToonShader recipe (yellow and green, red and white) with cel shading, dark edges and ink outlines. Skins paint generic slots, so any vehicle whose materials are named or mapped to slots can take any skin. The choice is kept in the browser.
+
+### 2026-12-10: Bus run with passengers in the test city
+- **Type:** Added
+- **Commit:** ab0ef38
+- **Author:** NyAvoKevin (with Claude)
+- **Area:** `shared/src/passengers/` + `shared/config/client/passengers.json`, `client/src/passengers/` (M7), route in `shared/src/city/` (M20), run panel in `client/src/ui/` (M13), position in `vehicleTelemetry` and `cityOpened` from `client/src/driving/` (M4)
+- **What changed:** The test city has a bus route (loop, terminus and stops with signs). Stopped at the terminus, the crew accepts the route and the bus turns from free to working; people wait at the stops, each with their own stop to get off, and get on and off while the bus stands at a stop. A panel shows the status, the next stop and who gets off there. The vehicle now starts just before the terminus.
+
+### 2026-12-10: Generated test city as the default driving level
+- **Type:** Added
+- **Commit:** e0353b3
+- **Author:** NyAvoKevin (with Claude)
+- **Area:** `shared/src/city/` + `shared/config/client/city.json` (M20), `client/src/driving/` (M4)
+- **What changed:** A seeded street-grid city (blocks with kerbs, box buildings, parks, lane marks, edge walls) generated from config, drawn in a few merged meshes with box colliders, opens by default; the Godot test track stays available with `?level=test-track`. The driving template now takes a level builder.
+
+### 2026-12-10: Test track: van handling fixed with Vehicle Fundamentals formulas
+- **Type:** Modified
+- **Commit:** a3094c0
+- **Author:** NyAvoKevin (with Claude)
+- **Area:** `shared/src/vehicles/` (assists, new `suspension.ts`), `shared/data/vehicles/van.json`, `client/src/driving/molecules/vehicle-body.ts` (M4)
+- **What changed:** Softer springs (rest sink at half the travel) with a 0.4 damping ratio, road-tyre grip 1.1 instead of 4.5, higher centre of mass, front and rear anti-roll bars. The stability torque now only acts in the air and the yaw assist is capped at the grip limit, so the van no longer corners at 4 g or spins out at full steering, and handbrake drifts really slide.
+
+### 2026-12-09: Test track: driving prototype ported from Godot to Three.js
+- **Type:** Added
+- **Commit:** f3e73c8
+- **Author:** NyAvoKevin (with Claude)
+- **Area:** `client/src/render/` (M3), `client/src/driving/` + `shared/src/vehicles/` + `shared/data/vehicles/` (M4), `client/src/ui/` (M13), `client/src/audio/` + `shared/src/audio/` + `shared/data/audio/` (M14), `tools/assets/` (M24), `assets/` (M26)
+- **What changed:** The game page now opens a drivable test track: the simple road level and minibus of the Godot driving prototype (city maps not ported), rendered with Three.js (WebGPU, WebGL fallback) and driven with Rapier ray-cast wheels plus arcade assists. Chase, cab and far cameras with mouse or finger look; HUD, phone touch controls, keyboard help and loading screen in Malagasy and French; procedural engine, turbo, tyre, road and impact sounds played by id through a sound manifest. Vehicles, driving, rendering, UI and audio values are data and config. New asset pipeline `pnpm assets` (meshopt + WebP: 12.7 MB of models down to 2.3 MB). Client feature modules follow Atomic Design (atoms, molecules, organisms, templates, pages). Fixed a steering bug carried over from the prototype: the first turn-in step from centre used the faster return speed.
 
 ### 2026-12-10: Networking (M5)
 - **Type:** Added

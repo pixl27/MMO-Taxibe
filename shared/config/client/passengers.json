@@ -1,18 +1,55 @@
 {
-  "spawnEverySeconds": 4,
-  "maxWaitingPerVariant": 12,
-  "atStopShare": 0.6,
-  "minRideMeters": 300,
-  "maxRideMeters": 2200,
-  "maxWaitSeconds": 300,
-  "boardRadiusMeters": 8,
-  "stoppedSpeedMetersPerSecond": 0.5,
-  "boardSeconds": 1,
-  "alightRadiusMeters": 25,
-  "alightSeconds": 1,
-  "requestStopMeters": 150,
-  "standInBus": {
-    "variantId": "0-mena",
-    "capacity": 18
+  "run": {
+    "seed": "test-run",
+    "busCap": 14,
+    "stopRadius": 8,
+    "stopSpeedKmh": 3,
+    "boardSeconds": 0.8,
+    "alightSeconds": 0.6,
+    "waitingPerStop": [1, 4],
+    "acceptKeys": ["KeyE"]
+  },
+  "visuals": {
+    "personHeight": 1.7,
+    "personRadius": 0.25,
+    "personSpacing": 0.8,
+    "lingerSeconds": 6,
+    "personColors": ["#c0392b", "#2e86c1", "#f1c40f", "#27ae60", "#8e44ad", "#e67e22", "#ecf0f1"],
+    "signHeight": 2.6,
+    "postWidth": 0.1,
+    "plateWidth": 0.8,
+    "plateHeight": 0.5,
+    "postColor": "#5a5a5a",
+    "stopColor": "#2c6db5",
+    "terminusColor": "#d23b2b"
+  },
+  "guide": {
+    "lookahead": 25,
+    "onRouteDistance": 4,
+    "arrowHeight": 3.6,
+    "arrowLength": 1.6,
+    "arrowWidth": 1,
+    "ringRadius": 3.5,
+    "ringWidth": 0.5,
+    "ringLift": 0.03,
+    "ringSegments": 40
+  },
+  "npcs": {
+    "spawnEverySeconds": 4,
+    "maxWaitingPerVariant": 12,
+    "atStopShare": 0.6,
+    "minRideMeters": 300,
+    "maxRideMeters": 2200,
+    "maxWaitSeconds": 300,
+    "boardRadiusMeters": 8,
+    "stoppedSpeedMetersPerSecond": 0.5,
+    "boardSeconds": 1,
+    "alightRadiusMeters": 25,
+    "alightSeconds": 1,
+    "requestStopMeters": 150,
+    "standInBus": {
+      "variantId": "0-mena",
+      "capacity": 18
+    }
   }
 }

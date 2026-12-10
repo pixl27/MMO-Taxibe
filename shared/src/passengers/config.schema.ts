@@ -1,72 +1,140 @@
-// Config schema for Passengers (M7). Values: shared/config/client/passengers.json (client side:
-// nothing here is secret, and the offline sandbox runs the same simulation in the browser).
+// Config schema for passengers and bus runs (M7): shared/config/client/passengers.json.
+// `run`, `visuals`, `guide`: the bus run in the test city, run by the client for now (run.ts).
+// `npcs`: the passenger simulation the server runs in the world room (simulation.ts); client
+// side too, since the offline sandbox runs the same rules and nothing in it is secret.
 import { defineConfigSchema, z } from '../schema.ts';
 
-const seconds = (what: string, max: number) =>
+const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'color like "#bfd1e6"');
+const positive = z.number().positive();
+const meters = (text: string) => positive.describe(`${text} Unit: meters.`);
+const seconds = (text: string) => positive.describe(`${text} Unit: seconds.`);
+const npcSeconds = (what: string, max: number) =>
   z.number().min(0).max(max).describe(`${what} Unit: seconds.`);
-const meters = (what: string, max: number) =>
+const npcMeters = (what: string, max: number) =>
   z.number().min(0).max(max).describe(`${what} Unit: meters.`);
 
 export const passengersConfigSchema = z.strictObject({
-  spawnEverySeconds: z
-    .number()
-    .positive()
-    .max(600)
-    .describe('A new passenger appears on each line variant this often. Unit: seconds.'),
-  maxWaitingPerVariant: z
-    .number()
-    .int()
-    .min(0)
-    .max(200)
-    .describe('No new passengers on a variant while this many are already waiting.'),
-  atStopShare: z
-    .number()
-    .min(0)
-    .max(1)
-    .describe(
-      'Share of passengers who wait at a stop; the others flag the bus down anywhere along the route. 0 to 1.',
-    ),
-  minRideMeters: meters(
-    'Shortest ride: the destination is at least this far along the route.',
-    50_000,
-  ),
-  maxRideMeters: meters('Longest ride along the route.', 50_000),
-  maxWaitSeconds: seconds('A waiting passenger gives up and leaves after this long.', 3600),
-  boardRadiusMeters: meters(
-    'A bus must stop this close to a waiting passenger to pick them up.',
-    100,
-  ),
-  stoppedSpeedMetersPerSecond: z
-    .number()
-    .min(0)
-    .max(10)
-    .describe('A bus at or below this speed counts as stopped. Unit: meters per second.'),
-  boardSeconds: seconds('Time a bus must stay stopped next to a passenger for them to get in.', 60),
-  alightRadiusMeters: meters(
-    "A bus must stop this close to a passenger's destination to drop them.",
-    200,
-  ),
-  alightSeconds: seconds(
-    'Time a bus must stay stopped at the destination for the passenger to get out.',
-    60,
-  ),
-  requestStopMeters: meters(
-    'A riding passenger asks to get off when the bus comes this close to their destination.',
-    1000,
-  ),
-  standInBus: z
+  run: z.strictObject({
+    seed: z.string().min(1).describe('Same seed, same passengers on every run number (rule 12).'),
+    busCap: z.number().int().min(1).describe('Most passengers on board at once.'),
+    stopRadius: meters('The bus counts as at a stop within this distance of it.'),
+    stopSpeedKmh: z
+      .number()
+      .min(0)
+      .describe('The bus counts as stopped at or below this speed. Unit: km/h.'),
+    boardSeconds: seconds('Time for one passenger to get on.'),
+    alightSeconds: seconds('Time for one passenger to get off.'),
+    waitingPerStop: z
+      .tuple([z.number().int().min(0), z.number().int().min(0)])
+      .refine(([min, max]) => min <= max, 'min must not exceed max')
+      .describe('People waiting at each stop when a run starts: [min, max], both included.'),
+    acceptKeys: z
+      .array(z.string().min(1))
+      .min(1)
+      .describe('Keyboard codes (KeyboardEvent.code) that accept the route at the terminus.'),
+  }),
+  visuals: z.strictObject({
+    personHeight: meters('Height of a waiting person.'),
+    personRadius: meters('Radius of a waiting person.'),
+    personSpacing: meters('Gap between two people in the queue at a stop.'),
+    lingerSeconds: seconds('How long people who got off stay visible at the stop.'),
+    personColors: z.array(color).min(1).describe('Clothes colors, picked per passenger.'),
+    signHeight: meters('Height of the stop sign post.'),
+    postWidth: meters('Width of the stop sign post.'),
+    plateWidth: meters('Width of the sign plate.'),
+    plateHeight: meters('Height of the sign plate.'),
+    postColor: color,
+    stopColor: color.describe('Plate color of an ordinary stop.'),
+    terminusColor: color.describe('Plate color of the terminus, where runs start.'),
+  }),
+  guide: z.strictObject({
+    lookahead: meters('On the route, the arrow points this far ahead along it.'),
+    onRouteDistance: meters('The bus counts as on the route within this distance of its lane.'),
+    arrowHeight: meters('Height of the arrow above the bus position.'),
+    arrowLength: meters('Length of the arrow.'),
+    arrowWidth: meters('Width of the arrow at its base.'),
+    ringRadius: meters('Outer radius of the circle on the road where the bus should stop.'),
+    ringWidth: meters('Width of that circle line.'),
+    ringLift: meters('Height of the circle above the road (no flicker with the asphalt).'),
+    ringSegments: z.number().int().min(8).describe('Smoothness of the circle.'),
+  }),
+  npcs: z
     .strictObject({
-      variantId: z
-        .string()
-        .min(1)
-        .describe('Line variant every stand-in bus serves (a variant id from shared/data/lines/).'),
-      capacity: z.number().int().min(1).max(100).describe('Passengers a stand-in bus can carry.'),
+      spawnEverySeconds: z
+        .number()
+        .positive()
+        .max(600)
+        .describe('A new passenger appears on each line variant this often. Unit: seconds.'),
+      maxWaitingPerVariant: z
+        .number()
+        .int()
+        .min(0)
+        .max(200)
+        .describe('No new passengers on a variant while this many are already waiting.'),
+      atStopShare: z
+        .number()
+        .min(0)
+        .max(1)
+        .describe(
+          'Share of passengers who wait at a stop; the others flag the bus down anywhere along the route. 0 to 1.',
+        ),
+      minRideMeters: npcMeters(
+        'Shortest ride: the destination is at least this far along the route.',
+        50_000,
+      ),
+      maxRideMeters: npcMeters('Longest ride along the route.', 50_000),
+      maxWaitSeconds: npcSeconds('A waiting passenger gives up and leaves after this long.', 3600),
+      boardRadiusMeters: npcMeters(
+        'A bus must stop this close to a waiting passenger to pick them up.',
+        100,
+      ),
+      stoppedSpeedMetersPerSecond: z
+        .number()
+        .min(0)
+        .max(10)
+        .describe('A bus at or below this speed counts as stopped. Unit: meters per second.'),
+      boardSeconds: npcSeconds(
+        'Time a bus must stay stopped next to a passenger for them to get in.',
+        60,
+      ),
+      alightRadiusMeters: npcMeters(
+        "A bus must stop this close to a passenger's destination to drop them.",
+        200,
+      ),
+      alightSeconds: npcSeconds(
+        'Time a bus must stay stopped at the destination for the passenger to get out.',
+        60,
+      ),
+      requestStopMeters: npcMeters(
+        'A riding passenger asks to get off when the bus comes this close to their destination.',
+        1000,
+      ),
+      standInBus: z
+        .strictObject({
+          variantId: z
+            .string()
+            .min(1)
+            .describe(
+              'Line variant every stand-in bus serves (a variant id from shared/data/lines/).',
+            ),
+          capacity: z
+            .number()
+            .int()
+            .min(1)
+            .max(100)
+            .describe('Passengers a stand-in bus can carry.'),
+        })
+        .describe(
+          'Until driving and crews put real buses on the server, every player in the room counts as a bus with these values.',
+        ),
     })
     .describe(
-      'Until driving and crews put real buses on the server, every player in the room counts as a bus with these values.',
+      'Passenger NPCs simulated on the server (simulation.ts): they appear along a line, wait or flag the bus down, ride, and get off. Synced to every player.',
     ),
 });
 
 export type PassengersConfig = z.infer<typeof passengersConfigSchema>;
+/** The `npcs` section: settings of the passenger simulation. */
+export type PassengerNpcConfig = PassengersConfig['npcs'];
 
 export const configSchemas = [defineConfigSchema('client', 'passengers', passengersConfigSchema)];

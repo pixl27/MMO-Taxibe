@@ -1,19 +1,38 @@
-// Public interface of Passengers (M7), shared part. Client-safe (no Zod, no Node).
-export { passengersConfig, type PassengersConfig } from './config.ts';
+// Public interface of passengers' shared part (M7): the rules of a bus run (run.ts) and of the
+// server's passenger NPCs (simulation.ts), their config and events. Client-safe.
+export { passengersConfig, type PassengerNpcConfig, type PassengersConfig } from './config.ts';
 export {
   passengerAlighted,
   passengerBoarded,
   passengerFarePaid,
   passengerGaveUp,
   passengerStopRequested,
+  runAcceptRequested,
+  runChanged,
   type PassengerRef,
 } from './events.ts';
+export {
+  acceptRun,
+  canAccept,
+  createRunState,
+  runView,
+  stepRun,
+  stopOfVisit,
+  type BusSample,
+  type Passenger,
+  type RoutePoint,
+  type RunEvent,
+  type RunRoute,
+  type RunState,
+  type RunStatus,
+  type RunView,
+} from './run.ts';
 export { pointAlong, routePath, type RoutePath } from './route-path.ts';
 export { createScriptedBus, type ScriptedBus, type ScriptedBusOptions } from './scripted-bus.ts';
 export {
   createPassengerSimulation,
   type AlightReason,
-  type Passenger,
+  type SimPassenger,
   type PassengerEvent,
   type PassengerPhase,
   type PassengerSimulation,

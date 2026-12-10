@@ -14,20 +14,20 @@ import {
   PHASE_CODES,
   type EventBus,
   type PassengerEvent,
-  type PassengersConfig,
+  type PassengerNpcConfig,
   type RoutePath,
   type SimBus,
 } from '@taxibe/shared';
 import type { WorldFeature, WorldFeatureContext } from '../networking/index.ts';
 
 export interface PassengersFeatureDependencies {
-  readonly config: PassengersConfig;
+  readonly config: PassengerNpcConfig;
   readonly routes: ReadonlyMap<string, RoutePath>;
   readonly events: EventBus;
 }
 
 /** Stand-in buses: every player, serving the configured variant. Speed from the last step. */
-function createStandInBuses(context: WorldFeatureContext, config: PassengersConfig) {
+function createStandInBuses(context: WorldFeatureContext, config: PassengerNpcConfig) {
   const last = new Map<string, { x: number; z: number }>();
   const buses: SimBus[] = [];
   return {

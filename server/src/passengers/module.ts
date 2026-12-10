@@ -15,7 +15,7 @@ export default defineServerModule({
   id: 'passengers',
   dependsOn: ['networking'],
   async init(context) {
-    const config = context.config.get(passengersConfig);
+    const config = context.config.get(passengersConfig).npcs;
     const origin = context.config.get(linesConfig).worldOrigin;
     const lines = linesFromFiles(await loadModuleData('lines'));
     const routes = new Map<string, RoutePath>();
@@ -24,7 +24,7 @@ export default defineServerModule({
     }
     if (!routes.has(config.standInBus.variantId)) {
       throw new Error(
-        `passengers.json standInBus.variantId "${config.standInBus.variantId}" is not a line variant`,
+        `passengers.json npcs.standInBus.variantId "${config.standInBus.variantId}" is not a line variant`,
       );
     }
     // MVP: passengers appear only on the variant the stand-in buses serve

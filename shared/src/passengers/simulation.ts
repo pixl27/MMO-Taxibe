@@ -7,12 +7,12 @@
 // near their destination, and gets off when the bus stops there. Fares: every passenger boards
 // unpaid; collecting is Crews' job (M8), through markPaid().
 import type { Rng } from '../core/random.ts';
-import type { PassengersConfig } from './config.schema.ts';
+import type { PassengerNpcConfig } from './config.schema.ts';
 import { pointAlong, type RoutePath } from './route-path.ts';
 
 export type PassengerPhase = 'waiting' | 'riding';
 
-export interface Passenger {
+export interface SimPassenger {
   readonly id: string;
   readonly variantId: string;
   /** Where the passenger waits (game meters). */
@@ -62,7 +62,7 @@ export type PassengerEvent =
   | { readonly type: 'gaveUp'; readonly passengerId: string };
 
 export interface PassengerSimulation {
-  readonly passengers: ReadonlyMap<string, Passenger>;
+  readonly passengers: ReadonlyMap<string, SimPassenger>;
   /** Advances by `dtSeconds` with the buses as they are now. Returns what happened. */
   step(dtSeconds: number, buses: readonly SimBus[]): PassengerEvent[];
   /** Marks a riding passenger's fare as collected. False if there is no such rider. */
@@ -71,7 +71,7 @@ export interface PassengerSimulation {
   ridersOf(busId: string): number;
 }
 
-type MutablePassenger = { -readonly [K in keyof Passenger]: Passenger[K] };
+type MutablePassenger = { -readonly [K in keyof SimPassenger]: SimPassenger[K] };
 
 interface Internal extends MutablePassenger {
   waitedSeconds: number;
@@ -80,7 +80,7 @@ interface Internal extends MutablePassenger {
 }
 
 export interface PassengerSimulationOptions {
-  readonly config: PassengersConfig;
+  readonly config: PassengerNpcConfig;
   /** Routes of the line variants passengers appear on, by variant id. */
   readonly routes: ReadonlyMap<string, RoutePath>;
   readonly rng: Rng;

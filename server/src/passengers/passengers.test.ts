@@ -10,6 +10,7 @@ import {
   passengersConfig,
   PHASE_CODES,
   WORLD_ROOM,
+  type PassengerNpcConfig,
   type PassengersConfig,
   type PassengerState,
 } from '@taxibe/shared';
@@ -49,12 +50,13 @@ afterEach(async () => {
 });
 
 async function start(
-  passengers: Partial<PassengersConfig>,
+  npcs: Partial<PassengerNpcConfig>,
   extra = defineServerModule({ id: 'none' }),
 ) {
   const values = await loadConfig();
   const key = configId(passengersConfig.side, passengersConfig.domain);
-  values.set(key, { ...(values.get(key) as PassengersConfig), ...passengers });
+  const current = values.get(key) as PassengersConfig;
+  values.set(key, { ...current, npcs: { ...current.npcs, ...npcs } });
   let port = 0;
   const modules = [
     createNetworkingModule({ port: 0, onListening: (p) => (port = p) }),

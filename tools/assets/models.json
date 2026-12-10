@@ -1,0 +1,20 @@
+{
+  "$comment": "Source models (assets/) and the optimized files the client downloads (client/public/). Paths are relative to the repo root. maxTextureSize is in pixels (longest side).",
+  "models": [
+    {
+      "source": "assets/models/driving/test-track.glb",
+      "output": "client/public/models/driving/test-track.glb",
+      "maxTextureSize": 1024
+    },
+    {
+      "source": "assets/models/driving/van-body.glb",
+      "output": "client/public/models/driving/van-body.glb",
+      "maxTextureSize": 1024
+    },
+    {
+      "source": "assets/models/driving/van-wheel.glb",
+      "output": "client/public/models/driving/van-wheel.glb",
+      "maxTextureSize": 512
+    }
+  ]
+}

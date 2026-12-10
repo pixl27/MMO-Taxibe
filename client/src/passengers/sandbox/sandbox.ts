@@ -24,7 +24,7 @@ import {
 import { defineClientModule, startClient, type ClientContext } from '../../core/index.ts';
 import { createNetworkingModule } from '../../networking/module.ts';
 import { passengersRendered, type BusLoad, type WaitingPassengerView } from '../events.ts';
-import { createPassengersModule } from '../module.ts';
+import { createSyncedPassengers } from '../organisms/synced-passengers.ts';
 
 // Sandbox drawing and scripted-bus settings (developer page only)
 const MARGIN_PX = 40;
@@ -120,7 +120,7 @@ function render(
     draw.fill();
   }
 
-  const capacity = context?.config.get(passengersConfig).standInBus.capacity ?? 0;
+  const capacity = context?.config.get(passengersConfig).npcs.standInBus.capacity ?? 0;
   for (const bus of buses) {
     const [x, y] = at(bus.x, bus.z);
     const load = loads.get(bus.id);
@@ -138,7 +138,7 @@ function render(
 function startOffline(): void {
   if (!context || !route) return;
   context.events.emit(disconnectRequested, {});
-  const config = context.config.get(passengersConfig);
+  const config = context.config.get(passengersConfig).npcs;
   const simulation = createPassengerSimulation({
     config,
     routes: new Map([[route.variantId, route]]),
@@ -157,12 +157,21 @@ function startOffline(): void {
   log.length = 0;
 }
 
+// The passengers module itself needs the 3D renderer; the sandbox only needs the synced reader
+let synced: ReturnType<typeof createSyncedPassengers> | undefined;
+const syncedModule = defineClientModule({
+  id: 'synced-passengers',
+  dependsOn: ['networking'],
+  init: (ctx) => void (synced = createSyncedPassengers(ctx.events)),
+  frame: () => synced?.frame(),
+});
+
 const sandbox = defineClientModule({
   id: 'sandbox',
-  dependsOn: ['passengers'],
+  dependsOn: ['synced-passengers'],
   init(ctx) {
     context = ctx;
-    const variantId = ctx.config.get(passengersConfig).standInBus.variantId;
+    const variantId = ctx.config.get(passengersConfig).npcs.standInBus.variantId;
     const variant = lines.families.flatMap((f) => f.variants).find((v) => v.id === variantId);
     if (variant) route = routePath(variant, ctx.config.get(linesConfig).worldOrigin);
 
@@ -215,7 +224,7 @@ const sandbox = defineClientModule({
 
 await startClient({
   root: document.getElementById('app') as HTMLElement,
-  modules: [createNetworkingModule(), createPassengersModule(), sandbox],
+  modules: [createNetworkingModule(), syncedModule, sandbox],
 });
 startOffline();
 

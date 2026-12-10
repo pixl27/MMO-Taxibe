@@ -70,7 +70,7 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 **Owns:** `client/render/` · **Needs to start:** M1, M2 interfaces · **Needs to test in-game:** M2 · **Owner:**
 
 - [ ] P1 · Sandbox: a test scene (ground, sky, light, free camera) to try rendering and quality presets alone
-- [ ] P1 · Scene setup: Three.js renderer (WebGPU with WebGL fallback), scene, camera, basic lighting
+- [x] P1 · Scene setup: Three.js renderer (WebGPU with WebGL fallback), scene, camera, basic lighting
 - [ ] P1 · Closed circuit scene with a few stops (simple art)
 - [ ] P1 · Quality presets (Low/Medium/High) and adaptive resolution
 - [ ] P1 · Day-night lighting driven by the game clock (1.5)
@@ -82,10 +82,10 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 **Owns:** `shared/vehicles/`, `server/driving/`, `client/driving/` · **Needs to start:** M1, M2 interfaces · **Needs to test in-game:** M2, M3 (on screen), M5 (online) · **Owner:**
 
 - [ ] P1 · Sandbox: flat ground, a box bus and a debug camera to tune driving without the real scene
-- [ ] P1 · Vehicle definitions as data (dimensions, mass, engine, capacity)
-- [ ] P1 · Placeholder bus model
-- [ ] P1 · Arcade driving with Rapier, shared by server (authoritative) and client (prediction)
-- [ ] P1 · Touch and keyboard controls
+- [ ] P1 · Vehicle definitions as data (dimensions, mass, engine, capacity) (done except capacity: `shared/data/vehicles/`)
+- [x] P1 · Placeholder bus model (minibus from the Godot prototype)
+- [ ] P1 · Arcade driving with Rapier, shared by server (authoritative) and client (prediction) (client side done on the test track; rules in `shared/src/vehicles/` ready for the server)
+- [x] P1 · Touch and keyboard controls
 - [ ] P1 · Server can take control to pull a bus over safely (used by M8)
 - [ ] P3 · Collision events with impact data (consumed by M11)
 
@@ -116,9 +116,10 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 **Owns:** `shared/src/passengers/`, `server/src/passengers/`, `client/src/passengers/` · **Needs to start:** M1, interfaces of M2, M6 · **Needs to test in-game:** M3, M4, M6 · **Owner:** MiradoRalafi
 
 - [x] P1 · Sandbox: a fake bus moving along a test route, with passengers spawning, boarding and leaving
-- [x] P1 · Passenger NPCs: spawn, wait at stops or flag the bus down, board, ride, get off at their destination
+- [x] P1 · Test city bus run: accept the route at the terminus (bus free → working), people wait at stops with a destination, get on and off while the bus stands at a stop
+- [x] P1 · Passenger NPCs: spawn, wait at stops or flag the bus down, board, ride, get off at their destination (server, synced; until real buses run on the server, every player is a stand-in bus)
 - [x] P1 · Paid / unpaid state per passenger, readable by M8
-- [ ] P1 · Passenger visuals and simple animations (2D in the sandbox done; 3D models and animations wait for M3)
+- [ ] P1 · Passenger visuals and simple animations (2D sandbox and test-city capsules so far; real models and animations to do)
 - [ ] P4 · Demand by time of day and area (data from the passenger demand editor, M23)
 
 ## M8. Crews and receveur gameplay
@@ -185,8 +186,8 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 **Owns:** `client/audio/` · **Needs to start:** M1, M2 interfaces · **Needs to test in-game:** M2 (other modules trigger the sounds) · **Owner:**
 
 - [ ] P1 · Sandbox: a sound board that plays every sound ID from the manifests
-- [ ] P1 · Audio engine: plays sounds by ID through per-module manifests (1.12)
-- [ ] P1 · Procedural generators: engine, horn, brakes, doors, crowd, rain
+- [x] P1 · Audio engine: plays sounds by ID through per-module manifests (1.12)
+- [ ] P1 · Procedural generators: engine, horn, brakes, doors, crowd, rain (engine, turbo, tyres, road, hits done)
 - [ ] P4 · Swap in custom recordings and music (manifest changes only)
 
 ## M15. Accounts and persistence
@@ -231,14 +232,16 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 ## M19. Liveries
 **Owns:** `shared/livery/`, `client/livery/`, `tools/studio/livery/` · **Needs to start:** M1, interfaces of M4, M6 · **Needs to test in-game:** M3, M4, M6 · **Owner:**
 
+- [x] P1 · Skins per livery slot (PBR and toon, data in `shared/data/livery/`), any vehicle fits through slot names or `materialSlots`; garage panel to pick one (`client/src/livery/`, UI in M13)
 - [ ] P4 · Sandbox: a bus preview page that stacks livery layers
 - [ ] P4 · Layered livery recipes, combined into one texture on the phone (7.2)
 - [ ] P4 · Signboard layer generated from line data
 - [ ] P4 · Livery editor in the studio
 
 ## M20. City generation
-**Owns:** `tools/citygen/`, `data/city/` · **Needs to start:** M1, M2 interfaces · **Needs to test in-game:** M3 or M22 (to view the result) · **Owner:**
+**Owns:** `tools/citygen/`, `data/city/`, `shared/city/` · **Needs to start:** M1, M2 interfaces · **Needs to test in-game:** M3 or M22 (to view the result) · **Owner:**
 
+- [x] P1 · Generated test city (seeded street grid, blocks, buildings, parks) to test driving in streets (`shared/src/city/`, opened by M4)
 - [ ] P2 · Sandbox: generate a small test area and open it in a plain viewer
 - [ ] P2 · Import roads, terrain, footprints and heights for one neighborhood (e.g. Analakely)
 - [ ] P2 · Deterministic building looks from stable IDs + neighborhood styles, with overrides (7.3)
