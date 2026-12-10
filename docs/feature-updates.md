@@ -15,7 +15,7 @@ Template:
 ```markdown
 ### YYYY-MM-DD: Short title
 - **Type:** Added | Modified | Removed
-- **Commit:** pending
+- **Commit:** ab0ef38
 - **Author:** git account name
 - **Area:** module or folder
 - **What changed:** one or two sentences.
@@ -27,21 +27,21 @@ Template:
 
 ### 2026-12-10: Direction arrow and stop circle for bus runs
 - **Type:** Added
-- **Commit:** pending
+- **Commit:** ab0ef38
 - **Author:** NyAvoKevin (with Claude)
 - **Area:** `client/src/passengers/organisms/guide.ts` + `guide` in `shared/config/client/passengers.json` (M7), `routeGuide` in `shared/src/city/` (M20)
 - **What changed:** An arrow above the bus shows the way to the terminus (free) or the next stop (working), along the route when the bus is on it; a circle on the road marks where to stop, red at the terminus and blue at stops.
 
 ### 2026-12-10: Vehicle skins and garage panel
 - **Type:** Added
-- **Commit:** pending
+- **Commit:** ab0ef38
 - **Author:** NyAvoKevin (with Claude)
 - **Area:** `shared/src/livery/` + `shared/data/livery/` + `shared/config/client/livery.json`, `client/src/livery/` (M19), garage panel in `client/src/ui/` (M13), `materialSlots` in vehicle data and `playerVehicle()` in `client/src/driving/` (M4), van body re-exported from `van-body.blend` (`tools/assets/blender/export-vehicle.py`)
 - **What changed:** A garage panel (key G or the button top left) picks a skin for the van: stock (PBR), or toon skins from the .blend ToonShader recipe (yellow and green, red and white) with cel shading, dark edges and ink outlines. Skins paint generic slots, so any vehicle whose materials are named or mapped to slots can take any skin. The choice is kept in the browser.
 
 ### 2026-12-10: Bus run with passengers in the test city
 - **Type:** Added
-- **Commit:** pending
+- **Commit:** ab0ef38
 - **Author:** NyAvoKevin (with Claude)
 - **Area:** `shared/src/passengers/` + `shared/config/client/passengers.json`, `client/src/passengers/` (M7), route in `shared/src/city/` (M20), run panel in `client/src/ui/` (M13), position in `vehicleTelemetry` and `cityOpened` from `client/src/driving/` (M4)
 - **What changed:** The test city has a bus route (loop, terminus and stops with signs). Stopped at the terminus, the crew accepts the route and the bus turns from free to working; people wait at the stops, each with their own stop to get off, and get on and off while the bus stands at a stop. A panel shows the status, the next stop and who gets off there. The vehicle now starts just before the terminus.
