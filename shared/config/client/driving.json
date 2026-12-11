@@ -102,5 +102,14 @@
     "collisionLift": 0.3,
     "mouseSensitivity": 0.0035,
     "touchSensitivity": 0.006
+  },
+  "nameTags": {
+    "aboveRoof": 0.5,
+    "screenHeight": 0.035,
+    "maxDistance": 90,
+    "fontPx": 40,
+    "paddingPx": 12,
+    "backgroundOpacity": 0.55,
+    "droppedOpacity": 0.45
   }
 }

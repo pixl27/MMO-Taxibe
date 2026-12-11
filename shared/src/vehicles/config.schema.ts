@@ -141,6 +141,26 @@ export const drivingConfigSchema = z.strictObject({
     mouseSensitivity: positive.describe('Look speed with the mouse. Unit: radians per pixel.'),
     touchSensitivity: positive.describe('Look speed with a finger. Unit: radians per pixel.'),
   }),
+  nameTags: z
+    .strictObject({
+      aboveRoof: z.number().min(0).describe('Gap between the roof and the tag. Unit: meters.'),
+      screenHeight: positive
+        .max(1)
+        .describe(
+          'Tag height on screen, the same at any distance. Unit: fraction of the screen height.',
+        ),
+      maxDistance: positive.describe('Tags farther from the camera are hidden. Unit: meters.'),
+      fontPx: z
+        .number()
+        .int()
+        .min(8)
+        .max(128)
+        .describe('Text size in the tag texture (sharpness, and texture memory). Unit: pixels.'),
+      paddingPx: z.number().int().min(0).max(64).describe('Space around the text. Unit: pixels.'),
+      backgroundOpacity: fraction.describe('Opacity of the dark plate behind the name.'),
+      droppedOpacity: fraction.describe('Whole tag opacity while the player is disconnected.'),
+    })
+    .describe("Other players' names above their vehicles (online)."),
 });
 
 export type DrivingConfig = z.infer<typeof drivingConfigSchema>;

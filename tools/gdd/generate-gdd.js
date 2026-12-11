@@ -706,7 +706,7 @@ const content = [
     '**Colyseus 0.18**, minimal packages, pinned (below 1.0, minor versions can break the protocol). Adds about 75 KB gzipped to the game.',
     '**One origin:** the game reaches the server under `/net` on its own site. The HTTPS reverse proxy forwards it, so the page always talks WSS and the game server is never exposed directly.',
     '**Authoritative fixed step:** one two-byte input per step (throttle, steering), clamped by the server, which applies one per step.',
-    '**Prediction:** the own bus moves at once and is corrected smoothly from the server; other players are drawn 150 ms in the past, interpolated.',
+    '**Prediction:** the own bus moves at once and is corrected smoothly from the server; other players are drawn 150 ms in the past, interpolated, with their name above the roof.',
     '**Reconnection:** a dropped player keeps the seat 60 s and the client retries on its own; crew rules on top come from Crews.',
     '**Limits:** more than 120 messages per second or a message over 4 KB disconnects the client. Test login with a checked name until accounts exist.',
     '**World features:** modules that live inside the world room (passengers, later traffic and weather) add their own synced state and per-step logic without editing Networking.',

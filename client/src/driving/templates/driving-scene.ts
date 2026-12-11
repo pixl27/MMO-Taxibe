@@ -114,7 +114,13 @@ export function createDrivingScene(p: DrivingSceneParts): DrivingScene {
   let attached = false;
   let localPose: PoseFields | undefined;
   const remotes = p.online
-    ? createRemoteVehicles(render.scene, p.vehicle.spec, p.vehicle.models)
+    ? createRemoteVehicles(
+        render.scene,
+        p.vehicle.spec,
+        p.vehicle.models,
+        render.camera,
+        cfg.nameTags,
+      )
     : undefined;
   const predicted: PredictedVehicle = {
     attach(online) {

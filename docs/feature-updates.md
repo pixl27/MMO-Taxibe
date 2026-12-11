@@ -25,6 +25,13 @@ Template:
 
 ## Log
 
+### 2026-12-11: Player names above their vans
+- **Type:** Added
+- **Commit:** pending
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `client/src/driving/` (M4: `atoms/name-tag.ts`, `organisms/remote-vehicles.ts`), config `client/driving.json` (`nameTags`)
+- **What changed:** Online, every other player's van shows their name above the roof. The tag keeps the same size on screen at any distance, is hidden behind buildings and beyond 90 m, and is dimmed while that player is disconnected. Your own van has no tag.
+
 ### 2026-12-11: Code architecture and scale decision
 - **Type:** Added
 - **Commit:** pending
