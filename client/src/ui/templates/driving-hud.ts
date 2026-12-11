@@ -1,12 +1,13 @@
 // Template: screen layout while driving. Gauge cluster bottom right (top centre on phones), mission card and bus run panel top
 // right, the cooperative house panel in the middle, the minimap bottom left (bottom centre on
-// phones, between the steering and pedal buttons), connection status and garage top left, touch controls on phones, keyboard help on PCs, the start box
-// (name, online / offline) in the middle, loading screen over everything until the vehicle is
+// phones, between the steering and pedal buttons), connection status, the leave-seat button and garage top left, touch controls on phones, keyboard help on PCs, the start box
+// (name, role, online / offline) and the bus list in the middle, loading screen over everything until the vehicle is
 // ready.
 import type { EventBus, Translator, UiConfig } from '@taxibe/shared';
 import type { AssetLoader } from '../../core/index.ts';
 import { el } from '../atoms/element.ts';
 import { createHelpBar } from '../molecules/help-bar.ts';
+import { createBusList } from '../organisms/bus-list.ts';
 import { createConnectPanel } from '../organisms/connect-panel.ts';
 import { createCoopHousePanel } from '../organisms/coop-house.ts';
 import { createDashboard } from '../organisms/dashboard.ts';
@@ -50,11 +51,21 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
   const garage = createGaragePanel(o.events, o.i18n);
   const connect = createConnectPanel(o.events, o.i18n, o.cfg.connect);
   const [startBox, connectionStatus] = connect.elements;
+  const busList = createBusList(o.events, o.i18n);
+  const [leaveSeat, busPanel] = busList.elements;
   const topLeft = el('div', 'ui-top-left');
-  topLeft.append(connectionStatus!, garage.element);
+  topLeft.append(connectionStatus!, leaveSeat!, garage.element);
   const topRight = el('div', 'ui-top-right');
   topRight.append(missionCard.element, runPanel.element);
-  layer.append(dashboard.element, topRight, topLeft, coopHouse.element, minimap.element, startBox!);
+  layer.append(
+    dashboard.element,
+    topRight,
+    topLeft,
+    coopHouse.element,
+    minimap.element,
+    startBox!,
+    busPanel!,
+  );
   let help: ReturnType<typeof createHelpBar> | undefined;
   if (o.touch) layer.append(createTouchControls(o.events, o.i18n));
   else {
@@ -71,6 +82,7 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
     minimap.dispose();
     garage.dispose();
     connect.dispose();
+    busList.dispose();
     loading.dispose();
     help?.dispose();
     layer.remove();

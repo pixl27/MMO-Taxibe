@@ -65,11 +65,6 @@ export const economyConfigSchema = z.strictObject({
     .describe(
       'Moves faster than this between two server steps (resets, respawns) are not counted as distance driven. Unit: meters per second.',
     ),
-  standInFareCollection: z
-    .boolean()
-    .describe(
-      'Until the receveur collects fares by hand (M8): each passenger pays the line fare to the bus as they board.',
-    ),
 });
 
 export type TimeConfig = z.infer<typeof timeConfigSchema>;

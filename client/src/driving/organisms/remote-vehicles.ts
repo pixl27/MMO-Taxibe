@@ -78,7 +78,8 @@ export function createRemoteVehicles(
     update(players) {
       seen.clear();
       for (const player of players) {
-        if (player.local) continue;
+        // Riders (e.g. a receveur) have no vehicle: their role's module draws them
+        if (player.local || !player.hasVehicle) continue;
         seen.add(player.sessionId);
         let vehicle = vehicles.get(player.sessionId);
         if (vehicle && vehicle.name !== player.name) remove(player.sessionId);

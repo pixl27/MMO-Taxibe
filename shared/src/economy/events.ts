@@ -13,12 +13,17 @@ export const dayPhaseChanged = defineEvent<{ readonly day: number; readonly phas
 /** A ledger entry was written. */
 export const ledgerEntryAdded = defineEvent<LedgerEntry>('economy.ledgerEntryAdded');
 
-/** A crew member's day was settled at night. Amounts are what was charged, in ariary. */
+/** One crew member's share of a bus's day, settled at night. Amounts in whole ariary. */
 export const daySettled = defineEvent<{
   readonly account: AccountId;
+  readonly bus: AccountId;
   readonly day: number;
+  /** What the bus paid. */
   readonly fuel: number;
   readonly versement: number;
+  /** This member's share of what was left (negative for a losing day). */
+  readonly share: number;
+  /** This member's balance after it. */
   readonly balance: number;
 }>('economy.daySettled');
 
@@ -26,16 +31,19 @@ export const daySettled = defineEvent<{
 
 /** What the local player sees of their money. Amounts in whole ariary. */
 export interface WalletView {
+  /** The player's own money. */
   readonly balance: number;
+  /** Today so far, for the bus they're in (shared by its crew at night). */
   readonly earnedToday: number;
   readonly faresToday: number;
   /** Unit: meters (to the nearest 100). */
   readonly metersToday: number;
-  /** The latest night settlement, if any. */
+  /** The latest night settlement, if any: what the bus paid, and the player's share. */
   readonly lastSettlement?: {
     readonly day: number;
     readonly fuel: number;
     readonly versement: number;
+    readonly share: number;
   };
 }
 

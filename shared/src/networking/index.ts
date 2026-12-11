@@ -10,6 +10,8 @@ export {
   connectRequested,
   disconnectRequested,
   localVehicleOffered,
+  messageFromServer,
+  messageToServer,
   moveIntentChanged,
   playerConnected,
   playerDropped,

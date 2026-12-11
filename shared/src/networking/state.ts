@@ -63,6 +63,13 @@ export const PlayerState = schema(
     steer: t.quantized({ min: -MAX_STEER, max: MAX_STEER, bits: 16 }).default(0),
     /** False while the player's connection is dropped and the seat is held. */
     connected: t.boolean().default(true),
+    /**
+     * False for a player who doesn't drive a vehicle of their own (e.g. a receveur). Set by a
+     * world feature when the player joins; world movement gives such a player no vehicle.
+     */
+    hasVehicle: t.boolean().default(true),
+    /** Session id of the player whose vehicle this one rides in ('' for none): their pose follows it. */
+    ridesWith: t.string().default(''),
   },
   'PlayerState',
 );
@@ -75,4 +82,9 @@ export type WorldState = SchemaType<typeof WorldState>;
 export interface JoinOptions {
   /** Simple test login (M5), replaced by accounts (M15). Shown as plain text only. */
   readonly name: string;
+  /**
+   * What the player asked to be (e.g. `{ role: 'driver' }`). Networking passes it through
+   * unread; the world features that care validate it (rule 16).
+   */
+  readonly crew?: unknown;
 }

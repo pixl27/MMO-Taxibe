@@ -16,6 +16,8 @@ export const PassengerState = schema(
     phase: t.uint8().default(PHASE_CODES.waiting),
     /** The bus (player session id, for now) they ride; '' while waiting. */
     busId: t.string().default(''),
+    /** Place in the bus, in the interior's fill order (seats first); -1 while waiting. */
+    place: t.int8().default(-1),
     paid: t.boolean().default(false),
     stopRequested: t.boolean().default(false),
   },

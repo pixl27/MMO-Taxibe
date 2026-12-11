@@ -20,6 +20,7 @@ import { loadConfig } from '@taxibe/shared/node';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { defineServerModule, startServer, type RunningServer } from '../core/index.ts';
 import { createNetworkingModule } from './module.ts';
+import { worldFeatureRegistered } from './world-features.ts';
 
 const quietLogger = createLogger({ scope: 'test', level: 'error', sink: () => {} });
 const env = { LOG_LEVEL: 'error' as const };
@@ -131,6 +132,40 @@ describe('networking server', () => {
       await expect(join(port, '‮evil')).rejects.toMatchObject({
         code: JOIN_ERRORS.invalidName,
       });
+    },
+    TEST_TIMEOUT_MS,
+  );
+
+  it(
+    "lets a world feature replace a player's input for the step",
+    async () => {
+      // E.g. Crews stopping a dropped driver's bus; here: full throttle for a player who sends nothing
+      const pusher = defineServerModule({
+        id: 'pusher',
+        dependsOn: ['networking'],
+        init(ctx) {
+          ctx.events.emit(worldFeatureRegistered, {
+            id: 'pusher',
+            create: () => ({
+              adjustCommands(commands) {
+                for (const id of commands.keys()) {
+                  commands.set(id, { throttle: 1, steer: 0, handbrake: false, reset: false });
+                }
+              },
+            }),
+          });
+        },
+      });
+      let port = 0;
+      running = await startServer({
+        modules: [createNetworkingModule({ port: 0, onListening: (p) => (port = p) }), pusher],
+        env,
+        config: configWith({}),
+        logger: quietLogger,
+        handleSignals: false,
+      });
+      const room = await join(port, 'Rabe');
+      await waitFor(() => (room.state.players?.get(room.sessionId)?.z ?? 0) > 1);
     },
     TEST_TIMEOUT_MS,
   );

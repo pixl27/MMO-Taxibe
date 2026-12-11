@@ -6,11 +6,14 @@ import type { JoinOptions } from './state.ts';
 /** Close/error codes the server uses to refuse a join (custom range 4000-4999). */
 export const JOIN_ERRORS = {
   invalidName: 4400,
+  /** A world feature refused the player's choice (e.g. an unknown crew role). */
+  refused: 4403,
 } as const;
 
 /** Translation keys of the join errors, by code (shared/i18n/networking/). */
 export const JOIN_ERROR_KEYS: Readonly<Record<number, string>> = {
   [JOIN_ERRORS.invalidName]: 'networking.errors.invalidName',
+  [JOIN_ERRORS.refused]: 'networking.errors.joinRefused',
 };
 
 // Control characters, and the Unicode bidirectional overrides used to disguise text
@@ -39,6 +42,8 @@ export function parseJoinOptions(
   rules: ServerNetworkConfig['playerName'],
 ): JoinOptions | undefined {
   if (!value || typeof value !== 'object') return undefined;
-  const name = cleanPlayerName((value as Record<string, unknown>)['name'], rules);
-  return name === undefined ? undefined : { name };
+  const raw = value as Record<string, unknown>;
+  const name = cleanPlayerName(raw['name'], rules);
+  if (name === undefined) return undefined;
+  return raw['crew'] === undefined ? { name } : { name, crew: raw['crew'] };
 }

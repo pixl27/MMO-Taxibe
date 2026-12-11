@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readClock, daySeconds } from './clock.ts';
 import type { EconomyConfig, TimeConfig } from './config.schema.ts';
 import { invalidEntryReason, NPC_BUS_OWNER, playerAccount, sumBalance } from './ledger.ts';
-import { fuelCost, settleDay } from './settlement.ts';
+import { fuelCost, settleDay, splitShares } from './settlement.ts';
 
 const time: TimeConfig = {
   serviceMinutes: 50,
@@ -14,7 +14,6 @@ const economy: EconomyConfig = {
   versementAriary: 10_000,
   fuel: { pricePerLiterAriary: 5_000, litersPer100Km: 10 },
   maxCountedSpeedMetersPerSecond: 60,
-  standInFareCollection: true,
 };
 const MINUTE = 60;
 
@@ -105,5 +104,28 @@ describe('night settlement', () => {
       { account: rabe, amount: -1_000, kind: 'fuel', day: 1 },
     ]);
     expect(settleDay({ account: rabe, day: 1, metersDriven: 0, fares: 0 }, economy)).toEqual([]);
+  });
+});
+
+describe('crew shares', () => {
+  const driver = playerAccount('Rabe');
+  const receveur = playerAccount('Koto');
+
+  it('splits a bus day equally, the odd ariary to the driver', () => {
+    expect(splitShares(10_001, [driver, receveur])).toEqual([
+      { account: driver, amount: 5_001 },
+      { account: receveur, amount: 5_000 },
+    ]);
+    expect(splitShares(600, [driver])).toEqual([{ account: driver, amount: 600 }]);
+  });
+
+  it('shares a loss the same way, and leaves out zero shares', () => {
+    expect(splitShares(-3, [driver, receveur])).toEqual([
+      { account: driver, amount: -2 },
+      { account: receveur, amount: -1 },
+    ]);
+    expect(splitShares(1, [driver, receveur])).toEqual([{ account: driver, amount: 1 }]);
+    expect(splitShares(0, [driver])).toEqual([]);
+    expect(splitShares(500, [])).toEqual([]);
   });
 });

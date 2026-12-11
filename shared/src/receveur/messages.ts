@@ -9,6 +9,8 @@ export const RECEVEUR_MESSAGES = {
   view: 'receveur.view',
   /** Collect this rider's fare (first person, pointing at them). */
   collectFare: 'receveur.collectFare',
+  /** Server → client: a collection was refused ({ passengerId, reason }). */
+  collectRefused: 'receveur.collectRefused',
 } as const;
 
 export interface ReceveurPose {

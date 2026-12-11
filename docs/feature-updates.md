@@ -25,6 +25,41 @@ Template:
 
 ## Log
 
+### 2026-12-12: A reloaded tab takes its held seat back
+- **Type:** Modified
+- **Commit:** 2ad6b98
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `client/src/networking/` (M5: `held-seat.ts`, session, module; config `client/network.json` `reconnect.storageKey`); `client/src/ui/organisms/connect-panel.ts` (M13)
+- **What changed:** Reloading or reopening a tab used to ask for the name again and join as a new player (a new bus), while the old seat sat held. Now the tab keeps the seat's reconnection token in `sessionStorage` and takes the seat back on load (same player, same bus, crew rules see a reconnection), without the start box. If the server no longer holds it, the start box shows as before.
+
+### 2026-12-12: Disconnects: stopped bus, grace period, refunds (M8 step 5)
+- **Type:** Added
+- **Commit:** 78c58f5
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `server/src/crew/` + `shared/src/crew/` (M8: stop input, rules, config `server/crew.json`); `shared/src/passengers/` + `server/src/passengers/` (M7: `busEmptied`, `passengerRefunded`, no boarding while the driver is dropped); `server/src/economy/` (M9: refund rows); `server/src/networking/` (M5: `adjustCommands` hook)
+- **What changed:** When a driver drops, the server stops their bus (brakes, then holds the handbrake) and nobody new boards it. If the driver is back within the grace period (1 minute), the run goes on. If not, the bus is emptied: riders who paid get their fare back from the bus's earnings (a `refund` row), the others leave without paying. A driver who leaves the game takes the bus away, emptied the same way. While a receveur is dropped, their bus collects fares on boarding until they are back. World features can now replace a player's input for a step (`adjustCommands`).
+
+### 2026-12-11: Collecting fares by hand (M8 step 4)
+- **Type:** Added
+- **Commit:** 9036ced
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `client/src/receveur/`, `server/src/receveur/`, `shared/src/receveur/` (M30); `shared/src/passengers/` + `server/src/passengers/` (M7: rider places); `shared/src/vehicles/interior.ts` (`placeSpot`); config `client/receveur.json`
+- **What changed:** Each rider now has a place in the bus (the lowest free one when boarding, seats first), synced. In first person the receveur sees the riders of their bus on their places, blue until they pay and green after. The rider under the aim is outlined: the centre of the view (marked by a dot) while the mouse is captured, otherwise the mouse cursor, so it keeps working after switching windows. The outline is white when collectable and red when not; a click (or a tap on phones) collects the fare. The server checks it again (first person, a rider of their bus, unpaid, within reach plus lag slack, rate-limited), then the fare goes to the bus's account; a refusal comes back with its reason and flashes the outline red.
+
+### 2026-12-11: Role choice, bus list and the receveur in first person (M8 step 3)
+- **Type:** Added
+- **Commit:** 136eefa
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** new `client/src/crew/` (M8) and `client/src/receveur/` (M30); `server/src/receveur/` (M30); `client/src/ui/` (M13: start box, new bus list); `client/src/networking/` + `shared/src/networking/` (M5); `client/src/driving/` (M4: riding mode, chase camera export); `shared/src/vehicles/interior.ts` (`groundInBody`); config `client/receveur.json`; translations `ui`
+- **What changed:** The start box offers Chauffeur or Receveur. A receveur joins without a van and picks a bus from a list (by driver name), and can leave it to pick another. Once seated they are inside the bus in first person: they walk on its floor (driving keys or touch buttons), look with the mouse or a finger, and switch to the chase camera outside with C. The server keeps their position (own bus only, on the floor, no faster than walking) and syncs it, and every receveur is drawn standing in their bus. Driving stops placing the camera and hides its van while the player rides someone else's bus. Modules now send and receive their own server messages through Networking events. The van has no windows or seats inside, so first person is dark until interior art exists.
+
+### 2026-12-11: Buses separate from players, money per bus (M8 step 2)
+- **Type:** Added
+- **Commit:** dc578ca
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** new `server/src/crew/` (M8) and `server/src/receveur/` (M30); `server/src/networking/` + `shared/src/networking/` (M5); `server/src/driving/van-movement.ts` (M4); `server/src/passengers/` + `shared/src/passengers/events.ts` (M7); `server/src/economy/` + `shared/src/economy/` (M9); config `server/crew.json`, `server/economy.json`
+- **What changed:** On the server, a bus is now separate from the players in it. A driver gets a bus of their own; a player who joins as receveur (the role the receveur module adds) has no vehicle, takes the free seat of a bus with `crew.takeSeat` and rides along with it; a taken seat or a missing bus is refused; when the driver leaves, the bus goes and the receveur picks another; without the receveur module that role is refused (drivers-only game). Networking: players have `hasVehicle` and `ridesWith`, join options carry a `crew` choice, and world features get join hooks (refuse, before placement) and their own client messages. Fares: a bus without a fare collector aboard collects on boarding (moved from the economy to crews), and Passengers reports each paid fare with its bus (`passengerPaid`). Money: buses have ledger accounts; fuel and the versement are charged per bus at night and the rest is split equally between its crew (`crewShare` rows), losses too. The client is unchanged: everyone still joins as a driver.
+
 ### 2026-12-11: Gauge cluster replaces the speed text
 - **Type:** Modified
 - **Commit:** 750ad11

@@ -24,6 +24,11 @@ export interface SimPassenger {
   readonly phase: PassengerPhase;
   /** The bus they ride ('' while waiting). */
   readonly busId: string;
+  /**
+   * Their place in the bus: 0 for the first place in the interior's fill order (seats first,
+   * then standing), the lowest free one when they board; -1 while waiting.
+   */
+  readonly place: number;
   readonly paid: boolean;
   /** True once they asked the bus to stop (near their destination). */
   readonly stopRequested: boolean;
@@ -39,14 +44,17 @@ export interface SimBus {
   readonly z: number;
   readonly speedMetersPerSecond: number;
   readonly capacity: number;
+  /** False: the bus takes no new riders (e.g. its driver dropped). Default true. */
+  readonly boarding?: boolean;
 }
 
 /**
  * Why a rider got off: 'arrived' at their destination; 'missedStop': the bus passed their
  * destination without stopping, so they got off at the next stop it made; 'busGone': the bus
- * left the game with them on board.
+ * left the game with them on board; 'busEmptied': everyone was put off (the crew stayed offline,
+ * design notes 1.6).
  */
-export type AlightReason = 'arrived' | 'missedStop' | 'busGone';
+export type AlightReason = 'arrived' | 'missedStop' | 'busGone' | 'busEmptied';
 
 export type PassengerEvent =
   | { readonly type: 'spawned'; readonly passengerId: string; readonly variantId: string }
@@ -74,6 +82,8 @@ export interface PassengerSimulation {
   markPaid(passengerId: string): boolean;
   /** Riders of `busId` on board right now. */
   ridersOf(busId: string): number;
+  /** Puts every rider of `busId` off now ('busEmptied'). Returns what happened. */
+  emptyBus(busId: string): PassengerEvent[];
   /**
    * Night closes service (design notes 1.5): waiting passengers go home, nobody new appears or
    * boards, riders on board still get off at their destinations. Open by default.
@@ -143,6 +153,7 @@ export function createPassengerSimulation(
       destinationZ: end.z,
       phase: 'waiting',
       busId: '',
+      place: -1,
       paid: false,
       stopRequested: false,
       missedStop: false,
@@ -150,6 +161,17 @@ export function createPassengerSimulation(
       dwellSeconds: 0,
     });
     events.push({ type: 'spawned', passengerId: id, variantId: route.variantId });
+  }
+
+  /** The lowest place number no rider of this bus holds. */
+  function freePlace(busId: string): number {
+    const taken = new Set<number>();
+    for (const p of passengers.values()) {
+      if (p.phase === 'riding' && p.busId === busId) taken.add(p.place);
+    }
+    let place = 0;
+    while (taken.has(place)) place++;
+    return place;
   }
 
   function isStopped(bus: SimBus): boolean {
@@ -167,6 +189,21 @@ export function createPassengerSimulation(
     },
     setServiceOpen(open) {
       serviceOpen = open;
+    },
+    emptyBus(busId) {
+      const events: PassengerEvent[] = [];
+      for (const p of [...passengers.values()]) {
+        if (p.phase !== 'riding' || p.busId !== busId) continue;
+        passengers.delete(p.id);
+        events.push({
+          type: 'alighted',
+          passengerId: p.id,
+          busId,
+          paid: p.paid,
+          reason: 'busEmptied',
+        });
+      }
+      return events;
     },
     step(dtSeconds, buses) {
       const events: PassengerEvent[] = [];
@@ -192,6 +229,7 @@ export function createPassengerSimulation(
           const bus = buses.find(
             (b) =>
               b.variantId === p.variantId &&
+              b.boarding !== false &&
               isStopped(b) &&
               (riders.get(b.id) ?? 0) < b.capacity &&
               distance(b.x, b.z, p.x, p.z) <= config.boardRadiusMeters,
@@ -200,6 +238,7 @@ export function createPassengerSimulation(
           if (bus && p.dwellSeconds >= config.boardSeconds) {
             p.phase = 'riding';
             p.busId = bus.id;
+            p.place = freePlace(bus.id);
             p.dwellSeconds = 0;
             riders.set(bus.id, (riders.get(bus.id) ?? 0) + 1);
             events.push({ type: 'boarded', passengerId: p.id, busId: bus.id });

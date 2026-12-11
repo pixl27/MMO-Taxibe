@@ -106,6 +106,7 @@ export function createSyncedEconomy(options: SyncedEconomyOptions): SyncedEconom
           day: wallet.settledDay,
           fuel: wallet.settledFuel,
           versement: wallet.settledVersement,
+          share: wallet.settledShare,
         },
       }),
     };

@@ -2,9 +2,12 @@
 // server's passenger NPCs (simulation.ts), their config and events. Client-safe.
 export { passengersConfig, type PassengerNpcConfig, type PassengersConfig } from './config.ts';
 export {
+  busEmptied,
   passengerAlighted,
   passengerBoarded,
   passengerFarePaid,
+  passengerPaid,
+  passengerRefunded,
   passengerGaveUp,
   passengerStopRequested,
   runAssigned,

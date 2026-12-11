@@ -4,10 +4,14 @@
 // with accounts in M15) implement LedgerStore on the server.
 
 /** What a money change is for. New kinds (fine, bribe, repair, purchase) come with their modules. */
-export const LEDGER_KINDS = ['fare', 'refund', 'fuel', 'versement'] as const;
+export const LEDGER_KINDS = ['fare', 'refund', 'fuel', 'versement', 'crewShare'] as const;
 export type LedgerKind = (typeof LEDGER_KINDS)[number];
 
-/** Who owns the money. MVP: players by test name (`player:<name>`), until accounts (M15). */
+/**
+ * Who owns the money. MVP: players by test name (`player:<name>`), until accounts (M15), and
+ * buses (`bus:<id>`): a bus earns the fares and pays fuel and versement, and each night its
+ * result is shared out to its crew (design notes 1.20), so it ends every day at 0.
+ */
 export type AccountId = string;
 
 /** The NPC owner every MVP crew rents its bus from: versements go to them. */
@@ -15,6 +19,10 @@ export const NPC_BUS_OWNER: AccountId = 'npc:bus-owner';
 
 export function playerAccount(name: string): AccountId {
   return `player:${name}`;
+}
+
+export function busAccount(busId: string): AccountId {
+  return `bus:${busId}`;
 }
 
 export interface LedgerEntryInput {

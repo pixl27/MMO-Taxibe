@@ -33,6 +33,13 @@
     "offline": "Jouer hors ligne",
     "status": "En ligne : {status}"
   },
+  "busList": {
+    "title": "Choisissez votre taxi-be",
+    "bus": "Taxi-be de {driver}",
+    "empty": "Aucun taxi-be n'a de place de receveur libre pour l'instant. Attendez qu'un chauffeur arrive.",
+    "refused": "Cette place vient d'être prise, choisissez un autre taxi-be.",
+    "leave": "CHANGER DE TAXI-BE"
+  },
   "mission": {
     "title": "Mission : {title}",
     "loops": "Tours : {done}/{loops}",

@@ -6,10 +6,12 @@ export type { VehicleInterior } from './interior.schema.ts';
 export {
   clampToFloor,
   distanceToFloor,
+  groundInBody,
   insidePolygon,
   interiorCapacity,
   interiorProblems,
   onFloor,
+  placeSpot,
   spotFillOrder,
   type FloorPoint,
 } from './interior.ts';

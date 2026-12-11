@@ -12,7 +12,10 @@ export const ClockState = schema(
 );
 export type ClockState = SchemaType<typeof ClockState>;
 
-/** One player's money. Visible to the room for now (MVP); private views come with accounts. */
+/**
+ * One player's money, and today's numbers of the bus they're in. Visible to the room for now
+ * (MVP); private views come with accounts.
+ */
 export const WalletState = schema(
   {
     balance: t.int32().default(0),
@@ -24,6 +27,8 @@ export const WalletState = schema(
     settledDay: t.uint16().default(0),
     settledFuel: t.int32().default(0),
     settledVersement: t.int32().default(0),
+    /** The player's share of their bus's day (negative for a losing day). */
+    settledShare: t.int32().default(0),
   },
   'WalletState',
 );

@@ -100,9 +100,15 @@ describe('synced economy', () => {
       settledDay: 1,
       settledFuel: 0,
       settledVersement: 10_000,
+      settledShare: -9400,
     });
     t.synced.frame();
-    expect(t.wallets.at(-1)?.lastSettlement).toEqual({ day: 1, fuel: 0, versement: 10_000 });
+    expect(t.wallets.at(-1)?.lastSettlement).toEqual({
+      day: 1,
+      fuel: 0,
+      versement: 10_000,
+      share: -9400,
+    });
   });
 
   it('stops reporting after leaving the room', () => {

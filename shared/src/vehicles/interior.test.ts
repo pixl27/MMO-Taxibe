@@ -4,10 +4,12 @@ import { checkInteriorsData } from './data.schema.ts';
 import {
   clampToFloor,
   distanceToFloor,
+  groundInBody,
   insidePolygon,
   interiorCapacity,
   interiorProblems,
   onFloor,
+  placeSpot,
   spotFillOrder,
 } from './interior.ts';
 import type { VehicleInterior } from './interior.schema.ts';
@@ -101,5 +103,18 @@ describe('interior data', () => {
         expect(distanceToFloor(data, spot.position[0], spot.position[2])).toBeLessThan(1.5);
       }
     }
+  });
+  it('puts the ground under the body at rest: wheel mount, sunk spring, wheel radius', () => {
+    // Mount 0.5 up, spring 0.4 long sunk to 0.3 (half its 0.2 travel), wheel radius 0.3
+    expect(
+      groundInBody({ mountY: 0.5, suspensionRest: 0.4, suspensionTravel: 0.2, radius: 0.3 }),
+    ).toBeCloseTo(-0.1);
+  });
+  it('finds the spot of a rider place: seats first, nothing past the capacity', () => {
+    const order = spotFillOrder(interior);
+    expect(placeSpot(interior, 0)).toBe(interior.spots[order[0]!]);
+    expect(placeSpot(interior, order.length - 1)).toBe(interior.spots[order.at(-1)!]);
+    expect(placeSpot(interior, order.length)).toBeUndefined();
+    expect(placeSpot(interior, -1)).toBeUndefined();
   });
 });

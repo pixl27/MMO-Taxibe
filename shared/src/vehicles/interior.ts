@@ -1,9 +1,22 @@
 // Floor geometry of vehicle interiors (M4, design notes 1.20): pure functions over interior data,
 // used by the client (walking, placing riders), the server (checking the receveur) and the
 // interior editor (M29). Points are [x, z] on the floor plan of the body frame.
+import type { VehicleSpec } from './data.schema.ts';
 import type { VehicleInterior } from './interior.schema.ts';
 
 export type FloorPoint = readonly [number, number];
+
+/**
+ * Height of the ground under the vehicle at rest, in the frame of its physics body (the pose
+ * players are synced with). Interior heights are measured from that ground, so a point of the
+ * interior is at `y + groundInBody(wheels)` in the body frame. Springs sink to half their travel
+ * at rest (driving README). Unit: meters.
+ */
+export function groundInBody(
+  wheels: Pick<VehicleSpec['wheels'], 'mountY' | 'suspensionRest' | 'suspensionTravel' | 'radius'>,
+): number {
+  return wheels.mountY - (wheels.suspensionRest - wheels.suspensionTravel / 2) - wheels.radius;
+}
 
 /** Even-odd test: is the point inside the polygon? (Points exactly on an edge may go either way.) */
 export function insidePolygon(polygon: readonly FloorPoint[], x: number, z: number): boolean {
@@ -72,6 +85,22 @@ export function spotFillOrder(interior: Pick<VehicleInterior, 'spots'>): number[
   const order = interior.spots.map((_, index) => index);
   const rank = (index: number) => (interior.spots[index]!.kind === 'seat' ? 0 : 1);
   return order.sort((a, b) => rank(a) - rank(b) || a - b);
+}
+
+const fillOrders = new WeakMap<object, readonly number[]>();
+
+/**
+ * The spot of a rider's place: place 0 is the first spot in fill order (seats first). Undefined
+ * past the interior's capacity.
+ */
+export function placeSpot(
+  interior: Pick<VehicleInterior, 'spots'>,
+  place: number,
+): VehicleInterior['spots'][number] | undefined {
+  let order = fillOrders.get(interior);
+  if (!order) fillOrders.set(interior, (order = spotFillOrder(interior)));
+  const index = order[place];
+  return index === undefined ? undefined : interior.spots[index];
 }
 
 /** How many passengers the vehicle carries. */

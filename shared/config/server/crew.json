@@ -1,0 +1,5 @@
+{
+  "busVehicleId": "van",
+  "emptyBusGraceSeconds": 60,
+  "stopSpeedMetersPerSecond": 0.5
+}

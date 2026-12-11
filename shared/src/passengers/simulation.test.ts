@@ -142,6 +142,20 @@ describe('passenger simulation', () => {
     expect(simulation.ridersOf('bus')).toBe(2);
   });
 
+  it('gives each rider the lowest free place in the bus', () => {
+    const { route, simulation } = setup({ maxWaitingPerVariant: 5, atStopShare: 1 });
+    run(5.01, () => simulation.step(DT, []));
+    for (const stop of route.stops) run(2, () => simulation.step(DT, [bus(route, stop.at, 0, 3)]));
+    const places = () =>
+      [...simulation.passengers.values()]
+        .filter((p) => p.phase === 'riding')
+        .map((p) => p.place)
+        .sort();
+    expect(places()).toEqual([0, 1, 2]);
+    const waiting = [...simulation.passengers.values()].filter((p) => p.phase === 'waiting');
+    expect(waiting.every((p) => p.place === -1)).toBe(true);
+  });
+
   it('asks to stop near the destination, then gets off when the bus stops there', () => {
     const { route, simulation } = setup({ maxWaitingPerVariant: 1, atStopShare: 1 });
     run(1.01, () => simulation.step(DT, []));
@@ -226,6 +240,30 @@ describe('passenger simulation', () => {
     expect(events).toContainEqual(
       expect.objectContaining({ type: 'gaveUp', reason: 'waitedTooLong' }),
     );
+  });
+
+  it('empties a bus: every rider gets off at once, paid or not', () => {
+    const { route, simulation } = setup({ maxWaitingPerVariant: 2, atStopShare: 1 });
+    run(2.01, () => simulation.step(DT, []));
+    for (const stop of route.stops) run(1.1, () => simulation.step(DT, [bus(route, stop.at)]));
+    const riders = [...simulation.passengers.values()].filter((p) => p.phase === 'riding');
+    expect(riders.length).toBeGreaterThan(0);
+    simulation.markPaid(riders[0]!.id);
+    const events = simulation.emptyBus('bus');
+    expect(events).toHaveLength(riders.length);
+    expect(events).toContainEqual(
+      expect.objectContaining({ passengerId: riders[0]!.id, paid: true, reason: 'busEmptied' }),
+    );
+    expect(simulation.ridersOf('bus')).toBe(0);
+    expect(simulation.emptyBus('bus')).toEqual([]);
+  });
+
+  it('boards nobody on a bus that is not boarding (its driver dropped)', () => {
+    const { route, simulation } = setup({ maxWaitingPerVariant: 2, atStopShare: 1 });
+    run(2.01, () => simulation.step(DT, []));
+    const closed = (at: number): SimBus => ({ ...bus(route, at), boarding: false });
+    for (const stop of route.stops) run(1.1, () => simulation.step(DT, [closed(stop.at)]));
+    expect(simulation.ridersOf('bus')).toBe(0);
   });
 
   it('closes at night: waiting passengers go home, nobody boards, riders still get off', () => {

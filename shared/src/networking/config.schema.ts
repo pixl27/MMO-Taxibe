@@ -36,6 +36,12 @@ export const clientNetworkConfigSchema = z.strictObject({
       .describe(
         'A connection must have been up this long to be reconnected automatically (stops reconnect loops when the server keeps refusing). Unit: milliseconds.',
       ),
+    storageKey: z
+      .string()
+      .min(1)
+      .describe(
+        "Per-tab storage (sessionStorage) key keeping the seat's reconnection token, so a reloaded or reopened tab takes its held seat back.",
+      ),
   }),
   interpolationDelayMs: z
     .number()

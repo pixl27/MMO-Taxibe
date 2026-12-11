@@ -13,6 +13,7 @@ import {
   economyConfig,
   linesFromFiles,
   passengersConfig,
+  busAccount,
   playerAccount,
   readClock,
   timeConfig,
@@ -52,8 +53,16 @@ const fare = linesFromFiles(await loadModuleData('lines'))
 const events = createEventBus();
 const ledger = createMemoryLedger();
 const logger = createLogger({ scope: 'sandbox', level: 'warn' });
+// One bus with a driver and a receveur: its day is shared equally between them
+const bus = busAccount('sandbox-bus');
 const crew = playerAccount('Rabe');
+const partner = playerAccount('Koto');
 const run = createEconomy({ config: economy, ledger, events, logger });
+const joinCrew = () => {
+  run.addCrew(bus, crew);
+  run.addCrew(bus, partner);
+};
+joinCrew();
 
 const ar = (amount: number) => `${amount.toLocaleString('fr-FR')} Ar`;
 console.log(
@@ -65,22 +74,24 @@ console.log(`Day: ${time.serviceMinutes} min of service, ${time.nightMinutes} mi
 // The day's work, read at nightfall (the counters restart with the next day)
 const worked = new Map<number, { fares: number; earned: number; meters: number }>();
 events.on(daySettled, (settled) => {
+  if (settled.account !== crew) return;
   const today = worked.get(settled.day)!;
   const net = today.earned - settled.fuel - settled.versement;
   console.log(
     `Day ${settled.day}: ${today.fares} fares = ${ar(today.earned)}, ` +
       `${(today.meters / METERS_PER_KM).toFixed(1)} km, fuel ${ar(settled.fuel)}, ` +
-      `versement ${ar(settled.versement)} → day ${net >= 0 ? '+' : ''}${ar(net)}, ` +
-      `balance ${ar(settled.balance)}`,
+      `versement ${ar(settled.versement)} → bus ${net >= 0 ? '+' : ''}${ar(net)}, ` +
+      `each crew member ${ar(settled.share)}, balance ${ar(settled.balance)}`,
   );
 });
 
 const announcer = createPhaseAnnouncer((day, phase) => {
   if (phase === 'service') {
     run.startDay(day);
+    joinCrew();
     return;
   }
-  const today = run.account(crew);
+  const today = run.bus(bus);
   worked.set(day, {
     fares: today?.faresToday ?? 0,
     earned: today?.earnedToday ?? 0,
@@ -100,8 +111,8 @@ for (let seconds = 0; seconds <= DAYS * daySeconds(time); seconds += STEP_SECOND
     ? FARES_PER_REAL_MINUTE.rush
     : FARES_PER_REAL_MINUTE.normal;
   owedFares += rate * minutes;
-  for (; owedFares >= 1; owedFares--) void run.earnFare(crew, fare, `sandbox-${seconds}`);
-  run.addDistance(crew, KM_PER_REAL_MINUTE * METERS_PER_KM * minutes);
+  for (; owedFares >= 1; owedFares--) void run.earnFare(bus, fare, `sandbox-${seconds}`);
+  run.addDistance(bus, KM_PER_REAL_MINUTE * METERS_PER_KM * minutes);
 }
 await run.idle();
 
@@ -109,7 +120,7 @@ const entries = await ledger.entries(crew);
 console.log(
   `\nLedger: ${entries.length} entries for ${crew}, balance ${ar(await ledger.balance(crew))}`,
 );
-for (const kind of ['fare', 'fuel', 'versement'] as const) {
+for (const kind of ['crewShare'] as const) {
   const rows = entries.filter((e) => e.kind === kind);
   console.log(`  ${kind}: ${rows.length} rows, ${ar(rows.reduce((sum, e) => sum + e.amount, 0))}`);
 }

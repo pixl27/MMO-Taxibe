@@ -2,6 +2,10 @@
 // player (applies inputs at once, corrects smoothly from the server) and interpolates the rest.
 // The local player is predicted with the vehicle driving offers (real physics, rolled back and
 // replayed on each server answer), or with the test-mover dot when there is none (sandboxes).
+// A player without a vehicle of their own (a receveur riding a bus) is not predicted and sends
+// no input: the server moves them with the bus. Modules' own messages go both ways.
+// With a reconnection token it takes back a seat the server still holds (a reloaded tab) instead
+// of joining; if the seat is gone it reports 'offline' quietly, so the start box simply shows.
 import { Client, Predict, type EndpointSettings, type Room } from '@colyseus/sdk';
 import {
   applyMoveInput,
@@ -24,10 +28,18 @@ export const JOIN_FAILED_KEY = 'networking.errors.joinFailed';
 export interface SessionOptions {
   readonly endpoint: EndpointSettings;
   readonly name: string;
+  /** Crew choice, sent with the join unread (crews, M8). */
+  readonly crew?: unknown;
   readonly config: ClientNetworkConfig;
   readonly onStatus: (status: ConnectionStatusPayload) => void;
+  /** Every message the server sends to this client, by type. */
+  readonly onMessage?: (type: string, payload: unknown) => void;
   /** The local vehicle to predict with, read when the local player first appears. */
   readonly vehicle?: () => PredictedVehicle | undefined;
+  /** Take back the seat with this reconnection token instead of joining. */
+  readonly resumeToken?: string;
+  /** The seat's reconnection token, once joined and after each reconnection (to keep it). */
+  readonly onToken?: (token: string) => void;
 }
 
 export interface Session {
@@ -38,6 +50,8 @@ export interface Session {
   setIntent(intent: MoveIntent): void;
   /** Call once per rendered frame. Sends due inputs and returns every player to draw. */
   frame(nowMs: number): readonly PlayerView[];
+  /** Sends a module's own message to the server. */
+  send(type: string, payload: unknown): void;
   /** Leaves the room on purpose (no reconnection). */
   leave(): Promise<void>;
 }
@@ -48,6 +62,8 @@ type MutableView = PoseFields & {
   heading: number;
   connected: boolean;
   local: boolean;
+  hasVehicle: boolean;
+  ridesWith: string;
 };
 
 const POSE_FIELDS = ['x', 'y', 'z', 'qx', 'qy', 'qz', 'qw'] as const;
@@ -88,11 +104,24 @@ export async function openSession(options: SessionOptions): Promise<Session> {
 
   let room: Room<unknown, WorldState>;
   try {
-    room = await client.joinOrCreate<WorldState>(WORLD_ROOM, { name: options.name });
+    const join =
+      options.crew === undefined
+        ? { name: options.name }
+        : { name: options.name, crew: options.crew };
+    room =
+      options.resumeToken === undefined
+        ? await client.joinOrCreate<WorldState>(WORLD_ROOM, join)
+        : await client.reconnect<WorldState>(options.resumeToken);
   } catch (error) {
-    onStatus({ status: 'failed', reasonKey: joinErrorKey(error) });
+    // A seat that is gone (held too long, or taken back elsewhere) is not an error to show
+    onStatus(
+      options.resumeToken === undefined
+        ? { status: 'failed', reasonKey: joinErrorKey(error) }
+        : { status: 'offline' },
+    );
     throw error;
   }
+  options.onToken?.(room.reconnectionToken);
 
   room.reconnection.maxRetries = config.reconnect.maxRetries;
   room.reconnection.minDelay = config.reconnect.minDelayMs;
@@ -101,8 +130,12 @@ export async function openSession(options: SessionOptions): Promise<Session> {
 
   const sessionId = room.sessionId;
   let leaving = false;
+  room.onMessage('*', (type, payload) => options.onMessage?.(String(type), payload));
   room.onDrop(() => onStatus({ status: 'dropped', sessionId }));
-  room.onReconnect(() => onStatus({ status: 'reconnected', sessionId }));
+  room.onReconnect(() => {
+    options.onToken?.(room.reconnectionToken);
+    onStatus({ status: 'reconnected', sessionId });
+  });
   room.onLeave(() => {
     stopPrediction();
     onStatus(
@@ -116,6 +149,8 @@ export async function openSession(options: SessionOptions): Promise<Session> {
 
   // The local player's entry may arrive with the first state patch, after joining
   let predicting = false;
+  /** The local player has a vehicle of their own: predicted, and sends input. */
+  let drives = false;
   let vehicle: PredictedVehicle | undefined;
   let localPose: (() => PoseFields) | undefined;
   const intent = { throttle: 0, steer: 0, handbrake: false, reset: false };
@@ -141,6 +176,8 @@ export async function openSession(options: SessionOptions): Promise<Session> {
     const me = room.state.players?.get(sessionId);
     if (!me) return;
     predicting = true;
+    drives = me.hasVehicle;
+    if (!drives) return;
     vehicle = options.vehicle?.();
     if (vehicle) {
       predictVehicle(me, vehicle);
@@ -175,7 +212,7 @@ export async function openSession(options: SessionOptions): Promise<Session> {
     frame(nowMs) {
       ensurePrediction();
       const steps = predict.tick(nowMs);
-      for (let i = 0; i < steps; i++) {
+      for (let i = 0; drives && i < steps; i++) {
         input.data.throttle = intent.throttle;
         input.data.steer = intent.steer;
         input.data.handbrake = intent.handbrake;
@@ -198,10 +235,15 @@ export async function openSession(options: SessionOptions): Promise<Session> {
         view.heading = predict.value(player, 'heading');
         view.connected = player.connected;
         view.local = local;
+        view.hasVehicle = player.hasVehicle;
+        view.ridesWith = player.ridesWith;
         count++;
       });
       views.length = count;
       return views;
+    },
+    send(type, payload) {
+      room.send(type, payload);
     },
     async leave() {
       leaving = true;
