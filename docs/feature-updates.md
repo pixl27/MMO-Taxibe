@@ -27,7 +27,7 @@ Template:
 
 ### 2026-12-11: Economy and day cycle (M9)
 - **Type:** Added
-- **Commit:** pending
+- **Commit:** 544698f
 - **Author:** MiradoRalafi (with Claude)
 - **Area:** `shared/src/economy/`, `server/src/economy/`, `server/src/time/`, `client/src/economy/` (M9); `shared/src/passengers/` + `server/src/passengers/` (M7); config `client/time.json`, `server/economy.json`
 - **What changed:** The server runs a 1-hour game day (50 minutes of service, 10 of night) and syncs it to clients. Passengers pay the line fare (600 Ar) as they board, written to an append-only money ledger in whole ariary (in memory until accounts). At night, waiting passengers go home, nobody boards, and each player's day is settled: fuel for the distance driven, and the 10,000 Ar versement if they earned a fare. Clients get `gameClockChanged` and `walletChanged` for the HUD (not shown in game yet). New: economy sandbox page, and `pnpm --filter @taxibe/server sandbox:economy` to fast-forward days and check the numbers. `passengerBoarded` now carries the fare, `passengerGaveUp` a reason.
