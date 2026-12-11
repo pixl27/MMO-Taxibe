@@ -1,7 +1,8 @@
 // Organism: the start box. Once the vehicle is ready, asks for a name and, when other roles than
 // the driver are registered (crews, M8), a role; offers to play online (connectRequested, with
 // the role as the crew choice) or offline; then shows the connection status. The server checks the name
-// (rule 16); a refused name or a failed join brings the box back with the reason.
+// (rule 16); a refused name or a failed join brings the box back with the reason. While a
+// reloaded tab takes its held seat back (Networking), the box stays hidden; it shows if that fails.
 import {
   connectionStatusChanged,
   connectRequested,
@@ -86,14 +87,24 @@ export function createConnectPanel(
   });
 
   let asked = false;
-  const offSpawned = events.on(vehicleSpawned, () => {
-    if (asked) return;
-    asked = true;
+  /** A session is starting or running (joined from the box, or a held seat taken back). */
+  let inSession = false;
+  const ask = (): void => {
     showRoles();
     box.hidden = false;
     name.focus();
+  };
+  const offSpawned = events.on(vehicleSpawned, () => {
+    if (asked) return;
+    asked = true;
+    if (!inSession) ask();
   });
   const offStatus = events.on(connectionStatusChanged, (s) => {
+    const wasInSession = inSession;
+    inSession = s.status !== 'offline' && s.status !== 'failed';
+    if (inSession) box.hidden = true;
+    // Back offline (e.g. the held seat was gone): ask again
+    else if (s.status === 'offline' && wasInSession && asked) ask();
     status.hidden = s.status === 'offline';
     status.textContent = i18n.t('ui.connect.status', {
       status: i18n.t(`networking.status.${s.status}`),

@@ -1,4 +1,6 @@
-// Networking (M5), client part. Driven by events, so other modules never touch Colyseus:
+// Networking (M5), client part. Driven by events, so other modules never touch Colyseus.
+// A tab keeps its seat's reconnection token (held-seat.ts): on the first frame, a reloaded or
+// reopened tab takes back the seat the server still holds, without the start box.
 //   connectRequested / disconnectRequested / moveIntentChanged / localVehicleOffered /
 //   messageToServer                                                                    → in
 //   connectionStatusChanged / roomJoined / playersRendered / messageFromServer         → out
@@ -20,6 +22,7 @@ import {
 } from '@taxibe/shared';
 import { defineClientModule, type ClientContext, type ClientModule } from '../core/index.ts';
 import { serverEndpoint, type PageLocation } from './endpoint.ts';
+import { createHeldSeatStore, type HeldSeatStore, type SeatStorage } from './held-seat.ts';
 import { JOIN_FAILED_KEY, openSession, type Session, type SessionOptions } from './session.ts';
 
 export interface NetworkingModuleOptions {
@@ -31,6 +34,17 @@ export interface NetworkingModuleOptions {
   readonly serverUrl?: string;
   /** Defaults to performance.now(). */
   readonly now?: () => number;
+  /** Where the held seat is kept; defaults to the tab's sessionStorage (null: nowhere). */
+  readonly seatStorage?: SeatStorage | null;
+}
+
+/** The tab's sessionStorage, or nothing where there is none or it is blocked. */
+function tabStorage(): SeatStorage | undefined {
+  try {
+    return globalThis.sessionStorage;
+  } catch {
+    return undefined;
+  }
 }
 
 export function createNetworkingModule(options: NetworkingModuleOptions = {}): ClientModule {
@@ -39,6 +53,9 @@ export function createNetworkingModule(options: NetworkingModuleOptions = {}): C
   let context: ClientContext | undefined;
   let session: Session | undefined;
   let connecting = false;
+  let seats: HeldSeatStore | undefined;
+  /** A held seat is looked for once, on the first frame (every module is ready by then). */
+  let resumeChecked = false;
   let intent: MoveIntent = { throttle: 0, steer: 0, handbrake: false, reset: false };
   let vehicle: PredictedVehicle | undefined;
   const rendered: { players: readonly PlayerView[] } = { players: [] };
@@ -47,7 +64,7 @@ export function createNetworkingModule(options: NetworkingModuleOptions = {}): C
     context?.events.emit(connectionStatusChanged, status);
   }
 
-  async function connect(name: string, crew: unknown): Promise<void> {
+  async function connect(name: string, crew: unknown, resumeToken?: string): Promise<void> {
     if (!context || session || connecting) return;
     connecting = true;
     const config = context.config.get(clientNetworkConfig);
@@ -71,10 +88,16 @@ export function createNetworkingModule(options: NetworkingModuleOptions = {}): C
         name,
         crew,
         config,
+        ...(resumeToken === undefined ? {} : { resumeToken }),
+        onToken: (token) =>
+          seats?.save(crew === undefined ? { token, name } : { token, name, crew }),
         onMessage: (type, payload) => context?.events.emit(messageFromServer, { type, payload }),
         vehicle: () => vehicle,
         onStatus: (status) => {
-          if (status.status === 'failed' || status.status === 'offline') session = undefined;
+          if (status.status === 'failed' || status.status === 'offline') {
+            session = undefined;
+            seats?.clear();
+          }
           setStatus(status);
         },
       });
@@ -92,11 +115,17 @@ export function createNetworkingModule(options: NetworkingModuleOptions = {}): C
     id: 'networking',
     init(ctx) {
       context = ctx;
+      const storage = options.seatStorage === undefined ? tabStorage() : options.seatStorage;
+      seats = createHeldSeatStore(
+        storage ?? undefined,
+        ctx.config.get(clientNetworkConfig).reconnect.storageKey,
+      );
       ctx.events.on(connectRequested, ({ name, crew }) => void connect(name, crew));
       ctx.events.on(messageToServer, ({ type, payload }) => session?.send(type, payload));
       ctx.events.on(disconnectRequested, () => {
         const leaving = session;
         session = undefined;
+        seats?.clear();
         void leaving?.leave();
       });
       ctx.events.on(moveIntentChanged, (next) => {
@@ -106,6 +135,11 @@ export function createNetworkingModule(options: NetworkingModuleOptions = {}): C
       ctx.events.on(localVehicleOffered, (offer) => (vehicle = offer.vehicle));
     },
     frame() {
+      if (!resumeChecked) {
+        resumeChecked = true;
+        const held = seats?.read();
+        if (held) void connect(held.name, held.crew, held.token);
+      }
       if (!session || !context) return;
       rendered.players = session.frame(now());
       context.events.emit(playersRendered, rendered);

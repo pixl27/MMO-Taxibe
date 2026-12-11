@@ -4,6 +4,8 @@
 // replayed on each server answer), or with the test-mover dot when there is none (sandboxes).
 // A player without a vehicle of their own (a receveur riding a bus) is not predicted and sends
 // no input: the server moves them with the bus. Modules' own messages go both ways.
+// With a reconnection token it takes back a seat the server still holds (a reloaded tab) instead
+// of joining; if the seat is gone it reports 'offline' quietly, so the start box simply shows.
 import { Client, Predict, type EndpointSettings, type Room } from '@colyseus/sdk';
 import {
   applyMoveInput,
@@ -34,6 +36,10 @@ export interface SessionOptions {
   readonly onMessage?: (type: string, payload: unknown) => void;
   /** The local vehicle to predict with, read when the local player first appears. */
   readonly vehicle?: () => PredictedVehicle | undefined;
+  /** Take back the seat with this reconnection token instead of joining. */
+  readonly resumeToken?: string;
+  /** The seat's reconnection token, once joined and after each reconnection (to keep it). */
+  readonly onToken?: (token: string) => void;
 }
 
 export interface Session {
@@ -102,11 +108,20 @@ export async function openSession(options: SessionOptions): Promise<Session> {
       options.crew === undefined
         ? { name: options.name }
         : { name: options.name, crew: options.crew };
-    room = await client.joinOrCreate<WorldState>(WORLD_ROOM, join);
+    room =
+      options.resumeToken === undefined
+        ? await client.joinOrCreate<WorldState>(WORLD_ROOM, join)
+        : await client.reconnect<WorldState>(options.resumeToken);
   } catch (error) {
-    onStatus({ status: 'failed', reasonKey: joinErrorKey(error) });
+    // A seat that is gone (held too long, or taken back elsewhere) is not an error to show
+    onStatus(
+      options.resumeToken === undefined
+        ? { status: 'failed', reasonKey: joinErrorKey(error) }
+        : { status: 'offline' },
+    );
     throw error;
   }
+  options.onToken?.(room.reconnectionToken);
 
   room.reconnection.maxRetries = config.reconnect.maxRetries;
   room.reconnection.minDelay = config.reconnect.minDelayMs;
@@ -117,7 +132,10 @@ export async function openSession(options: SessionOptions): Promise<Session> {
   let leaving = false;
   room.onMessage('*', (type, payload) => options.onMessage?.(String(type), payload));
   room.onDrop(() => onStatus({ status: 'dropped', sessionId }));
-  room.onReconnect(() => onStatus({ status: 'reconnected', sessionId }));
+  room.onReconnect(() => {
+    options.onToken?.(room.reconnectionToken);
+    onStatus({ status: 'reconnected', sessionId });
+  });
   room.onLeave(() => {
     stopPrediction();
     onStatus(

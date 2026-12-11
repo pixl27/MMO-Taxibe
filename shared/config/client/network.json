@@ -4,7 +4,8 @@
     "maxRetries": 15,
     "minDelayMs": 200,
     "maxDelayMs": 5000,
-    "minUptimeMs": 2000
+    "minUptimeMs": 2000,
+    "storageKey": "taxibe.heldSeat"
   },
   "interpolationDelayMs": 150,
   "correctionSmoothingMs": 100,

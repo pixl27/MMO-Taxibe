@@ -25,6 +25,13 @@ Template:
 
 ## Log
 
+### 2026-12-12: A reloaded tab takes its held seat back
+- **Type:** Modified
+- **Commit:** pending
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `client/src/networking/` (M5: `held-seat.ts`, session, module; config `client/network.json` `reconnect.storageKey`); `client/src/ui/organisms/connect-panel.ts` (M13)
+- **What changed:** Reloading or reopening a tab used to ask for the name again and join as a new player (a new bus), while the old seat sat held. Now the tab keeps the seat's reconnection token in `sessionStorage` and takes the seat back on load (same player, same bus, crew rules see a reconnection), without the start box. If the server no longer holds it, the start box shows as before.
+
 ### 2026-12-12: Disconnects: stopped bus, grace period, refunds (M8 step 5)
 - **Type:** Added
 - **Commit:** pending

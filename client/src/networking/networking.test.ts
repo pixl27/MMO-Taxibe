@@ -75,8 +75,15 @@ describe('networking module', () => {
   let client: RunningClient | undefined;
   afterEach(() => client?.stop());
 
-  async function setup(serverUrl?: string) {
+  async function setup(serverUrl?: string, held?: string) {
     const opened: SessionOptions[] = [];
+    // The tab's storage, with a held seat already in it if given
+    const stored = new Map<string, string>(held === undefined ? [] : [['taxibe.heldSeat', held]]);
+    const seatStorage = {
+      getItem: (key: string) => stored.get(key) ?? null,
+      setItem: (key: string, value: string) => void stored.set(key, value),
+      removeItem: (key: string) => void stored.delete(key),
+    };
     const roomState = { players: new Map() };
     const intents: MoverInput[] = [];
     let left = 0;
@@ -101,6 +108,12 @@ describe('networking module', () => {
     const sent: { type: string; payload: unknown }[] = [];
     const fakeSession = (options: SessionOptions): Promise<Session> => {
       opened.push(options);
+      if (options.resumeToken === 'gone') {
+        // The server no longer holds that seat
+        options.onStatus({ status: 'offline' });
+        return Promise.reject(new Error('seat expired'));
+      }
+      options.onToken?.(`token${opened.length}`);
       options.onStatus({ status: 'connected', sessionId: 'me' });
       return Promise.resolve({
         sessionId: 'me',
@@ -118,6 +131,7 @@ describe('networking module', () => {
       openSession: fakeSession,
       location: { protocol: 'https:', hostname: 'taxibe.mg', port: '' },
       now: () => 0,
+      seatStorage,
       ...(serverUrl === undefined ? {} : { serverUrl }),
     });
     let probe: ClientContext | undefined;
@@ -145,9 +159,52 @@ describe('networking module', () => {
       joined,
       roomState,
       sent,
+      stored,
       left: () => left,
     };
   }
+
+  const settle = async (): Promise<void> => {
+    for (let i = 0; i < 4; i++) await Promise.resolve();
+  };
+
+  it("keeps the seat's token in the tab, and forgets it when leaving on purpose", async () => {
+    const t = await setup();
+    t.events.emit(connectRequested, { name: 'Koto', crew: { role: 'receveur' } });
+    await settle();
+    expect(JSON.parse(t.stored.get('taxibe.heldSeat')!)).toEqual({
+      token: 'token1',
+      name: 'Koto',
+      crew: { role: 'receveur' },
+    });
+    t.events.emit(disconnectRequested, {});
+    expect(t.stored.has('taxibe.heldSeat')).toBe(false);
+  });
+
+  it('takes back the seat the server still holds after a reload, on the first frame', async () => {
+    // Regression: a reopened tab asked for a name again and joined as a brand-new bus
+    const t = await setup(undefined, JSON.stringify({ token: 'held', name: 'Rabe' }));
+    expect(t.opened).toEqual([]); // not before every module is ready
+    t.module.frame?.(0, 0);
+    await settle();
+    expect(t.opened).toHaveLength(1);
+    expect(t.opened[0]).toMatchObject({ resumeToken: 'held', name: 'Rabe' });
+    expect(t.joined).toEqual([t.roomState]);
+    expect(JSON.parse(t.stored.get('taxibe.heldSeat')!).token).toBe('token1');
+    t.module.frame?.(0, 0);
+    await settle();
+    expect(t.opened).toHaveLength(1); // looked for once only
+  });
+
+  it('forgets a held seat the server no longer has, without joining anew', async () => {
+    const t = await setup(undefined, JSON.stringify({ token: 'gone', name: 'Rabe' }));
+    t.module.frame?.(0, 0);
+    await settle();
+    expect(t.opened).toHaveLength(1);
+    expect(t.statuses.map((s) => s.status)).toEqual(['offline']);
+    expect(t.joined).toEqual([]);
+    expect(t.stored.has('taxibe.heldSeat')).toBe(false);
+  });
 
   it('connects on request, forwards input and reports players each frame', async () => {
     const t = await setup();
