@@ -1,9 +1,22 @@
 // Floor geometry of vehicle interiors (M4, design notes 1.20): pure functions over interior data,
 // used by the client (walking, placing riders), the server (checking the receveur) and the
 // interior editor (M29). Points are [x, z] on the floor plan of the body frame.
+import type { VehicleSpec } from './data.schema.ts';
 import type { VehicleInterior } from './interior.schema.ts';
 
 export type FloorPoint = readonly [number, number];
+
+/**
+ * Height of the ground under the vehicle at rest, in the frame of its physics body (the pose
+ * players are synced with). Interior heights are measured from that ground, so a point of the
+ * interior is at `y + groundInBody(wheels)` in the body frame. Springs sink to half their travel
+ * at rest (driving README). Unit: meters.
+ */
+export function groundInBody(
+  wheels: Pick<VehicleSpec['wheels'], 'mountY' | 'suspensionRest' | 'suspensionTravel' | 'radius'>,
+): number {
+  return wheels.mountY - (wheels.suspensionRest - wheels.suspensionTravel / 2) - wheels.radius;
+}
 
 /** Even-odd test: is the point inside the polygon? (Points exactly on an edge may go either way.) */
 export function insidePolygon(polygon: readonly FloorPoint[], x: number, z: number): boolean {

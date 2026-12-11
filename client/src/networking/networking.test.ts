@@ -3,6 +3,8 @@ import {
   connectRequested,
   disconnectRequested,
   JOIN_ERRORS,
+  messageFromServer,
+  messageToServer,
   moveIntentChanged,
   playersRendered,
   roomJoined,
@@ -92,8 +94,11 @@ describe('networking module', () => {
         qw: 1,
         connected: true,
         local: true,
+        hasVehicle: true,
+        ridesWith: '',
       },
     ];
+    const sent: { type: string; payload: unknown }[] = [];
     const fakeSession = (options: SessionOptions): Promise<Session> => {
       opened.push(options);
       options.onStatus({ status: 'connected', sessionId: 'me' });
@@ -102,6 +107,7 @@ describe('networking module', () => {
         state: roomState,
         setIntent: (intent) => void intents.push({ ...intent }),
         frame: () => players,
+        send: (type, payload) => void sent.push({ type, payload }),
         leave: () => {
           left++;
           return Promise.resolve();
@@ -138,6 +144,7 @@ describe('networking module', () => {
       rendered,
       joined,
       roomState,
+      sent,
       left: () => left,
     };
   }
@@ -156,6 +163,20 @@ describe('networking module', () => {
     expect(t.joined).toEqual([t.roomState]);
     t.module.frame?.(0, 0);
     expect(t.rendered).toEqual([1]);
+  });
+
+  it('passes the crew choice on and carries module messages both ways', async () => {
+    const t = await setup();
+    const received: unknown[] = [];
+    t.events.on(messageFromServer, (message) => received.push(message));
+    t.events.emit(connectRequested, { name: 'Koto', crew: { role: 'receveur' } });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(t.opened[0]?.crew).toEqual({ role: 'receveur' });
+    t.events.emit(messageToServer, { type: 'crew.takeSeat', payload: { busId: 'b' } });
+    expect(t.sent).toEqual([{ type: 'crew.takeSeat', payload: { busId: 'b' } }]);
+    t.opened[0]?.onMessage?.('crew.seatRefused', { busId: 'b' });
+    expect(received).toEqual([{ type: 'crew.seatRefused', payload: { busId: 'b' } }]);
   });
 
   it('ignores a second connect request and leaves on request', async () => {

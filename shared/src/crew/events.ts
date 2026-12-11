@@ -28,6 +28,27 @@ export const crewMemberLeft = defineEvent<CrewMemberRef>('crew.memberLeft');
 
 // Client
 
+/** A bus the local player can take a seat in (its seat for their role is free). */
+export interface SeatChoice {
+  readonly busId: string;
+  /** The driver's name, to tell buses apart. */
+  readonly driverName: string;
+}
+
+/**
+ * The buses the local player can pick from changed. Undefined while there is nothing to pick:
+ * a driver (they have their own bus), a seated player, or offline.
+ */
+export const seatChoicesChanged = defineEvent<
+  { readonly role: CrewRoleId; readonly buses: readonly SeatChoice[] } | undefined
+>('crew.seatChoicesChanged');
+/** Ask to take the free seat of the local player's role in this bus (e.g. from the bus list). */
+export const seatRequested = defineEvent<{ readonly busId: string }>('crew.seatRequested');
+/** Ask to leave the local player's seat, to pick another bus. */
+export const leaveSeatRequested = defineEvent<Record<string, never>>('crew.leaveSeatRequested');
+/** The server refused a seat (taken meanwhile, or the bus left). */
+export const seatRefused = defineEvent<{ readonly busId: string }>('crew.seatRefused');
+
 /** The local player's place in a crew changed (undefined: not in a bus). */
 export const localCrewChanged = defineEvent<
   { readonly busId: string; readonly role: CrewRoleId } | undefined

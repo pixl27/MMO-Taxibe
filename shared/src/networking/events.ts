@@ -43,9 +43,11 @@ export const roomJoined = defineEvent<{ readonly sessionId: string; readonly sta
 );
 
 /** Ask the client module to connect (e.g. from the main menu). */
-export const connectRequested = defineEvent<{ readonly name: string }>(
-  'networking.connectRequested',
-);
+export const connectRequested = defineEvent<{
+  readonly name: string;
+  /** The crew choice sent with the join (crews, M8); Networking passes it on unread. */
+  readonly crew?: unknown;
+}>('networking.connectRequested');
 /** Ask the client module to leave the room. */
 export const disconnectRequested = defineEvent<Record<string, never>>(
   'networking.disconnectRequested',
@@ -65,6 +67,10 @@ export interface PlayerView {
   readonly qw: number;
   readonly connected: boolean;
   readonly local: boolean;
+  /** False for a player without a vehicle of their own (e.g. a receveur riding a bus). */
+  readonly hasVehicle: boolean;
+  /** Session id of the player whose vehicle they ride in ('' for none). */
+  readonly ridesWith: string;
 }
 
 /**
@@ -73,6 +79,18 @@ export interface PlayerView {
  */
 export const playersRendered = defineEvent<{ readonly players: readonly PlayerView[] }>(
   'networking.playersRendered',
+);
+
+/**
+ * A module sends one of its own messages to the server (e.g. `crew.takeSeat`). The server's
+ * world feature that registered the type handles it; payloads are checked there (rule 16).
+ */
+export const messageToServer = defineEvent<{ readonly type: string; readonly payload: unknown }>(
+  'networking.messageToServer',
+);
+/** A message from the server to this client (e.g. `crew.seatRefused`). Payload unchecked. */
+export const messageFromServer = defineEvent<{ readonly type: string; readonly payload: unknown }>(
+  'networking.messageFromServer',
 );
 
 /** The local player's input for the next steps (e.g. from driving or touch controls). */

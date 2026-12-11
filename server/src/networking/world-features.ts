@@ -2,7 +2,7 @@
 // world room without editing Networking. A module (with dependsOn: ['networking']) emits
 // `worldFeatureRegistered` in its init(); every world room then:
 //   - adds the feature's state fields to its state (synced to clients),
-//   - asks checkJoin() before a player joins, and calls playerJoining() before the player is
+//   - asks refusesJoin() before a player joins, and calls playerJoining() before the player is
 //     placed (to set hasVehicle / ridesWith),
 //   - calls create() once per room, then step() after the players moved each server step,
 //     its message handlers for the feature's own client messages,

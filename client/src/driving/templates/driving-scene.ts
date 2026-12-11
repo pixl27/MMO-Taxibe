@@ -4,8 +4,12 @@
 // Online (a level the server also runs): the vehicle is offered to Networking, which steps it
 // with each input sent and corrects it from the server; this scene then only sends the input
 // (moveIntentChanged), draws the predicted pose and the other players' vehicles.
+// Riding (online, the local player has no vehicle of their own, e.g. a receveur in someone's
+// bus): the scene hides its vehicle, stops stepping it and leaves the camera to the module of the
+// player's role; it still draws every player's vehicle, the bus they ride in included.
 import { Vector3, type Scene } from 'three';
 import {
+  connectionStatusChanged,
   driveControl,
   localVehicleOffered,
   moveIntentChanged,
@@ -112,6 +116,7 @@ export function createDrivingScene(p: DrivingSceneParts): DrivingScene {
 
   // Online play: set while Networking drives the vehicle (attach)
   let attached = false;
+  let riding = false;
   let localPose: PoseFields | undefined;
   const remotes = p.online
     ? createRemoteVehicles(
@@ -145,15 +150,28 @@ export function createDrivingScene(p: DrivingSceneParts): DrivingScene {
       return { x: t.x, y: t.y, z: t.z, qx: r.x, qy: r.y, qz: r.z, qw: r.w };
     },
   };
+  const setRiding = (value: boolean): void => {
+    if (riding === value) return;
+    riding = value;
+    vehicle.object.visible = !value;
+    if (!value && !attached) remotes?.update([]);
+  };
   const offPlayers = events.on(playersRendered, ({ players }) => {
-    if (!attached) return;
-    localPose = players.find((player) => player.local);
+    const me = players.find((player) => player.local);
+    setRiding(me !== undefined && !me.hasVehicle);
+    if (!attached && !riding) return;
+    localPose = me;
     remotes?.update(players);
+  });
+  const offStatus = events.on(connectionStatusChanged, ({ status }) => {
+    if (status === 'offline' || status === 'failed') setRiding(false);
   });
   if (p.online) events.emit(localVehicleOffered, { vehicle: predicted });
 
   const offRender = render.onBeforeRender((frameSeconds, alpha) => {
-    if (input.consumePress('camera')) camera.nextMode();
+    // Presses while riding are dropped, not kept for later
+    if (input.consumePress('camera') && !riding) camera.nextMode();
+    if (riding) return;
     if (attached && localPose) vehicle.place(localPose);
     else vehicle.sync(alpha);
     const telemetry = vehicle.telemetry();
@@ -173,6 +191,7 @@ export function createDrivingScene(p: DrivingSceneParts): DrivingScene {
   return {
     fixedUpdate(stepSeconds) {
       const reset = input.consumePress('reset');
+      if (riding) return;
       const controls: VehicleControls = {
         steer: input.steer(),
         throttle: Number(input.held('forward')),
@@ -193,6 +212,7 @@ export function createDrivingScene(p: DrivingSceneParts): DrivingScene {
     dispose() {
       if (p.online) events.emit(localVehicleOffered, { vehicle: undefined });
       offPlayers();
+      offStatus();
       remotes?.dispose();
       setPlayerVehicle(undefined);
       offRender();

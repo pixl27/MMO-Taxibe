@@ -25,6 +25,13 @@ Template:
 
 ## Log
 
+### 2026-12-11: Role choice, bus list and the receveur in first person (M8 step 3)
+- **Type:** Added
+- **Commit:** pending
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** new `client/src/crew/` (M8) and `client/src/receveur/` (M30); `server/src/receveur/` (M30); `client/src/ui/` (M13: start box, new bus list); `client/src/networking/` + `shared/src/networking/` (M5); `client/src/driving/` (M4: riding mode, chase camera export); `shared/src/vehicles/interior.ts` (`groundInBody`); config `client/receveur.json`; translations `ui`
+- **What changed:** The start box offers Chauffeur or Receveur. A receveur joins without a van and picks a bus from a list (by driver name), and can leave it to pick another. Once seated they are inside the bus in first person: they walk on its floor (driving keys or touch buttons), look with the mouse or a finger, and switch to the chase camera outside with C. The server keeps their position (own bus only, on the floor, no faster than walking) and syncs it, and every receveur is drawn standing in their bus. Driving stops placing the camera and hides its van while the player rides someone else's bus. Modules now send and receive their own server messages through Networking events. The van has no windows or seats inside, so first person is dark until interior art exists.
+
 ### 2026-12-11: Buses separate from players, money per bus (M8 step 2)
 - **Type:** Added
 - **Commit:** pending

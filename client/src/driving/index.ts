@@ -4,3 +4,6 @@
 // visible vehicle with playerVehicle() once vehicleSpawned arrives.
 export type { DrivingScene } from './templates/driving-scene.ts';
 export { playerVehicle, type PlayerVehicle } from './atoms/player-vehicle.ts';
+// The chase camera, for modules that follow a vehicle they don't drive (the receveur's outside
+// view of their bus, M30).
+export { createChaseCamera, type ChaseCamera, type RayHit } from './organisms/chase-camera.ts';

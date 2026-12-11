@@ -1,6 +1,6 @@
 # Receveur, shared part (M30)
 
-The receveur role: a crew member who walks inside the bus in first person and collects each fare by pointing at the passenger (design notes 1.20). **A separate, removable module:** it adds its role to crews with `crewRoleRegistered`, and nothing else depends on it. Without it the game has drivers only and every bus collects fares on boarding. **Status: interface (M8 step 1).**
+The receveur role: a crew member who walks inside the bus in first person and collects each fare by pointing at the passenger (design notes 1.20). **A separate, removable module:** it adds its role to crews with `crewRoleRegistered`, and nothing else depends on it. Without it the game has drivers only and every bus collects fares on boarding. **Status: role, first-person walking and cameras done (M8 step 3); fare collection next.** Server: `server/src/receveur/README.md`; client: `client/src/receveur/README.md`.
 
 ## Files
 

@@ -323,6 +323,98 @@
   color: #fff;
 }
 
+.connect__roles {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.4rem;
+}
+
+.connect__roles[hidden] {
+  display: none;
+}
+
+.connect__role {
+  padding: 0.5rem;
+  border: 2px solid rgb(255 255 255 / 0.4);
+  border-radius: 0.4rem;
+  background: transparent;
+  color: #fff;
+  font:
+    1rem system-ui,
+    sans-serif;
+  touch-action: manipulation;
+}
+
+.connect__role[aria-checked='true'] {
+  border-color: #fff;
+  background: rgb(255 255 255 / 0.2);
+  font-weight: 700;
+}
+
+/* Bus list (crews): a player in a role other than driver picks their bus */
+.bus-list {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  gap: 0.6rem;
+  width: min(20rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  overflow-y: auto;
+  padding: 1rem;
+  border-radius: 0.6rem;
+  background: rgb(20 20 24 / 0.9);
+  color: #fff;
+  pointer-events: auto;
+}
+
+.bus-list[hidden],
+.bus-list__empty[hidden],
+.bus-list-leave[hidden] {
+  display: none;
+}
+
+.bus-list__title {
+  font-weight: 700;
+  text-align: center;
+}
+
+.bus-list__list {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.bus-list__bus {
+  padding: 0.6rem 0.8rem;
+  border: 2px solid #fff;
+  border-radius: 0.4rem;
+  background: #2c6db5;
+  color: #fff;
+  font:
+    700 1rem system-ui,
+    sans-serif;
+  touch-action: manipulation;
+}
+
+.bus-list__reason:empty {
+  display: none;
+}
+
+.bus-list-leave {
+  padding: 0.45rem 0.9rem;
+  border: 2px solid #fff;
+  border-radius: 0.4rem;
+  background: rgb(0 0 0 / 0.45);
+  color: #fff;
+  font:
+    700 0.9rem system-ui,
+    sans-serif;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
 .connect__reason:empty {
   display: none;
 }

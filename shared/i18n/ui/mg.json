@@ -37,5 +37,12 @@
     "online": "Hilalao an-tserasera",
     "offline": "Hilalao tsy an-tserasera",
     "status": "An-tserasera: {status}"
+  },
+  "busList": {
+    "title": "Safidio ny taxi-be-nao",
+    "bus": "Taxi-ben'i {driver}",
+    "empty": "Mbola tsy misy taxi-be manana toerana receveur malalaka. Andraso hisy mpamily ho tonga.",
+    "refused": "Efa nisy naka io toerana io, misafidiana taxi-be hafa.",
+    "leave": "HANOVA TAXI-BE"
   }
 }

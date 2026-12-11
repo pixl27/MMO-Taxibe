@@ -5,8 +5,13 @@ export {
   crewMemberJoined,
   crewMemberLeft,
   crewRoleRegistered,
+  leaveSeatRequested,
   localCrewChanged,
+  seatChoicesChanged,
+  seatRefused,
+  seatRequested,
   type CrewMemberRef,
+  type SeatChoice,
 } from './events.ts';
 export {
   CREW_MESSAGES,

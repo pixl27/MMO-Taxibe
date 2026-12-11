@@ -10,6 +10,9 @@ const receveur: ReceveurConfig = {
   reachMeters: 1.6,
   reachSlackMeters: 0.4,
   maxCollectsPerSecond: 4,
+  poseSendsPerSecond: 8,
+  pitchLimitRadians: 1.3,
+  figure: { heightMeters: 1.65, radiusMeters: 0.22, color: '#e0a040' },
 };
 
 describe('receveur role', () => {

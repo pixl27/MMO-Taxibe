@@ -1,11 +1,12 @@
 // Template: screen layout while driving. HUD at the top, bus run panel top right, connection
 // status and garage top left, touch controls on phones, keyboard help on PCs, the start box
-// (name, online / offline) in the middle, loading screen over everything until the vehicle is
+// (name, role, online / offline) and the bus list in the middle, loading screen over everything until the vehicle is
 // ready.
 import type { EventBus, Translator, UiConfig } from '@taxibe/shared';
 import type { AssetLoader } from '../../core/index.ts';
 import { el } from '../atoms/element.ts';
 import { createHelpBar } from '../molecules/help-bar.ts';
+import { createBusList } from '../organisms/bus-list.ts';
 import { createConnectPanel } from '../organisms/connect-panel.ts';
 import { createHud } from '../organisms/hud.ts';
 import { createGaragePanel } from '../organisms/garage-panel.ts';
@@ -39,9 +40,11 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
   const garage = createGaragePanel(o.events, o.i18n, o.cfg.garage);
   const connect = createConnectPanel(o.events, o.i18n, o.cfg.connect);
   const [startBox, connectionStatus] = connect.elements;
+  const busList = createBusList(o.events, o.i18n);
+  const [leaveSeat, busPanel] = busList.elements;
   const topLeft = el('div', 'ui-top-left');
-  topLeft.append(connectionStatus!, ...garage.elements);
-  layer.append(hud.element, runPanel.element, topLeft, startBox!);
+  topLeft.append(connectionStatus!, leaveSeat!, ...garage.elements);
+  layer.append(hud.element, runPanel.element, topLeft, startBox!, busPanel!);
   let help: ReturnType<typeof createHelpBar> | undefined;
   if (o.touch) layer.append(createTouchControls(o.events, o.i18n));
   else {
@@ -55,6 +58,7 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
     runPanel.dispose();
     garage.dispose();
     connect.dispose();
+    busList.dispose();
     loading.dispose();
     help?.dispose();
     layer.remove();

@@ -13,6 +13,8 @@ The rules themselves (steering, pedals, gearbox, assists, squeal) are pure funct
 
 **Online** (after Play online in the start box): Networking steps the van with each input and corrects it from the server, so the scene stops stepping it; it sends the input instead, places the van at the predicted pose each frame, and draws the other players' vans (`organisms/remote-vehicles.ts`: stock look, still wheels, and the player's name above the roof: `atoms/name-tag.ts`, a canvas-texture sprite with the same size on screen at any distance, hidden by buildings and past `nameTags.maxDistance`, dimmed while the player is disconnected; values in `driving.json` `nameTags`). Gearbox, squeal and hits run on live steps only, not while replaying after a correction. Leaving the room hands the van back to the scene where it is.
 
+**Riding** (online, the local player has no vehicle of their own, e.g. a receveur): the scene hides its van, stops stepping it and stops placing the camera (the role's module does it); it still draws every vehicle, the bus they ride in included. Riders are not drawn as vans. `createChaseCamera` is exported for modules that follow a vehicle they don't drive (the receveur's outside view).
+
 ## Structure (Atomic Design)
 
 | Level | Files | Job |

@@ -4,6 +4,7 @@ import { checkInteriorsData } from './data.schema.ts';
 import {
   clampToFloor,
   distanceToFloor,
+  groundInBody,
   insidePolygon,
   interiorCapacity,
   interiorProblems,
@@ -101,5 +102,11 @@ describe('interior data', () => {
         expect(distanceToFloor(data, spot.position[0], spot.position[2])).toBeLessThan(1.5);
       }
     }
+  });
+  it('puts the ground under the body at rest: wheel mount, sunk spring, wheel radius', () => {
+    // Mount 0.5 up, spring 0.4 long sunk to 0.3 (half its 0.2 travel), wheel radius 0.3
+    expect(
+      groundInBody({ mountY: 0.5, suspensionRest: 0.4, suspensionTravel: 0.2, radius: 0.3 }),
+    ).toBeCloseTo(-0.1);
   });
 });

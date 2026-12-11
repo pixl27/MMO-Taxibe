@@ -137,7 +137,7 @@ Buses separate from players: the driver, and roles registered by other modules (
 - [ ] P1 · Sandbox: a scripted bus with test passengers to try roles and disconnect cases without real players
 - [x] P1 · Interface: driver role, registered roles, join choice, bus state, events (`shared/src/crew/`)
 - [x] P1 · Crews on the server: buses separate from players, the driver gets a bus of their own, registered roles join without a vehicle and take a free seat (`crew.takeSeat`), ride along with the bus; auto-collect without a fare collector; money per bus, split equally (1.20; `server/src/crew/`)
-- [ ] P1 · Role choice in the start box, and the bus list for a receveur (client)
+- [x] P1 · Role choice in the start box (when a role other than driver is registered), and the bus list for a player who has no seat yet; leave the seat to pick another bus (`client/src/crew/`, `client/src/ui/`)
 - [ ] P1 · Disconnect, whole crew offline: pull over, 1-minute grace period, refund paid fares, empty the bus (1.6)
 - [ ] P3 · AI crew member for solo players
 - [ ] P3 · Disconnect, partner still online: AI takes over the role until the player returns during the run (1.6)
@@ -149,8 +149,10 @@ The receveur role, as a removable module: it registers its role with crews, and 
 
 - [x] P1 · Interface: role, messages with validators, collection rule, synced state, events (`shared/src/receveur/`)
 - [ ] P1 · Sandbox: a bus interior with test riders to walk around and collect fares without a server
-- [ ] P1 · Cameras: outside (chase) and first person, like the driver (1.20)
-- [ ] P1 · First-person movement on the bus's walkable floor while it drives (kept relative to the bus; position checked by the server) (1.20)
+- [x] P1 · Cameras: outside (chase) and first person, like the driver (1.20; `client/src/receveur/`)
+- [x] P1 · First-person movement on the bus's walkable floor while it drives (kept relative to the bus; position checked by the server: own bus only, on the floor, no faster than walking) (1.20)
+- [x] P1 · Receveurs drawn standing in their bus (stand-in capsule, one instanced mesh)
+- [ ] P1 · Bus interior art for first person: the van model is a windowless cargo van, dark and empty inside (seats, windows, interior light; with M29 and the art kit)
 - [ ] P1 · Collect fares: point at a passenger (outlined) and click, tap on phones; the server checks first person, reach and unpaid (1.20)
 - [ ] P2 · Step out of the bus at stops and back in; rule for a bus that drives off without its receveur (1.20)
 - [ ] P3 · Calling destinations, choosing who boards, packing seats, giving correct change (1.20)

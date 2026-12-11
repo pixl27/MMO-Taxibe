@@ -1,6 +1,6 @@
 # Crews, shared part (M8)
 
-Buses separate from the players in them: a bus has a vehicle type, a **driver**, and any other roles that other modules register (the receveur, M30). Crews never depend on a particular extra role, so one can be removed and the game still works with drivers only (design notes 1.20). **Status: server done (step 2); client next.** Server part: `server/src/crew/README.md`.
+Buses separate from the players in them: a bus has a vehicle type, a **driver**, and any other roles that other modules register (the receveur, M30). Crews never depend on a particular extra role, so one can be removed and the game still works with drivers only (design notes 1.20). **Status: server and client done (steps 2 and 3).** Client part: `client/src/crew/README.md`. Server part: `server/src/crew/README.md`.
 
 ## Files
 

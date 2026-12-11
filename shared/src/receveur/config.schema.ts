@@ -24,6 +24,19 @@ export const receveurConfigSchema = z.strictObject({
   maxCollectsPerSecond: positive
     .max(20)
     .describe('Fare collections a receveur can send per second; more are refused.'),
+  poseSendsPerSecond: positive
+    .max(30)
+    .describe('How often a walking receveur sends where they stand (only while it changes).'),
+  pitchLimitRadians: positive
+    .max(1.5)
+    .describe('Farthest a receveur looks up or down in first person. Unit: radians.'),
+  figure: z
+    .strictObject({
+      heightMeters: positive.max(2.5),
+      radiusMeters: positive.max(0.6),
+      color: z.string().regex(/^#[0-9a-f]{6}$/),
+    })
+    .describe('Stand-in figure drawn for a receveur inside their bus, until characters exist.'),
 });
 
 export type ReceveurConfig = z.infer<typeof receveurConfigSchema>;

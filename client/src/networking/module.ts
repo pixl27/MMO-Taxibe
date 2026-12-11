@@ -1,12 +1,15 @@
 // Networking (M5), client part. Driven by events, so other modules never touch Colyseus:
-//   connectRequested / disconnectRequested / moveIntentChanged / localVehicleOffered  → in
-//   connectionStatusChanged / roomJoined / playersRendered                            → out
+//   connectRequested / disconnectRequested / moveIntentChanged / localVehicleOffered /
+//   messageToServer                                                                    → in
+//   connectionStatusChanged / roomJoined / playersRendered / messageFromServer         → out
 import {
   clientNetworkConfig,
   connectionStatusChanged,
   connectRequested,
   disconnectRequested,
   localVehicleOffered,
+  messageFromServer,
+  messageToServer,
   moveIntentChanged,
   playersRendered,
   roomJoined,
@@ -44,7 +47,7 @@ export function createNetworkingModule(options: NetworkingModuleOptions = {}): C
     context?.events.emit(connectionStatusChanged, status);
   }
 
-  async function connect(name: string): Promise<void> {
+  async function connect(name: string, crew: unknown): Promise<void> {
     if (!context || session || connecting) return;
     connecting = true;
     const config = context.config.get(clientNetworkConfig);
@@ -66,7 +69,9 @@ export function createNetworkingModule(options: NetworkingModuleOptions = {}): C
       session = await open({
         endpoint,
         name,
+        crew,
         config,
+        onMessage: (type, payload) => context?.events.emit(messageFromServer, { type, payload }),
         vehicle: () => vehicle,
         onStatus: (status) => {
           if (status.status === 'failed' || status.status === 'offline') session = undefined;
@@ -87,7 +92,8 @@ export function createNetworkingModule(options: NetworkingModuleOptions = {}): C
     id: 'networking',
     init(ctx) {
       context = ctx;
-      ctx.events.on(connectRequested, ({ name }) => void connect(name));
+      ctx.events.on(connectRequested, ({ name, crew }) => void connect(name, crew));
+      ctx.events.on(messageToServer, ({ type, payload }) => session?.send(type, payload));
       ctx.events.on(disconnectRequested, () => {
         const leaving = session;
         session = undefined;
