@@ -4,6 +4,11 @@ import { clientNetworkConfig, serverNetworkConfig, WORLD_ROOM } from '@taxibe/sh
 import { defineServerModule, type ServerModule } from '../core/index.ts';
 import { createGameServer, type GameServer } from './game-server.ts';
 import { worldFeatureRegistered, type WorldFeature } from './world-features.ts';
+import {
+  testMoverMovement,
+  worldMovementRegistered,
+  type WorldMovementFactory,
+} from './world-movement.ts';
 import { createWorldRoom, createWorldStateClass } from './world-room.ts';
 
 export interface NetworkingModuleOptions {
@@ -25,6 +30,19 @@ export function createNetworkingModule(options: NetworkingModuleOptions = {}): S
       // Modules that depend on networking register their features in their own init()
       const features: WorldFeature[] = [];
       let stateClass: ReturnType<typeof createWorldStateClass> | undefined;
+      let movement: WorldMovementFactory = testMoverMovement(
+        network,
+        context.config.get(clientNetworkConfig).testMover,
+      );
+      let movementRegistered = false;
+      context.events.on(worldMovementRegistered, (factory) => {
+        if (movementRegistered) {
+          throw new Error(`World movement "${factory.id}": "${movement.id}" is already registered`);
+        }
+        movementRegistered = true;
+        movement = factory;
+        context.logger.info(`World movement: ${factory.id}`);
+      });
       context.events.on(worldFeatureRegistered, (feature) => {
         if (features.some((f) => f.id === feature.id)) {
           throw new Error(`World feature "${feature.id}" is already registered`);
@@ -35,7 +53,7 @@ export function createNetworkingModule(options: NetworkingModuleOptions = {}): S
         WORLD_ROOM,
         createWorldRoom({
           network,
-          mover: context.config.get(clientNetworkConfig).testMover,
+          movement: () => movement,
           events: context.events,
           logger: context.logger.child(WORLD_ROOM),
           rng: context.rng.fork(WORLD_ROOM),

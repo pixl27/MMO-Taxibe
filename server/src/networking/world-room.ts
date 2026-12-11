@@ -5,7 +5,6 @@
 import { Room, ServerError, type Client } from '@colyseus/core';
 import { schema, t } from '@colyseus/schema';
 import {
-  applyMoveInput,
   JOIN_ERRORS,
   MS_PER_SECOND,
   MoveInput,
@@ -16,18 +15,20 @@ import {
   playerReconnected,
   PlayerState,
   WorldState,
-  type ClientNetworkConfig,
   type EventBus,
   type JoinOptions,
   type Logger,
+  type MoveCommand,
   type Rng,
   type ServerNetworkConfig,
 } from '@taxibe/shared';
 import type { WorldFeature, WorldFeatureInstance } from './world-features.ts';
+import type { WorldMovement, WorldMovementFactory } from './world-movement.ts';
 
 export interface WorldRoomDependencies {
   readonly network: ServerNetworkConfig;
-  readonly mover: ClientNetworkConfig['testMover'];
+  /** How players move (registered by driving, or the test mover). Read when a room opens. */
+  readonly movement: () => WorldMovementFactory;
   readonly events: EventBus;
   readonly logger: Logger;
   /** Seeded random numbers; each room gets its own fork. */
@@ -61,7 +62,7 @@ export function createWorldStateClass(features: readonly WorldFeature[]): typeof
 type WorldRoomOptions = { state: WorldState; input: MoveInput };
 
 export function createWorldRoom(deps: WorldRoomDependencies) {
-  const { network, mover, events, logger } = deps;
+  const { network, events, logger } = deps;
   let roomsCreated = 0;
 
   return class WorldRoom extends Room<WorldRoomOptions> {
@@ -70,7 +71,10 @@ export function createWorldRoom(deps: WorldRoomDependencies) {
     override maxMessagesPerSecond = network.maxMessagesPerSecond;
     override state = new (deps.stateClass())();
     private features: WorldFeatureInstance[] = [];
-    /** Spawn slots handed out so far (the test room spreads players along a line). */
+    private movement!: WorldMovement;
+    /** This step's input per player, reused every step. */
+    private readonly commands = new Map<string, MoveCommand>();
+    /** Spawn slots handed out so far. */
     private spawnCount = 0;
 
     override inputs = this.defineInput(MoveInput, {
@@ -84,6 +88,8 @@ export function createWorldRoom(deps: WorldRoomDependencies) {
     override onCreate(): void {
       // Seeded per room, in creation order (rule 12)
       const roomRng = deps.rng.fork(`room${roomsCreated++}`);
+      const movement = deps.movement();
+      this.movement = movement.create({ roomId: this.roomId, logger: logger.child(movement.id) });
       this.features = deps.features.map((feature) =>
         feature.create({
           roomId: this.roomId,
@@ -94,16 +100,19 @@ export function createWorldRoom(deps: WorldRoomDependencies) {
         }),
       );
       this.setFixedTimestep((step) => {
-        for (const [sessionId, player] of this.state.players) {
+        this.commands.clear();
+        for (const sessionId of this.state.players.keys()) {
           const command = this.inputs.get(sessionId).next();
-          if (command) applyMoveInput(player, command, step.dt, mover);
+          if (command) this.commands.set(sessionId, command);
         }
+        this.movement.step(step.dt, this.state.players, this.commands);
         for (const feature of this.features) feature.step?.(step.dt);
       }, network.ticksPerSecond);
     }
 
     override onDispose(): void {
       for (const feature of this.features) feature.dispose?.();
+      this.movement.dispose();
     }
 
     override onAuth(_client: Client, options: unknown): JoinOptions {
@@ -116,8 +125,7 @@ export function createWorldRoom(deps: WorldRoomDependencies) {
       const { name } = client.auth as JoinOptions;
       const player = new PlayerState();
       player.name = name;
-      player.x = this.spawnCount * network.spawnSpacingMeters;
-      this.spawnCount++;
+      this.movement.join(client.sessionId, player, this.spawnCount++);
       this.state.players.set(client.sessionId, player);
       logger.info(`"${name}" joined (${this.clients.length}/${this.maxClients})`);
       events.emit(playerConnected, { sessionId: client.sessionId, name });
@@ -144,6 +152,7 @@ export function createWorldRoom(deps: WorldRoomDependencies) {
       const player = this.state.players.get(client.sessionId);
       if (!player) return;
       this.state.players.delete(client.sessionId);
+      this.movement.leave(client.sessionId);
       for (const feature of this.features) feature.playerLeft?.(client.sessionId);
       logger.info(`"${player.name}" left`);
       events.emit(playerLeft, { sessionId: client.sessionId, name: player.name });

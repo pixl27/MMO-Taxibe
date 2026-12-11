@@ -1,17 +1,19 @@
 // Networking (M5), client part. Driven by events, so other modules never touch Colyseus:
-//   connectRequested / disconnectRequested / moveIntentChanged  → in
-//   connectionStatusChanged / roomJoined / playersRendered      → out
+//   connectRequested / disconnectRequested / moveIntentChanged / localVehicleOffered  → in
+//   connectionStatusChanged / roomJoined / playersRendered                            → out
 import {
   clientNetworkConfig,
   connectionStatusChanged,
   connectRequested,
   disconnectRequested,
+  localVehicleOffered,
   moveIntentChanged,
   playersRendered,
   roomJoined,
   type ConnectionStatusPayload,
-  type MoverInput,
+  type MoveIntent,
   type PlayerView,
+  type PredictedVehicle,
 } from '@taxibe/shared';
 import { defineClientModule, type ClientContext, type ClientModule } from '../core/index.ts';
 import { serverEndpoint, type PageLocation } from './endpoint.ts';
@@ -32,7 +34,8 @@ export function createNetworkingModule(options: NetworkingModuleOptions = {}): C
   let context: ClientContext | undefined;
   let session: Session | undefined;
   let connecting = false;
-  const intent: { throttle: number; steer: number } = { throttle: 0, steer: 0 };
+  let intent: MoveIntent = { throttle: 0, steer: 0, handbrake: false, reset: false };
+  let vehicle: PredictedVehicle | undefined;
   const rendered: { players: readonly PlayerView[] } = { players: [] };
 
   function setStatus(status: ConnectionStatusPayload): void {
@@ -48,12 +51,13 @@ export function createNetworkingModule(options: NetworkingModuleOptions = {}): C
         endpoint: serverEndpoint(options.location ?? window.location, config.path),
         name,
         config,
+        vehicle: () => vehicle,
         onStatus: (status) => {
           if (status.status === 'failed' || status.status === 'offline') session = undefined;
           setStatus(status);
         },
       });
-      session.setIntent(intent);
+      session.setIntent({ ...intent, reset: false });
       context.events.emit(roomJoined, { sessionId: session.sessionId, state: session.state });
     } catch (error) {
       // The session already reported 'failed' with a reason; keep the detail in the log
@@ -73,11 +77,11 @@ export function createNetworkingModule(options: NetworkingModuleOptions = {}): C
         session = undefined;
         void leaving?.leave();
       });
-      ctx.events.on(moveIntentChanged, (next: MoverInput) => {
-        intent.throttle = next.throttle;
-        intent.steer = next.steer;
-        session?.setIntent(intent);
+      ctx.events.on(moveIntentChanged, (next) => {
+        intent = { throttle: next.throttle, steer: next.steer, handbrake: next.handbrake ?? false };
+        session?.setIntent(next);
       });
+      ctx.events.on(localVehicleOffered, (offer) => (vehicle = offer.vehicle));
     },
     frame() {
       if (!session || !context) return;

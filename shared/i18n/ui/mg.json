@@ -30,5 +30,12 @@
     "open": "GARAZY",
     "title": "Garazy · safidio ny loko",
     "close": "Hidio"
+  },
+  "connect": {
+    "title": "MMO Taxi-be",
+    "name": "Ny anaranao",
+    "online": "Hilalao an-tserasera",
+    "offline": "Hilalao tsy an-tserasera",
+    "status": "An-tserasera: {status}"
   }
 }

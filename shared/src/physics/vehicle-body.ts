@@ -1,7 +1,6 @@
-// Molecule: the vehicle as physics only (no graphics), so it can be tested alone. A Rapier rigid
+// The vehicle as physics only (no graphics), shared by the client and the server. A Rapier rigid
 // body for the chassis plus a ray-cast wheel controller, driven by the shared driving rules
-// (steering, powertrain, arcade assists).
-import { Quaternion, Vector3 } from 'three';
+// (steering, powertrain, arcade assists). Plain {x, y, z} math, so the server needs no Three.js.
 import {
   antiRollForces,
   arcadeAssists,
@@ -11,8 +10,10 @@ import {
   type DrivingConfig,
   type VehicleSpec,
   type WheelSuspension,
-} from '@taxibe/shared';
-import { RAPIER } from '../atoms/physics.ts';
+} from '../vehicles/index.ts';
+import { dot, vec3, type Vec3 } from '../vehicles/vector.ts';
+import { rotate, yawOf, yawQuat, type Quat } from './quat.ts';
+import { RAPIER } from './rapier.ts';
 
 export interface VehicleControls {
   /** 1 (left) to -1 (right). */
@@ -25,8 +26,26 @@ export interface VehicleControls {
 }
 
 export interface Pose {
-  readonly position: Vector3;
-  readonly quaternion: Quaternion;
+  readonly position: Vec3;
+  readonly quaternion: Quat;
+}
+
+/** Everything needed to put a vehicle back in the exact same motion (server → client). */
+export interface VehicleSnapshot {
+  readonly position: Vec3;
+  readonly quaternion: Quat;
+  /** Unit: m/s. */
+  readonly linearVelocity: Vec3;
+  /** Unit: rad/s. */
+  readonly angularVelocity: Vec3;
+  /** Front wheel angle; positive turns left. Unit: radians. */
+  readonly steer: number;
+}
+
+export interface VehicleAxes {
+  readonly right: Vec3;
+  readonly up: Vec3;
+  readonly forward: Vec3;
 }
 
 export interface VehicleBody {
@@ -43,8 +62,11 @@ export interface VehicleBody {
   lateralSpeed(): number;
   groundedWheels(): number;
   /** World-space right (+X), up (+Y) and forward (+Z) axes of the body. */
-  axes(): { right: Vector3; up: Vector3; forward: Vector3 };
+  axes(): VehicleAxes;
   pose(): Pose;
+  snapshot(): VehicleSnapshot;
+  /** Puts the vehicle in the given state (e.g. the server's). */
+  restore(state: VehicleSnapshot): void;
   /** Puts the vehicle back on its wheels: at the spawn, or where it is but lifted. */
   reset(atSpawn: boolean): void;
   dispose(): void;
@@ -54,6 +76,7 @@ const FRONT_WHEELS = [0, 1];
 const REAR_WHEELS = [2, 3];
 const Y_AXIS = 1;
 const Z_AXIS = 2;
+const STILL: Vec3 = vec3(0, 0, 0);
 
 /** Principal inertia of a solid box. Unit: kg·m². */
 function boxInertia(mass: number, [w, h, d]: readonly [number, number, number]): RAPIER.Vector3 {
@@ -118,19 +141,13 @@ export function createVehicleBody(
   const driven = spec.performance.drive === 'rear' ? REAR_WHEELS : FRONT_WHEELS;
 
   let steer = 0;
-  const rotation = new Quaternion();
-  const axes = { right: new Vector3(), up: new Vector3(), forward: new Vector3() };
-  const readAxes = (): typeof axes => {
+  const readAxes = (): VehicleAxes => {
     const r = chassis.rotation();
-    rotation.set(r.x, r.y, r.z, r.w);
-    axes.right.set(1, 0, 0).applyQuaternion(rotation);
-    axes.up.set(0, 1, 0).applyQuaternion(rotation);
-    axes.forward.set(0, 0, 1).applyQuaternion(rotation);
-    return axes;
-  };
-  const velocity = (): Vector3 => {
-    const v = chassis.linvel();
-    return new Vector3(v.x, v.y, v.z);
+    return {
+      right: rotate(r, vec3(1, 0, 0)),
+      up: rotate(r, vec3(0, 1, 0)),
+      forward: rotate(r, vec3(0, 0, 1)),
+    };
   };
   const groundedWheels = (): number =>
     mounts.reduce((count, _, i) => count + Number(controller.wheelIsInContact(i)), 0);
@@ -163,17 +180,24 @@ export function createVehicleBody(
     get steerAngle() {
       return steer;
     },
-    speedKmh: () => velocity().dot(readAxes().forward) * KMH_PER_MPS,
-    lateralSpeed: () => velocity().dot(readAxes().right),
+    speedKmh: () => dot(chassis.linvel(), readAxes().forward) * KMH_PER_MPS,
+    lateralSpeed: () => dot(chassis.linvel(), readAxes().right),
     groundedWheels,
     axes: readAxes,
-    pose() {
-      const t = chassis.translation();
-      const r = chassis.rotation();
-      return {
-        position: new Vector3(t.x, t.y, t.z),
-        quaternion: new Quaternion(r.x, r.y, r.z, r.w),
-      };
+    pose: () => ({ position: chassis.translation(), quaternion: chassis.rotation() }),
+    snapshot: () => ({
+      position: chassis.translation(),
+      quaternion: chassis.rotation(),
+      linearVelocity: chassis.linvel(),
+      angularVelocity: chassis.angvel(),
+      steer,
+    }),
+    restore(state) {
+      chassis.setTranslation(state.position, true);
+      chassis.setRotation(state.quaternion, true);
+      chassis.setLinvel(state.linearVelocity, true);
+      chassis.setAngvel(state.angularVelocity, true);
+      steer = state.steer;
     },
     step(controls, dt) {
       const speedKmh = body.speedKmh();
@@ -199,7 +223,7 @@ export function createVehicleBody(
           right: a.right,
           up: a.up,
           forward: a.forward,
-          linearVelocity: velocity(),
+          linearVelocity: chassis.linvel(),
           angularVelocity: chassis.angvel(),
           groundedWheels: groundedWheels(),
           steer,
@@ -216,19 +240,20 @@ export function createVehicleBody(
       applyAntiRoll(REAR_WHEELS, w.antiRollRear, dt);
     },
     reset(atSpawn) {
-      let position = spawn.position.clone();
-      let quaternion = spawn.quaternion.clone();
+      let position = spawn.position;
+      let quaternion = spawn.quaternion;
       if (!atSpawn) {
-        const f = readAxes().forward;
-        quaternion = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.atan2(f.x, f.z));
         const t = chassis.translation();
-        position = new Vector3(t.x, t.y + cfg.reset.liftHeight, t.z);
+        quaternion = yawQuat(yawOf(chassis.rotation()));
+        position = vec3(t.x, t.y + cfg.reset.liftHeight, t.z);
       }
-      chassis.setTranslation(position, true);
-      chassis.setRotation(quaternion, true);
-      chassis.setLinvel({ x: 0, y: 0, z: 0 }, true);
-      chassis.setAngvel({ x: 0, y: 0, z: 0 }, true);
-      steer = 0;
+      body.restore({
+        position,
+        quaternion,
+        linearVelocity: STILL,
+        angularVelocity: STILL,
+        steer: 0,
+      });
     },
     dispose() {
       world.removeVehicleController(controller);

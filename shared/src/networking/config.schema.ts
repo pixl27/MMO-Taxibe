@@ -53,6 +53,13 @@ export const clientNetworkConfigSchema = z.strictObject({
     .describe(
       "Time over which a correction from the server to the player's own predicted position is blended in, so it never jumps. Unit: milliseconds.",
     ),
+  correctionSnapMeters: z
+    .number()
+    .positive()
+    .max(1000)
+    .describe(
+      "A correction of the player's own vehicle bigger than this is a jump (respawn, reset), not an error: it is shown at once instead of blended in. Unit: meters.",
+    ),
   testMover: z
     .strictObject({
       speedMetersPerSecond: z

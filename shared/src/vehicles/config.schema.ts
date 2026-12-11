@@ -145,4 +145,26 @@ export const drivingConfigSchema = z.strictObject({
 
 export type DrivingConfig = z.infer<typeof drivingConfigSchema>;
 
-export const configSchemas = [defineConfigSchema('client', 'driving', drivingConfigSchema)];
+/** Driving on the server (authoritative vehicles in the world room). */
+export const serverDrivingConfigSchema = z.strictObject({
+  spawnSpacingMeters: z
+    .number()
+    .positive()
+    .max(50)
+    .describe(
+      'Gap between players spawned at the test city spawn, alternately behind and ahead. Unit: meters.',
+    ),
+  spawnSlots: z
+    .number()
+    .int()
+    .min(1)
+    .max(100)
+    .describe('Spawn spots at the test city spawn; later players reuse them in turn.'),
+});
+
+export type ServerDrivingConfig = z.infer<typeof serverDrivingConfigSchema>;
+
+export const configSchemas = [
+  defineConfigSchema('client', 'driving', drivingConfigSchema),
+  defineConfigSchema('server', 'driving', serverDrivingConfigSchema),
+];

@@ -4,18 +4,22 @@ Opens a level and runs the player's vehicle. Levels: the generated **test city**
 
 ## Inputs and outputs
 
-- **In:** `shared/config/client/driving.json` (default level, test track, physics, keys, controls, assists, gearbox, squeal, hits, camera), vehicle data `shared/data/vehicles/*.json`, the test city layout from `generateGridCity` (`shared/src/city/`, config `shared/config/client/city.json`), models in `client/public/models/driving/`, `driveControl` events (touch buttons from the UI).
+- **In:** `shared/config/client/driving.json` (default level, test track, physics, keys, controls, assists, gearbox, squeal, hits, camera), vehicle data `shared/data/vehicles/*.json`, the test city layout from `generateGridCity` (`shared/src/city/`, config `shared/config/client/city.json`), models in `client/public/models/driving/`, `driveControl` events (touch buttons from the UI), `playersRendered` (online: the predicted local pose and the other players).
 - **Out (events, in `@taxibe/shared`):** `vehicleSpawned` once the vehicle is on the road, `vehicleTelemetry` every frame (speed, gear, rpm, load, squeal, ground, position), `vehicleImpact` on hits, `cityOpened` with the city layout when the test city opens. `playerVehicle()` in `index.ts` gives the visible vehicle and its data (for liveries, M19), valid from `vehicleSpawned` until the level closes.
 
-The rules themselves (steering, pedals, gearbox, assists, squeal) are pure functions in `shared/src/vehicles/`, so the server can run the same rules later.
+- **Out, online:** `localVehicleOffered` (test city only: the van as a `PredictedVehicle` for Networking), `moveIntentChanged` every step while Networking drives it.
+
+The rules themselves (steering, pedals, gearbox, assists, squeal) are pure functions in `shared/src/vehicles/`, and the physics (Rapier world, vehicle body, city colliders, substeps, self-reset) is in `@taxibe/shared/physics`, so the server runs the very same van (`server/src/driving/`).
+
+**Online** (after Play online in the start box): Networking steps the van with each input and corrects it from the server, so the scene stops stepping it; it sends the input instead, places the van at the predicted pose each frame, and draws the other players' vans (`organisms/remote-vehicles.ts`: stock look, still wheels, no name yet). Gearbox, squeal and hits run on live steps only, not while replaying after a correction. Leaving the room hands the van back to the scene where it is.
 
 ## Structure (Atomic Design)
 
 | Level | Files | Job |
 |---|---|---|
-| atoms | `physics.ts`, `keyboard.ts`, `trimesh.ts`, `box-mesh.ts`, `vehicle-data.ts`, `model.ts`, `asset-url.ts`, `player-vehicle.ts` | One small job each |
-| molecules | `drive-input.ts`, `keyboard-source.ts`, `look-input.ts`, `vehicle-body.ts`, `wheel-visual.ts` | Input merging, mouse and finger look, physics-only vehicle, one wheel |
-| organisms | `level.ts`, `city-level.ts`, `vehicle.ts`, `chase-camera.ts` | Drivable level (from a model, or from a city layout), full vehicle, camera |
+| atoms | `keyboard.ts`, `trimesh.ts`, `box-mesh.ts`, `vehicle-data.ts`, `model.ts`, `asset-url.ts`, `player-vehicle.ts` | One small job each |
+| molecules | `drive-input.ts`, `keyboard-source.ts`, `look-input.ts`, `wheel-visual.ts` | Input merging, mouse and finger look, one wheel |
+| organisms | `level.ts`, `city-level.ts`, `vehicle.ts`, `remote-vehicles.ts`, `chase-camera.ts` | Drivable level (from a model, or from a city layout), full vehicle, other players' vehicles, camera |
 | templates | `driving-scene.ts` | How a driving scene is assembled (no concrete content; the page passes a level builder) |
 | pages | `test-city.ts`, `test-track.ts`, `page-context.ts` | The template with real content: level, vehicle, spawn |
 
@@ -31,8 +35,8 @@ The rules themselves (steering, pedals, gearbox, assists, squeal) are pure funct
 ## Test
 
 ```
-corepack pnpm --filter @taxibe/client test     # vehicle physics in Node: settles, drives, steers left, reverses, resets
+corepack pnpm --filter @taxibe/shared test     # vehicle physics in Node: settles, drives, steers left, reverses, resets, snapshots
 corepack pnpm dev:client
 ```
 
-In the game: W/S gas and brake (brake reverses once stopped), A/D steer, Space handbrake (drift), R reset, C camera, mouse to look (click to capture, Esc to free), wheel to zoom, middle click to recenter. No separate sandbox page yet; `molecules/vehicle-body.test.ts` runs the vehicle alone on flat ground.
+In the game: W/S gas and brake (brake reverses once stopped), A/D steer, Space handbrake (drift), R reset, C camera, mouse to look (click to capture, Esc to free), wheel to zoom, middle click to recenter. No separate sandbox page yet; `shared/src/physics/vehicle-body.test.ts` runs the vehicle alone on flat ground. Online: start the server too (`corepack pnpm --filter @taxibe/server start`), Play online in two tabs.

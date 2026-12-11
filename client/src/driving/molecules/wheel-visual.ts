@@ -1,7 +1,7 @@
 // Molecule: one visible wheel. Follows the physics wheel: suspension travel, steering and spin.
 // Hierarchy: mount (position, steering) > spinner (rolling) > model (flipped on the right side).
 import { Group, type Object3D } from 'three';
-import type { RAPIER } from '../atoms/physics.ts';
+import type { RAPIER } from '@taxibe/shared/physics';
 
 export interface WheelVisual {
   readonly object: Object3D;

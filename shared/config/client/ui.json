@@ -8,5 +8,8 @@
   },
   "garage": {
     "toggleKeys": ["KeyG"]
+  },
+  "connect": {
+    "nameStorageKey": "taxibe.playerName"
   }
 }

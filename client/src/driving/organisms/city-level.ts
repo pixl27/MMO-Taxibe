@@ -1,9 +1,10 @@
 // Organism: a drivable generated city. Draws the layout in a few merged meshes and makes the
-// ground, blocks, parks, buildings and walls solid with simple box colliders. Parks are off-road.
+// ground, blocks, parks, buildings and walls solid with the shared box colliders (the server
+// builds the same ones). Parks are off-road.
 import { Group, Mesh, MeshLambertMaterial, PlaneGeometry, type Scene } from 'three';
-import type { CityBox, CityLayout } from '@taxibe/shared';
+import type { CityLayout } from '@taxibe/shared';
+import { addCityColliders, type RAPIER } from '@taxibe/shared/physics';
 import { boxMesh } from '../atoms/box-mesh.ts';
-import { RAPIER } from '../atoms/physics.ts';
 import type { Level } from './level.ts';
 
 export interface CityLevelOptions {
@@ -37,34 +38,13 @@ export function createCityLevel(
   object.add(...meshes);
   scene.add(object);
 
-  const cuboid = (box: CityBox): RAPIER.Collider =>
-    world.createCollider(
-      RAPIER.ColliderDesc.cuboid(box.width / 2, box.height / 2, box.depth / 2).setTranslation(
-        box.x,
-        box.y + box.height / 2,
-        box.z,
-      ),
-    );
-  const groundCollider = world.createCollider(
-    RAPIER.ColliderDesc.cuboid(
-      layout.ground.width / 2,
-      o.colliderThickness / 2,
-      layout.ground.depth / 2,
-    ).setTranslation(0, -o.colliderThickness / 2, 0),
-  );
-  const parkColliders = layout.parks.map(cuboid);
-  const colliders = [
-    groundCollider,
-    ...parkColliders,
-    ...[...layout.blocks, ...layout.buildings, ...layout.walls].map(cuboid),
-  ];
-  const offroad = new Set(parkColliders.map((collider) => collider.handle));
+  const colliders = addCityColliders(world, layout, o.colliderThickness);
 
   return {
     object,
-    isOffroad: (collider) => collider !== null && offroad.has(collider.handle),
+    isOffroad: colliders.isOffroad,
     dispose() {
-      for (const collider of colliders) world.removeCollider(collider, false);
+      colliders.dispose();
       scene.remove(object);
       for (const mesh of meshes) {
         mesh.geometry.dispose();

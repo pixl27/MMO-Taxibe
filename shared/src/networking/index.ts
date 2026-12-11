@@ -9,6 +9,7 @@ export {
   connectionStatusChanged,
   connectRequested,
   disconnectRequested,
+  localVehicleOffered,
   moveIntentChanged,
   playerConnected,
   playerDropped,
@@ -18,8 +19,12 @@ export {
   roomJoined,
   type ConnectionStatus,
   type ConnectionStatusPayload,
+  type MoveCommand,
+  type MoveIntent,
   type PlayerRef,
   type PlayerView,
+  type PoseFields,
+  type PredictedVehicle,
 } from './events.ts';
 export { cleanPlayerName, JOIN_ERROR_KEYS, JOIN_ERRORS, parseJoinOptions } from './join.ts';
 export { MoveInput, PlayerState, WORLD_ROOM, WorldState, type JoinOptions } from './state.ts';

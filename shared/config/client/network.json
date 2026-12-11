@@ -8,6 +8,7 @@
   },
   "interpolationDelayMs": 150,
   "correctionSmoothingMs": 100,
+  "correctionSnapMeters": 6,
   "testMover": {
     "speedMetersPerSecond": 12,
     "turnRadiansPerSecond": 1.8

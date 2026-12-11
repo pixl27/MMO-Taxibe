@@ -1,13 +1,15 @@
-import { Quaternion, Vector3 } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { DrivingConfig } from '@taxibe/shared';
-import drivingJson from '../../../../shared/config/client/driving.json';
-import { createPhysicsWorld, initPhysics, RAPIER } from '../atoms/physics.ts';
-import { vehicleSpec } from '../atoms/vehicle-data.ts';
+import drivingJson from '../../config/client/driving.json' with { type: 'json' };
+import vanJson from '../../data/vehicles/van.json' with { type: 'json' };
+import type { DrivingConfig, VehicleSpec } from '../vehicles/index.ts';
+import { readStateFields, writeStateFields, type VehicleStateFields } from './state-fields.ts';
+import { createPhysicsWorld, initPhysics, RAPIER } from './rapier.ts';
 import { createVehicleBody, type VehicleControls } from './vehicle-body.ts';
+import { commandFromControls, controlsFromCommand, createSelfReset } from './vehicle-sim.ts';
+import { yawQuat } from './quat.ts';
 
 const cfg = drivingJson as DrivingConfig;
-const van = vehicleSpec('van');
+const van = vanJson as unknown as VehicleSpec;
 const STEP = 1 / 60;
 
 function setup() {
@@ -15,7 +17,7 @@ function setup() {
   world.timestep = STEP;
   // Flat ground, top at y = 0
   world.createCollider(RAPIER.ColliderDesc.cuboid(500, 0.5, 500).setTranslation(0, -0.5, 0));
-  const spawn = { position: new Vector3(0, 1, 0), quaternion: new Quaternion() };
+  const spawn = { position: { x: 0, y: 1, z: 0 }, quaternion: yawQuat(0) };
   const body = createVehicleBody(world, van, spawn, cfg);
   const run = (controls: VehicleControls, seconds: number): void => {
     for (let t = 0; t < seconds; t += STEP) {
@@ -23,7 +25,7 @@ function setup() {
       world.step();
     }
   };
-  return { body, run };
+  return { world, body, run };
 }
 
 const idle: VehicleControls = { steer: 0, throttle: 0, brake: 0, handbrake: false };
@@ -68,5 +70,33 @@ describe('vehicle body', () => {
     body.reset(true);
     expect(body.pose().position.z).toBeCloseTo(0);
     expect(body.speedKmh()).toBe(0);
+  });
+
+  it('restores a snapshot written to and read from the wire fields', () => {
+    const { body, run } = setup();
+    run({ ...idle, throttle: 1 }, 2);
+    const fields = {} as VehicleStateFields;
+    writeStateFields(fields, body.snapshot());
+    const saved = readStateFields(fields);
+    run({ ...idle, brake: 1 }, 1);
+    body.restore(saved);
+    expect(body.pose().position.z).toBeCloseTo(saved.position.z);
+    expect(body.speedKmh()).toBeGreaterThan(20);
+    expect(body.steerAngle).toBe(saved.steer);
+  });
+
+  it('puts a vehicle that fell off the world back at the spawn', () => {
+    const { body } = setup();
+    body.restore({ ...body.snapshot(), position: { x: 0, y: cfg.reset.fallHeight - 1, z: 0 } });
+    expect(createSelfReset(cfg).check(body, STEP)).toBe(true);
+    expect(body.pose().position.y).toBeCloseTo(1);
+  });
+});
+
+describe('drive commands', () => {
+  it('map the wire axes to pedals and back', () => {
+    const controls = controlsFromCommand({ throttle: -0.5, steer: 1, handbrake: true });
+    expect(controls).toEqual({ steer: -1, throttle: 0, brake: 0.5, handbrake: true });
+    expect(commandFromControls(controls)).toEqual({ throttle: -0.5, steer: 1, handbrake: true });
   });
 });

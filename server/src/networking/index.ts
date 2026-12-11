@@ -10,4 +10,11 @@ export {
   type WorldFeatureContext,
   type WorldFeatureInstance,
 } from './world-features.ts';
+export {
+  testMoverMovement,
+  worldMovementRegistered,
+  type WorldMovement,
+  type WorldMovementContext,
+  type WorldMovementFactory,
+} from './world-movement.ts';
 export { createWorldRoom, type WorldRoomDependencies } from './world-room.ts';

@@ -4,7 +4,7 @@ import { toLocalMeters } from '../lines/local-meters.ts';
 import type { LineVariant } from '../lines/data.schema.ts';
 import type { PassengerNpcConfig } from './config.schema.ts';
 import { createScriptedBus } from './scripted-bus.ts';
-import { pointAlong, routePath, type RoutePath } from './route-path.ts';
+import { pointAlong, routePath, routePathFromLoop, type RoutePath } from './route-path.ts';
 import { createPassengerSimulation, type PassengerEvent, type SimBus } from './simulation.ts';
 
 const DT = 1 / 30;
@@ -34,7 +34,7 @@ const config: PassengerNpcConfig = {
   alightRadiusMeters: 20,
   alightSeconds: 1,
   requestStopMeters: 100,
-  standInBus: { variantId: 'test', capacity: 2 },
+  standInBus: { variantId: 'test', capacity: 2, testCityRoute: false },
 };
 
 function setup(overrides: Partial<PassengerNpcConfig> = {}, seed = 'seed') {
@@ -244,5 +244,26 @@ describe('scripted bus', () => {
     expect(
       events.filter((e) => e.type === 'alighted' && e.reason === 'arrived').length,
     ).toBeGreaterThan(10);
+  });
+});
+
+describe('route path from the city loop', () => {
+  it('closes the loop and places stops by distance along it', () => {
+    const square = routePathFromLoop({
+      id: 'city/loop',
+      path: [
+        [0, 0],
+        [0, 100],
+        [100, 100],
+        [100, 0],
+      ],
+      stops: [
+        { id: 'stop-0', number: 0, position: [0, 50], sign: [-3, 50], yaw: 0 },
+        { id: 'stop-1', number: 1, position: [50, 100], sign: [50, 103], yaw: Math.PI / 2 },
+      ],
+    });
+    expect(square.variantId).toBe('city/loop');
+    expect(square.length).toBeCloseTo(400);
+    expect(square.stops.map((s) => s.at)).toEqual([50, 150]);
   });
 });
