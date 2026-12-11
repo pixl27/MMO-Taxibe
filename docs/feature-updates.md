@@ -15,7 +15,7 @@ Template:
 ```markdown
 ### YYYY-MM-DD: Short title
 - **Type:** Added | Modified | Removed
-- **Commit:** dc578ca
+- **Commit:** pending
 - **Author:** git account name
 - **Area:** module or folder
 - **What changed:** one or two sentences.
@@ -55,7 +55,7 @@ Template:
 
 ### 2026-12-11: Buses separate from players, money per bus (M8 step 2)
 - **Type:** Added
-- **Commit:** pending
+- **Commit:** dc578ca
 - **Author:** MiradoRalafi (with Claude)
 - **Area:** new `server/src/crew/` (M8) and `server/src/receveur/` (M30); `server/src/networking/` + `shared/src/networking/` (M5); `server/src/driving/van-movement.ts` (M4); `server/src/passengers/` + `shared/src/passengers/events.ts` (M7); `server/src/economy/` + `shared/src/economy/` (M9); config `server/crew.json`, `server/economy.json`
 - **What changed:** On the server, a bus is now separate from the players in it. A driver gets a bus of their own; a player who joins as receveur (the role the receveur module adds) has no vehicle, takes the free seat of a bus with `crew.takeSeat` and rides along with it; a taken seat or a missing bus is refused; when the driver leaves, the bus goes and the receveur picks another; without the receveur module that role is refused (drivers-only game). Networking: players have `hasVehicle` and `ridesWith`, join options carry a `crew` choice, and world features get join hooks (refuse, before placement) and their own client messages. Fares: a bus without a fare collector aboard collects on boarding (moved from the economy to crews), and Passengers reports each paid fare with its bus (`passengerPaid`). Money: buses have ledger accounts; fuel and the versement are charged per bus at night and the rest is split equally between its crew (`crewShare` rows), losses too. The client is unchanged: everyone still joins as a driver.
