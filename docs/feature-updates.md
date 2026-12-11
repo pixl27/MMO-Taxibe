@@ -25,6 +25,20 @@ Template:
 
 ## Log
 
+### 2026-12-11: Hosted test version on Render, deployed from GitHub
+- **Type:** Added
+- **Commit:** 1e98ef0
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `render.yaml`, `.github/workflows/deploy.yml`, `client/src/networking/endpoint.ts` + `module.ts` (M5), `client/src/env.d.ts`, `README.md`
+- **What changed:** The team can play a hosted version: the game server and the game pages run on Render's free plan, and GitHub deploys both once CI passes on `main` (or by hand from the Actions tab). The client build can point at a game server on another origin (`VITE_GAME_SERVER_URL`, `wss://` required on HTTPS pages; a wrong address shows as a failed connection). Without it, nothing changes: same origin under `/net`.
+
+### 2026-12-11: French is the default language
+- **Type:** Modified
+- **Commit:** 50aae41
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `shared/config/client/i18n.json` (Core, M2)
+- **What changed:** The game starts in French instead of Malagasy until the player picks a language. Malagasy is still available; French stays the fallback for missing text.
+
 ### 2026-12-11: Online play: server-run vans, other players and server passengers in the 3D city
 - **Type:** Added
 - **Commit:** 3091a48

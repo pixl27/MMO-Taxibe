@@ -1,0 +1,52 @@
+name: Deploy
+
+# Continuous deployment of the hosted test version (render.yaml): once CI has passed for a push
+# to main, asks Render to deploy the server and the game pages. Can also be started by hand
+# (Actions tab, "Run workflow"). Render's deploy links are secrets of the GitHub repository:
+#   RENDER_SERVER_DEPLOY_HOOK  Render > taxibe-server > Settings > Deploy Hook
+#   RENDER_GAME_DEPLOY_HOOK    Render > taxibe-game > Settings > Deploy Hook
+# Without them the job says so and stops, so forks and repos without hosting stay green.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time; a newer one replaces a waiting one
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  render:
+    # Only after a successful CI run of a push to main (not of a pull request)
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    env:
+      SERVER_HOOK: ${{ secrets.RENDER_SERVER_DEPLOY_HOOK }}
+      GAME_HOOK: ${{ secrets.RENDER_GAME_DEPLOY_HOOK }}
+    steps:
+      - name: Check the deploy hooks are set
+        id: hooks
+        run: |
+          if [ -z "$SERVER_HOOK" ] || [ -z "$GAME_HOOK" ]; then
+            echo "::notice::Render deploy hooks are not set in the repository secrets; nothing deployed. See README.md, Hosted test version."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy the game server
+        if: steps.hooks.outputs.ready == 'true'
+        run: curl --silent --show-error --fail --request POST --output /dev/null "$SERVER_HOOK"
+
+      - name: Deploy the game pages
+        if: steps.hooks.outputs.ready == 'true'
+        run: curl --silent --show-error --fail --request POST --output /dev/null "$GAME_HOOK"

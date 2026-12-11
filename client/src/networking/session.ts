@@ -18,7 +18,8 @@ import {
   type WorldState,
 } from '@taxibe/shared';
 
-const JOIN_FAILED_KEY = 'networking.errors.joinFailed';
+/** Translation key shown when joining fails for a reason the server didn't name. */
+export const JOIN_FAILED_KEY = 'networking.errors.joinFailed';
 
 export interface SessionOptions {
   readonly endpoint: EndpointSettings;
