@@ -27,7 +27,7 @@ Template:
 
 ### 2026-12-11: Collecting fares by hand (M8 step 4)
 - **Type:** Added
-- **Commit:** pending
+- **Commit:** 9036ced
 - **Author:** MiradoRalafi (with Claude)
 - **Area:** `client/src/receveur/`, `server/src/receveur/`, `shared/src/receveur/` (M30); `shared/src/passengers/` + `server/src/passengers/` (M7: rider places); `shared/src/vehicles/interior.ts` (`placeSpot`); config `client/receveur.json`
 - **What changed:** Each rider now has a place in the bus (the lowest free one when boarding, seats first), synced. In first person the receveur sees the riders of their bus on their places, blue until they pay and green after. The rider under the aim is outlined: the centre of the view (marked by a dot) while the mouse is captured, otherwise the mouse cursor, so it keeps working after switching windows. The outline is white when collectable and red when not; a click (or a tap on phones) collects the fare. The server checks it again (first person, a rider of their bus, unpaid, within reach plus lag slack, rate-limited), then the fare goes to the bus's account; a refusal comes back with its reason and flashes the outline red.
