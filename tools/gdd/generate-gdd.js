@@ -290,11 +290,14 @@ const content = [
   p(
     '**Bus interiors are data:** each vehicle type has a walkable floor, doors, and seat and standing spots (its capacity), made with the bus interior editor. Riders take a spot when they board and are drawn there.',
   ),
-  h2('2.5 Crew pairing (Open)'),
+  h2('2.5 Crew pairing'),
   ...bl([
     'Two players can share one bus, one as driver and one as receveur. Co-op pairing could be the heart of the game.',
-    'Pairing should not be forced. An AI could fill the missing role for solo players.',
-    'Open: matchmaking rules, what happens when a partner disconnects, and how earnings are split.',
+    'Pairing should not be forced. An AI could fill the missing role for solo players (later phase).',
+    '**First version:** players pick Driver or Receveur when they start. A driver gets their own bus; a receveur picks a bus that has no receveur and starts inside it.',
+    'A bus without a receveur collects fares automatically, so solo drivers can play.',
+    'The receveur is built as a separate module: if it turns out not to be fun, it can be removed, leaving a game with drivers only.',
+    'Money is counted per bus: fuel and the versement are paid once per bus, and the rest is split equally between the crew.',
   ]),
   h2('2.6 Competition'),
   ...bl([
@@ -1151,7 +1154,7 @@ const content = [
   h1('10. Development roadmap'),
   h2('10.1 Phases'),
   p(
-    'The full checklist lives in docs/roadmap.md, **grouped by module** (M1–M29) so each person can own a module and work without merge conflicts. Each task carries a phase tag (P0–P5). A module only edits its own folders, other modules use it only through its public interface, and config, translations, sounds and data are per-module files discovered automatically. Core is the only shared hotspot.',
+    'The full checklist lives in docs/roadmap.md, **grouped by module** (M1–M30) so each person can own a module and work without merge conflicts. Each task carries a phase tag (P0–P5). A module only edits its own folders, other modules use it only through its public interface, and config, translations, sounds and data are per-module files discovered automatically. Core is the only shared hotspot.',
   ),
   p(
     '**Interfaces first:** M1 sets up the repo, then Core publishes its interfaces as typed stubs, and each module defines its public interface before implementing it. Each module lists what it needs to start (usually the repo and the interfaces of other modules) separately from what it needs to test in-game, and has its own **sandbox** to run alone with fake inputs. That way most modules can be built in parallel after the first week or so.',

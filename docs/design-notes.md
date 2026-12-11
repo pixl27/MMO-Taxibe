@@ -80,7 +80,7 @@ Suffix, color and branch symbol are not hard-coded fields. They are **mark types
 
 ### Open design questions
 
-- **Pairing:** Can two players share one bus (driver + receveur)? Co-op pairing could be the heart of the game, but shouldn't be forced. Should an AI fill the missing role for solo players? Also open: matchmaking rules, what happens when a partner disconnects, how earnings are split.
+- **Pairing:** Can two players share one bus (driver + receveur)? Co-op pairing could be the heart of the game, but shouldn't be forced. Should an AI fill the missing role for solo players? Also open: matchmaking rules, what happens when a partner disconnects, how earnings are split. **Decided for the MVP (2026-12-11), see 1.20 Crews;** disconnects are in 1.6.
 - **Role balance:** How to make the receveur as engaging as the driver (see Roles above).
 - **Line capacity:** If hundreds of players pick line 147, the route becomes a traffic jam of players. Cap the buses per line (set per line in the route editor), or spread new players across lines by how full each one is.
 - **Competition:** Rivalry between buses on the same line (racing for passengers), both inside a cooperative and across cooperatives. The route editor's overlap view shows where lines compete.
@@ -149,9 +149,9 @@ Idea: host the servers in Madagascar to minimize latency. Decision: don't commit
 ### Passenger NPCs (decided 2026-12-10, M7)
 
 - **Appearing:** passengers appear along a line variant at a steady rate, with a cap on how many wait at once. Most wait at a stop; the rest wait anywhere along the route and flag the bus down. Each picks a destination further along the route. Demand by time of day and area comes later (Phase 4, from the passenger demand editor).
-- **Boarding:** a bus of their line has to **stop** next to them, with room, for a moment; they don't jump on a moving bus. When Crews (M8) arrives, the receveur can accept or refuse them.
+- **Boarding:** a bus of their line has to **stop** next to them, with room, for a moment; they don't jump on a moving bus. When the receveur (M30) can call and choose passengers (later phase), they can accept or refuse them.
 - **Getting off:** near their destination they ask the bus to stop; they get off when it stops there. If the driver drives on, they get off at the next place the bus stops.
-- **Fares:** everyone boards **unpaid**; the receveur collects by hand (M8). The server tracks paid and unpaid riders separately, and tells other modules when an unpaid rider got off (a free ride).
+- **Fares:** everyone boards **unpaid**; the receveur collects by hand (M30), or the bus collects on boarding when it has no receveur (1.20). The server tracks paid and unpaid riders separately, and tells other modules when an unpaid rider got off (a free ride).
 - **Giving up:** a passenger who waits too long leaves. Riders of a bus that leaves the game are dropped (the crew disconnect rules in 1.6 come with M8).
 - **Until crews exist** (M8), every player's van counts as a bus with 18 seats. The game serves the **test city's bus loop** (`npcs.standInBus.testCityRoute`); turned off, the stand-in buses serve line variant `npcs.standInBus.variantId` (test line 0 Mena, used by the tests and the 2D sandbox).
 - **Two rule sets for now:** these server NPCs (`simulation.ts`), synced to every player, and the client-only **bus run** of the test city (below, `run.ts`). They live side by side in the passengers module and share one config file (`npcs` and `run` sections); they merge when driving runs on the server and the bus run moves there (rule 16).
@@ -175,7 +175,7 @@ The test city has a **bus route** to try the core loop before the closed circuit
 - **Passengers:** when a run starts, a few people wait at each stop (seeded per route and run number, rule 12). Each knows the stop where they get off, further along the loop. While the bus stands at a stop, riders for that stop get off one by one, then the people waiting get on while seats are left (bus cap). A skipped stop: its people miss the bus, and riders for it get off at the next stop. Back at the terminus everyone gets off and the bus is free again.
 - Rules in `shared/src/passengers/` (pure, so the server room reuses them). Offline the client runs them alone. **Online** (decided 2026-12-11), the people are the server's passenger NPCs on the same loop: they wait at the stop signs (or on the sidewalk to flag the bus down), board when the van stops next to them and get off near their destination; the run panel counts the server's riders. The free / working status, the arrow and the circles stay on the client until crews (M8) move the run to the server (rule 16).
 - **Where to go:** an arrow above the bus points to the terminus while free and to the next stop while working, following the route (driving direction, corners) once the bus is on it; a circle on the road marks where to stop, red at the terminus, blue at the other stops. The arrow hides inside the circle.
-- Not yet: flag-down and getting off between stops (1.2 flexible stops), fares and the receveur (M8), real passenger models.
+- Not yet: flag-down and getting off between stops (1.2 flexible stops), fares and the receveur (M30), real passenger models.
 
 ### Test city: generated street grid (decided 2026-12-10)
 
@@ -203,7 +203,7 @@ The real Tana city, more lines and the rest of the systems below come after the 
 - **What happens at night:** buses return to their terminus or garage; the versement is settled; players repair and upgrade at shops, customize their bus, manage their cooperative and chat. Players who join at night start in the garage.
 - When the night starts, a bus on a run finishes it: passengers on board are dropped at their destinations, but no new ones board.
 - The versement is only due for days a player actually worked, never while they're offline.
-- **Built (M9, 2026-12-11):** one world clock per server; the game time is synced as whole seconds and each client computes the time of day. At night, waiting passengers go home and nobody boards; riders on board are still dropped off. The night settles each player's day: **fuel** for the distance driven that day (liters per 100 km × diesel price) and the **versement** to the (NPC) bus owner if they earned at least one fare. A "worked day" is a day with at least one fare. Fuel is charged once at night (one ledger row, not one per meter) until tanks and stations arrive (M10). **Until the receveur exists (M8), passengers pay the line fare as they board** (config `standInFareCollection`). First values, to tune (M23): versement 10,000 Ar, diesel 5,200 Ar/L, 12 L/100 km; `server/economy.json`.
+- **Built (M9, 2026-12-11):** one world clock per server; the game time is synced as whole seconds and each client computes the time of day. At night, waiting passengers go home and nobody boards; riders on board are still dropped off. The night settles each player's day: **fuel** for the distance driven that day (liters per 100 km × diesel price) and the **versement** to the (NPC) bus owner if they earned at least one fare. A "worked day" is a day with at least one fare. Fuel is charged once at night (one ledger row, not one per meter) until tanks and stations arrive (M10). **Until the receveur exists (M30), passengers pay the line fare as they board** (and afterwards on buses without a receveur, 1.20) (config `standInFareCollection`). First values, to tune (M23): versement 10,000 Ar, diesel 5,200 Ar/L, 12 L/100 km; `server/economy.json`.
 
 ## 1.6 Fare collection and disconnects (decided 2026-12-09)
 
@@ -388,7 +388,7 @@ No architecture is secure by itself; security comes from specific protections, k
 
 The world will hold hundreds of thousands of objects (buildings, people, vehicles), on low-end phones. The question was whether to build the whole game as a data-oriented entity system (ECS, like Unity's DOTS). Decision: **no single ECS for the whole game; feature modules stay the overall structure, and every module that handles large populations stores and processes them in a data-oriented way.**
 
-**The overall structure stays:** feature modules (M1–M29) that talk through typed events and their `index.ts`, with game rules as pure shared code (the same on the server, in the client and in sandboxes) and a thin layer that connects them to the network, the renderer and the DOM. It is not GameObject-oriented: the Three.js scene graph only draws; what happens is decided by the simulations. This keeps modules independent for a team of several people and AIs (development rules 1, 8), and much of the game isn't entity-shaped anyway (money, crews, the day cycle, translations).
+**The overall structure stays:** feature modules (M1–M30) that talk through typed events and their `index.ts`, with game rules as pure shared code (the same on the server, in the client and in sandboxes) and a thin layer that connects them to the network, the renderer and the DOM. It is not GameObject-oriented: the Three.js scene graph only draws; what happens is decided by the simulations. This keeps modules independent for a team of several people and AIs (development rules 1, 8), and much of the game isn't entity-shaped anyway (money, crews, the day cycle, translations).
 
 **Where the numbers are, and what limits them:**
 
@@ -420,6 +420,14 @@ The world will hold hundreds of thousands of objects (buildings, people, vehicle
 - **Collecting a fare:** point at a passenger (mouse on PC, look direction in first person): the passenger under the pointer gets an **outline**; click to collect. On phones, **tap the passenger**. The outline is drawn only on that one passenger, cheap enough for low-end phones. Correct change is given automatically for now.
 - **The server checks every collection** (never trust the client, rule 16): the receveur is in first person, close enough to the passenger (reach distance in config), the passenger is on their bus and hasn't paid; collections are rate-limited. Paid and unpaid riders stay tracked separately (1.6); this replaces M9's stand-in "pay on boarding".
 - **Later phases:** calling destinations, choosing who boards, packing seats, and a change mini-game (the rest of the receveur's skill game in section 1) build on this.
+
+**Crews (decided 2026-12-11, MVP).**
+
+- **The two roles are separate modules.** Crews (M8) know buses and the driver only; the **receveur is its own module (M30)** that registers its role with crews. If playtests show the receveur isn't fun, removing that module leaves a working drivers-only game: every bus then collects fares on boarding. Nothing outside the receveur module may depend on it.
+
+- **Pairing:** the start box asks **Driver** or **Receveur**. A driver gets a bus of their own. A receveur picks a bus that has no receveur from a list (by driver name) and starts inside it in first person; they can leave and pick another bus. A bus has at most one driver and one receveur. Invitations, matchmaking and walking up to a bus can come later.
+- **A bus without a receveur** (a solo driver, until the AI crew member in phase 3; or every bus if the receveur module is removed) **collects fares automatically** as passengers board (M9's stand-in collection stays for those buses). With a receveur on board, fares are collected only by hand.
+- **Money is counted per bus:** fares go to the bus's day; at night fuel and the versement are charged **once per bus**, and what is left is **split equally** between the crew members who worked on it that day (whole ariary; the remainder of the division goes to the driver). Custom splits can come with cooperatives (M17).
 
 **Bus interiors are data.**
 
@@ -613,7 +621,7 @@ A Studio tool with a 3D preview of a vehicle's model (the same renderer as the g
 - **Place the doors** (where the receveur and passengers get on and off).
 - **Place passenger spots:** seats and standing places, each with a position and a facing, numbered in the order riders fill them.
 - **Checks:** every spot sits on or next to the floor, the floor is reachable from a door, spots don't overlap.
-- Saves the vehicle's interior data (JSON, schema in the vehicles module), read by the game and the server (1.20). Needed before the receveur gameplay (M8) can use real interiors.
+- Saves the vehicle's interior data (JSON, schema in the vehicles module), read by the game and the server (1.20). Needed before the receveur gameplay (M30) can use real interiors.
 
 ### BlenderGIS
 
@@ -622,7 +630,7 @@ Not the main pipeline: it's manual, not repeatable, OSM-only heights (mostly mis
 
 ## 8. Roadmap
 
-The full task list is in `docs/roadmap.md`, **grouped by module** (M1–M29) so each person can own a module and work without merge conflicts. Each task has a phase tag: P0 foundations, P1 MVP (1.4), P2 first real neighborhood and route editor, P3 core MMO systems, P4 progression and business, P5 later.
+The full task list is in `docs/roadmap.md`, **grouped by module** (M1–M30) so each person can own a module and work without merge conflicts. Each task has a phase tag: P0 foundations, P1 MVP (1.4), P2 first real neighborhood and route editor, P3 core MMO systems, P4 progression and business, P5 later.
 
 Module rules (decided 2026-12-09): one owner per module at a time; a module only edits its own folders (e.g. `shared/police/`, `server/police/`, `client/police/`); modules use each other only through their `index.ts`; config, translations, sounds and data are per-module files discovered automatically, so no central list is edited by several modules; Core (M2) is the only shared hotspot and changes there are agreed first.
 

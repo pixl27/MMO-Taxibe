@@ -2,6 +2,17 @@
 // events and the driving rules (pure functions, so the server can run the same rules later).
 export { DRIVE_ACTIONS, DRIVING_LEVELS, type DriveAction, type DrivingLevel } from './actions.ts';
 export type { VehicleSpec } from './data.schema.ts';
+export type { VehicleInterior } from './interior.schema.ts';
+export {
+  clampToFloor,
+  distanceToFloor,
+  insidePolygon,
+  interiorCapacity,
+  interiorProblems,
+  onFloor,
+  spotFillOrder,
+  type FloorPoint,
+} from './interior.ts';
 export {
   drivingConfig,
   serverDrivingConfig,

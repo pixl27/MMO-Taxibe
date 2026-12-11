@@ -1,0 +1,7 @@
+{
+  "walkSpeedMetersPerSecond": 1.6,
+  "eyeHeight": 1.55,
+  "reachMeters": 1.6,
+  "reachSlackMeters": 0.4,
+  "maxCollectsPerSecond": 4
+}
