@@ -25,6 +25,13 @@ Template:
 
 ## Log
 
+### 2026-12-12: Disconnects: stopped bus, grace period, refunds (M8 step 5)
+- **Type:** Added
+- **Commit:** pending
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `server/src/crew/` + `shared/src/crew/` (M8: stop input, rules, config `server/crew.json`); `shared/src/passengers/` + `server/src/passengers/` (M7: `busEmptied`, `passengerRefunded`, no boarding while the driver is dropped); `server/src/economy/` (M9: refund rows); `server/src/networking/` (M5: `adjustCommands` hook)
+- **What changed:** When a driver drops, the server stops their bus (brakes, then holds the handbrake) and nobody new boards it. If the driver is back within the grace period (1 minute), the run goes on. If not, the bus is emptied: riders who paid get their fare back from the bus's earnings (a `refund` row), the others leave without paying. A driver who leaves the game takes the bus away, emptied the same way. While a receveur is dropped, their bus collects fares on boarding until they are back. World features can now replace a player's input for a step (`adjustCommands`).
+
 ### 2026-12-11: Collecting fares by hand (M8 step 4)
 - **Type:** Added
 - **Commit:** 9036ced

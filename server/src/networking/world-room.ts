@@ -114,6 +114,7 @@ export function createWorldRoom(deps: WorldRoomDependencies) {
           const command = this.inputs.get(sessionId).next();
           if (command) this.commands.set(sessionId, command);
         }
+        for (const feature of this.features) feature.adjustCommands?.(this.commands);
         this.movement.step(step.dt, this.state.players, this.commands);
         followRiders(this.state.players);
         for (const feature of this.features) feature.step?.(step.dt);

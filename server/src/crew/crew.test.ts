@@ -1,13 +1,18 @@
 // Runs the real server (networking, crews, passengers, optionally the receveur) with real SDK
 // clients: drivers get buses, a receveur takes a seat and rides along, the seat rules hold, a bus
-// without a receveur collects fares on boarding, and the game works without the receveur module.
-import { Client, type Room } from '@colyseus/sdk';
+// without a receveur collects fares on boarding, the disconnect rules (design notes 1.6), and the
+// game works without the receveur module.
+import { Client, CloseCode, type Room } from '@colyseus/sdk';
 import {
+  busEmptied,
   configId,
   createConfigReader,
   createLogger,
   CREW_MESSAGES,
+  crewServerConfig,
+  passengerRefunded,
   passengersConfig,
+  type CrewServerConfig,
   WORLD_ROOM,
   type BusState,
   type PassengersConfig,
@@ -16,7 +21,12 @@ import {
 } from '@taxibe/shared';
 import { loadConfig } from '@taxibe/shared/node';
 import { afterEach, describe, expect, it } from 'vitest';
-import { startServer, type RunningServer, type ServerModule } from '../core/index.ts';
+import {
+  defineServerModule,
+  startServer,
+  type RunningServer,
+  type ServerModule,
+} from '../core/index.ts';
 import { createNetworkingModule } from '../networking/index.ts';
 import passengersModule from '../passengers/module.ts';
 import receveurModule from '../receveur/module.ts';
@@ -53,10 +63,33 @@ afterEach(async () => {
   running = undefined;
 });
 
+/** What the server's modules said, for the disconnect tests. */
+const heard = { emptied: [] as string[], refunded: [] as string[] };
+const probe = defineServerModule({
+  id: 'probe',
+  init(context) {
+    context.events.on(busEmptied, ({ busId }) => heard.emptied.push(busId));
+    context.events.on(passengerRefunded, ({ passengerId }) => heard.refunded.push(passengerId));
+  },
+});
+
 async function start(
-  options: { receveur?: boolean; passengers?: boolean; capacity?: number } = {},
+  options: {
+    receveur?: boolean;
+    passengers?: boolean;
+    capacity?: number;
+    graceSeconds?: number;
+  } = {},
 ) {
+  heard.emptied.length = 0;
+  heard.refunded.length = 0;
   const values = await loadConfig();
+  const crewKey = configId(crewServerConfig.side, crewServerConfig.domain);
+  const crew = values.get(crewKey) as CrewServerConfig;
+  values.set(crewKey, {
+    ...crew,
+    emptyBusGraceSeconds: options.graceSeconds ?? crew.emptyBusGraceSeconds,
+  });
   const key = configId(passengersConfig.side, passengersConfig.domain);
   const current = values.get(key) as PassengersConfig;
   // Line 0-mena: its first stop is the world origin, where the first player (a dot) stands
@@ -79,6 +112,7 @@ async function start(
   const modules: ServerModule[] = [
     createNetworkingModule({ port: 0, onListening: (p) => (port = p) }),
     crewModule,
+    probe,
   ];
   if (options.receveur !== false) modules.push(receveurModule);
   if (options.passengers) modules.push(passengersModule);
@@ -186,6 +220,94 @@ describe('crews server', () => {
       await waitFor(() => driver.state.buses?.get(driver.sessionId) !== undefined);
       await expect(join('Koto', { role: 'receveur' })).rejects.toThrow();
       await expect(join('Bema', { role: 'boss' })).rejects.toThrow();
+    },
+    TEST_TIMEOUT_MS,
+  );
+
+  it(
+    "stops a dropped driver's bus, then empties it with refunds once the grace period ends",
+    async () => {
+      const join = await start({ passengers: true, graceSeconds: 0.6 });
+      const watcher = await join('Soa', { role: 'receveur' });
+      const driver = await join('Rabe');
+      driver.reconnection.enabled = false;
+      const busId = driver.sessionId;
+      const riders = () =>
+        [...(watcher.state.passengers?.entries() ?? [])].filter(([, p]) => p.busId === busId);
+      // Alone, the bus collects fares as riders board
+      await waitFor(() => riders().some(([, p]) => p.paid));
+
+      driver.connection.close(CloseCode.MAY_TRY_RECONNECT);
+      await waitFor(() => watcher.state.players?.get(busId)?.connected === false);
+      const paidAtDrop = riders()
+        .filter(([, p]) => p.paid)
+        .map(([id]) => id);
+      await waitFor(() => heard.emptied.includes(busId));
+      await waitFor(() => riders().length === 0);
+      // Every rider who had paid got their fare back (riders were paying up to the drop)
+      expect(heard.refunded).toEqual(expect.arrayContaining(paidAtDrop));
+      // Nobody boards while the driver is away, and it is emptied once
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      expect(riders()).toHaveLength(0);
+      expect(heard.emptied).toEqual([busId]);
+    },
+    TEST_TIMEOUT_MS,
+  );
+
+  it(
+    'gives the run back to a driver who reconnects within the grace period',
+    async () => {
+      const join = await start({ passengers: true, graceSeconds: 1.5 });
+      const watcher = await join('Soa', { role: 'receveur' });
+      const driver = await join('Rabe');
+      driver.reconnection.minUptime = 0;
+      const busId = driver.sessionId;
+      await waitFor(() =>
+        [...(watcher.state.passengers?.values() ?? [])].some((p) => p.busId === busId),
+      );
+      driver.connection.close(CloseCode.MAY_TRY_RECONNECT);
+      await waitFor(() => watcher.state.players?.get(busId)?.connected === false);
+      await waitFor(() => watcher.state.players?.get(busId)?.connected === true);
+      // Well past the grace period: still not emptied, riders still aboard
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      expect(heard.emptied).toEqual([]);
+      expect([...watcher.state.passengers!.values()].some((p) => p.busId === busId)).toBe(true);
+    },
+    TEST_TIMEOUT_MS,
+  );
+
+  it(
+    'collects fares on boarding while the receveur is dropped, by hand again once back',
+    async () => {
+      const join = await start();
+      const driver = await join('Rabe');
+      const receveur = await join('Koto', { role: 'receveur' });
+      receveur.reconnection.minUptime = 0;
+      receveur.send(CREW_MESSAGES.takeSeat, { busId: driver.sessionId });
+      const bus = () => driver.state.buses?.get(driver.sessionId);
+      await waitFor(() => bus()?.collectsOnBoarding === false);
+      receveur.connection.close(CloseCode.MAY_TRY_RECONNECT);
+      await waitFor(() => bus()?.collectsOnBoarding === true);
+      await waitFor(() => driver.state.players?.get(receveur.sessionId)?.connected === true);
+      await waitFor(() => bus()?.collectsOnBoarding === false);
+      expect(bus()?.crew.get('receveur')).toBe(receveur.sessionId);
+    },
+    TEST_TIMEOUT_MS,
+  );
+
+  it(
+    'empties the bus with refunds when its driver leaves the game',
+    async () => {
+      const join = await start({ passengers: true });
+      const watcher = await join('Soa', { role: 'receveur' });
+      const driver = await join('Rabe');
+      const busId = driver.sessionId;
+      await waitFor(() =>
+        [...(watcher.state.passengers?.values() ?? [])].some((p) => p.busId === busId && p.paid),
+      );
+      await driver.leave(true);
+      await waitFor(() => heard.emptied.includes(busId));
+      expect(heard.refunded.length).toBeGreaterThan(0);
     },
     TEST_TIMEOUT_MS,
   );

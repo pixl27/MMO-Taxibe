@@ -1,11 +1,13 @@
 // The economy in the world room: the distance each bus drives (capped, so resets and respawns
-// don't count), fares as passengers pay (passengerPaid, whoever collected them), who crews each
-// bus today (crewMemberJoined), and each player's wallet synced to the room.
+// don't count), fares as passengers pay (passengerPaid, whoever collected them), refunds when a
+// bus is emptied (passengerRefunded), who crews each bus today (crewMemberJoined), and each
+// player's wallet synced to the room.
 import { MapSchema, t } from '@colyseus/schema';
 import {
   busAccount,
   crewMemberJoined,
   passengerPaid,
+  passengerRefunded,
   playerAccount,
   WALLETS_STATE_FIELD,
   WalletState,
@@ -38,6 +40,10 @@ export function createEconomyFeature(deps: EconomyFeatureDependencies): WorldFea
       const offPaid = events.on(passengerPaid, (paid) => {
         if (paid.roomId !== room.roomId || paid.busId === '') return;
         void economy.earnFare(busAccount(paid.busId), paid.fare, paid.passengerId);
+      });
+      const offRefunded = events.on(passengerRefunded, (refund) => {
+        if (refund.roomId !== room.roomId) return;
+        void economy.refundFare(busAccount(refund.busId), refund.fare, refund.passengerId);
       });
       const offCrew = events.on(crewMemberJoined, (member) => {
         if (member.roomId !== room.roomId) return;
@@ -80,6 +86,7 @@ export function createEconomyFeature(deps: EconomyFeatureDependencies): WorldFea
         },
         dispose() {
           offPaid();
+          offRefunded();
           offCrew();
         },
       };

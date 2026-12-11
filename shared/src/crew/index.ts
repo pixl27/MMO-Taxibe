@@ -27,4 +27,5 @@ export {
   type CrewRoleDefinition,
   type CrewRoleId,
 } from './roles.ts';
+export { forwardSpeed, pullOverCommand, type PullOverVehicle } from './pull-over.ts';
 export { BUSES_STATE_FIELD, BusState } from './state.ts';

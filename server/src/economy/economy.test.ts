@@ -97,6 +97,17 @@ describe('economy', () => {
     expect(await ledger.balance(bus)).toBe(1200);
   });
 
+  it('takes a refunded fare back out of the bus and its day', async () => {
+    const { ledger, economy } = setup();
+    await economy.earnFare(bus, 600, 'p1');
+    await economy.earnFare(bus, 600, 'p2');
+    await economy.refundFare(bus, 600, 'p1');
+    expect(economy.bus(bus)).toMatchObject({ earnedToday: 600, faresToday: 1 });
+    expect(await ledger.balance(bus)).toBe(600);
+    const rows = await ledger.entries(bus);
+    expect(rows.at(-1)).toMatchObject({ kind: 'refund', amount: -600, ref: 'p1' });
+  });
+
   it('charges the bus at night and shares the rest equally with its crew', async () => {
     const { events, ledger, economy } = setup();
     const settled: unknown[] = [];

@@ -40,6 +40,8 @@ export interface Economy {
   addCrew(bus: AccountId, player: AccountId): void;
   /** A fare earned now by a bus. Resolves once it is in the ledger. */
   earnFare(bus: AccountId, amount: number, ref: string): Promise<void>;
+  /** A fare a bus gives back now (it was emptied, design notes 1.6). Resolves once in the ledger. */
+  refundFare(bus: AccountId, amount: number, ref: string): Promise<void>;
   /** Distance a bus drove now (already checked by the caller). Unit: meters. */
   addDistance(bus: AccountId, meters: number): void;
   /** Settles `day` for every bus active that day (night start). */
@@ -156,6 +158,12 @@ export function createEconomy(options: EconomyOptions): Economy {
       today.faresToday++;
       today.earnedToday += amount;
       await write({ account: bus, amount, kind: 'fare', day, ref });
+    },
+    async refundFare(bus, amount, ref) {
+      const today = busDay(bus);
+      today.faresToday = Math.max(0, today.faresToday - 1);
+      today.earnedToday -= amount;
+      await write({ account: bus, amount: -amount, kind: 'refund', day, ref });
     },
     addDistance(bus, meters) {
       if (meters > 0) busDay(bus).metersToday += meters;

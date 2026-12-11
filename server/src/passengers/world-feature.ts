@@ -3,12 +3,14 @@
 // the synced state, and turns what happened into server events.
 import { MapSchema, t } from '@colyseus/schema';
 import {
+  busEmptied,
   createPassengerSimulation,
   passengerAlighted,
   passengerBoarded,
   passengerFarePaid,
   passengerGaveUp,
   passengerPaid,
+  passengerRefunded,
   PASSENGERS_STATE_FIELD,
   PassengerState,
   passengerStopRequested,
@@ -56,6 +58,8 @@ function createStandInBuses(
           z: player.z,
           speedMetersPerSecond: dtSeconds > 0 ? moved / dtSeconds : 0,
           capacity: config.standInBus.capacity,
+          // A bus whose driver dropped is stopped, waiting for them: nobody boards it
+          boarding: player.connected,
         });
         last.set(id, { x: player.x, z: player.z });
       }
@@ -129,6 +133,23 @@ export function createPassengersFeature(deps: PassengersFeatureDependencies): Wo
         events.emit(passengerPaid, { ...ref, busId, fare: deps.fare });
       });
 
+      // Crews empty a bus whose crew stayed offline (design notes 1.6): paid riders get their fare back
+      const stopEmptied = events.on(busEmptied, ({ roomId: emptiedRoom, busId }) => {
+        if (emptiedRoom !== roomId) return;
+        for (const event of simulation.emptyBus(busId)) {
+          emit(event);
+          if (event.type === 'alighted' && event.paid) {
+            events.emit(passengerRefunded, {
+              roomId,
+              passengerId: event.passengerId,
+              busId,
+              fare: deps.fare,
+            });
+          }
+        }
+        sync();
+      });
+
       return {
         step(dtSeconds) {
           simulation.setServiceOpen(deps.serviceOpen());
@@ -137,6 +158,7 @@ export function createPassengersFeature(deps: PassengersFeatureDependencies): Wo
         },
         dispose() {
           stopPaid();
+          stopEmptied();
         },
       };
     },

@@ -4,13 +4,15 @@
 //   - adds the feature's state fields to its state (synced to clients),
 //   - asks refusesJoin() before a player joins, and calls playerJoining() before the player is
 //     placed (to set hasVehicle / ridesWith),
-//   - calls create() once per room, then step() after the players moved each server step,
+//   - calls create() once per room, then each server step adjustCommands() before the players
+//     move (it may replace a player's input) and step() after they moved,
 //     its message handlers for the feature's own client messages,
 //     playerLeft() when a player leaves for good, and dispose() when the room closes.
 import {
   defineEvent,
   type JoinOptions,
   type Logger,
+  type MoveCommand,
   type PlayerState,
   type Rng,
 } from '@taxibe/shared';
@@ -37,6 +39,11 @@ export interface WorldFeatureInstance {
    * Payloads are raw client data: validate every one (rule 16).
    */
   readonly messages?: Readonly<Record<string, (sessionId: string, payload: unknown) => void>>;
+  /**
+   * Before the players move, every server step: may replace a player's input for this step (e.g.
+   * Crews stopping the bus of a dropped driver). `commands` holds the input received, by session.
+   */
+  adjustCommands?(commands: Map<string, MoveCommand>): void;
   /** After the players moved, every server step. */
   step?(dtSeconds: number): void;
   /** A player left for good (not just dropped). */

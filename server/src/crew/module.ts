@@ -24,7 +24,7 @@ export default defineServerModule({
       worldFeatureRegistered,
       createCrewFeature({
         roles,
-        busVehicleId: context.config.get(crewServerConfig).busVehicleId,
+        config: context.config.get(crewServerConfig),
         events: context.events,
       }),
     );

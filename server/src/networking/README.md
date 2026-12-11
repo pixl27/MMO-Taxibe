@@ -24,7 +24,7 @@ A module that needs to live inside the world room (passengers, later traffic or 
 
 - `stateFields`: extra Colyseus schema fields for the room state (e.g. `{ passengers: t.map(PassengerState) }`). Two features using the same field name stop the server at start.
 - `refusesJoin(join)`: return true to refuse a join before it happens (code 4403, `networking.errors.joinRefused`), e.g. an unknown crew role.
-- `create(context)` once per room, with the room id, the state, the players, a seeded generator (per room and feature), a logger and `send(sessionId, type, payload)`. It returns `step(dt)` (after the players moved, every server step), `playerJoining(sessionId, player, join)` (before the player is placed: may set `hasVehicle` and `ridesWith`), `messages` (the feature's own client messages by type, e.g. `crew.takeSeat`; payloads are raw client data to validate), `playerLeft(sessionId)` and `dispose()`.
+- `create(context)` once per room, with the room id, the state, the players, a seeded generator (per room and feature), a logger and `send(sessionId, type, payload)`. It returns `adjustCommands(commands)` (before the players move, every server step: may replace a player's input, e.g. Crews stopping a dropped driver's bus), `step(dt)` (after the players moved, every server step), `playerJoining(sessionId, player, join)` (before the player is placed: may set `hasVehicle` and `ridesWith`), `messages` (the feature's own client messages by type, e.g. `crew.takeSeat`; payloads are raw client data to validate), `playerLeft(sessionId)` and `dispose()`.
 - The join options carry an optional `crew` value that Networking passes through unread, for the features that care (crews, M8).
 
 On the client, the feature reads its field from the state given by Networking's `roomJoined` event.
@@ -48,4 +48,4 @@ Starts the real server on a free port with 120 ms of simulated lag, joins two bo
 
 ## Tests
 
-`networking.test.ts` runs the real server on a free port with real SDK clients: listening without a callback, refusing bad names, server-side movement, seat hold and reconnection, removal after the hold time, disconnection for too many messages and for an oversized message, a second room copy when full. Input bounds are tested in `shared/src/networking/networking.test.ts` (the wire format itself keeps axes within -1..1).
+`networking.test.ts` runs the real server on a free port with real SDK clients: listening without a callback, refusing bad names, server-side movement, seat hold and reconnection, removal after the hold time, disconnection for too many messages and for an oversized message, a second room copy when full, and a world feature replacing a player's input. Input bounds are tested in `shared/src/networking/networking.test.ts` (the wire format itself keeps axes within -1..1).

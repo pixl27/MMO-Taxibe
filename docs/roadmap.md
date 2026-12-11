@@ -138,7 +138,7 @@ Buses separate from players: the driver, and roles registered by other modules (
 - [x] P1 · Interface: driver role, registered roles, join choice, bus state, events (`shared/src/crew/`)
 - [x] P1 · Crews on the server: buses separate from players, the driver gets a bus of their own, registered roles join without a vehicle and take a free seat (`crew.takeSeat`), ride along with the bus; auto-collect without a fare collector; money per bus, split equally (1.20; `server/src/crew/`)
 - [x] P1 · Role choice in the start box (when a role other than driver is registered), and the bus list for a player who has no seat yet; leave the seat to pick another bus (`client/src/crew/`, `client/src/ui/`)
-- [ ] P1 · Disconnect, whole crew offline: pull over, 1-minute grace period, refund paid fares, empty the bus (1.6)
+- [x] P1 · Disconnect, whole crew offline: pull over, 1-minute grace period, refund paid fares, empty the bus (1.6; MVP: any dropped driver, the bus stops where it is)
 - [ ] P3 · AI crew member for solo players
 - [ ] P3 · Disconnect, partner still online: AI takes over the role until the player returns during the run (1.6)
 

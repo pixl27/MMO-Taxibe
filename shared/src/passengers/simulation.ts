@@ -44,14 +44,17 @@ export interface SimBus {
   readonly z: number;
   readonly speedMetersPerSecond: number;
   readonly capacity: number;
+  /** False: the bus takes no new riders (e.g. its driver dropped). Default true. */
+  readonly boarding?: boolean;
 }
 
 /**
  * Why a rider got off: 'arrived' at their destination; 'missedStop': the bus passed their
  * destination without stopping, so they got off at the next stop it made; 'busGone': the bus
- * left the game with them on board.
+ * left the game with them on board; 'busEmptied': everyone was put off (the crew stayed offline,
+ * design notes 1.6).
  */
-export type AlightReason = 'arrived' | 'missedStop' | 'busGone';
+export type AlightReason = 'arrived' | 'missedStop' | 'busGone' | 'busEmptied';
 
 export type PassengerEvent =
   | { readonly type: 'spawned'; readonly passengerId: string; readonly variantId: string }
@@ -79,6 +82,8 @@ export interface PassengerSimulation {
   markPaid(passengerId: string): boolean;
   /** Riders of `busId` on board right now. */
   ridersOf(busId: string): number;
+  /** Puts every rider of `busId` off now ('busEmptied'). Returns what happened. */
+  emptyBus(busId: string): PassengerEvent[];
   /**
    * Night closes service (design notes 1.5): waiting passengers go home, nobody new appears or
    * boards, riders on board still get off at their destinations. Open by default.
@@ -185,6 +190,21 @@ export function createPassengerSimulation(
     setServiceOpen(open) {
       serviceOpen = open;
     },
+    emptyBus(busId) {
+      const events: PassengerEvent[] = [];
+      for (const p of [...passengers.values()]) {
+        if (p.phase !== 'riding' || p.busId !== busId) continue;
+        passengers.delete(p.id);
+        events.push({
+          type: 'alighted',
+          passengerId: p.id,
+          busId,
+          paid: p.paid,
+          reason: 'busEmptied',
+        });
+      }
+      return events;
+    },
     step(dtSeconds, buses) {
       const events: PassengerEvent[] = [];
       if (!serviceOpen) {
@@ -209,6 +229,7 @@ export function createPassengerSimulation(
           const bus = buses.find(
             (b) =>
               b.variantId === p.variantId &&
+              b.boarding !== false &&
               isStopped(b) &&
               (riders.get(b.id) ?? 0) < b.capacity &&
               distance(b.x, b.z, p.x, p.z) <= config.boardRadiusMeters,

@@ -45,7 +45,7 @@ The rules are pure and run the same on the server (authoritative), in the browse
 
 | File | What it does |
 |---|---|
-| `simulation.ts` | `createPassengerSimulation({ config, routes, rng })` (a rider takes the lowest free place number of their bus when boarding: where the receveur sees them, M30): `step(dt, buses)` returns what happened (`spawned`, `boarded`, `stopRequested`, `alighted`, `gaveUp`); `markPaid(id)`; `ridersOf(busId)`; `setServiceOpen(open)`: at night waiting passengers go home (`gaveUp`, reason `serviceClosed`), nobody appears or boards, riders still get off |
+| `simulation.ts` | `createPassengerSimulation({ config, routes, rng })` (a rider takes the lowest free place number of their bus when boarding: where the receveur sees them, M30): `step(dt, buses)` returns what happened (`spawned`, `boarded`, `stopRequested`, `alighted`, `gaveUp`); `markPaid(id)`; `ridersOf(busId)`; `emptyBus(busId)`: every rider off at once (`alighted`, reason `busEmptied`); a bus with `boarding: false` takes no new riders; `setServiceOpen(open)`: at night waiting passengers go home (`gaveUp`, reason `serviceClosed`), nobody appears or boards, riders still get off |
 | `route-path.ts` | `routePath(variant, origin)`: a line variant's driven route in game meters, with distances along it and where each stop is; `routePathFromLoop(cityRoute)`: the same for the generated city's bus loop (id = route id); `pointAlong(path, meters)` (wraps around) |
 | `scripted-bus.ts` | A bus that drives a route by itself, stopping at stops, for people flagging it down and where riders ask. Sandbox and tests only |
 | `state.ts` | `PassengerState`: what clients see, in the world room's `passengers` map (variant, position, phase, bus, place in the bus, paid, stop requested) |
@@ -57,7 +57,7 @@ The rules are pure and run the same on the server (authoritative), in the browse
 - **Appearing:** one passenger per line variant every `spawnEverySeconds`, up to `maxWaitingPerVariant` waiting. A share (`atStopShare`) waits at a stop, the others anywhere along the route. The destination is `minRideMeters` to `maxRideMeters` further along the route.
 - **Boarding:** a bus of their variant, stopped (at most `stoppedSpeedMetersPerSecond`) within `boardRadiusMeters`, with room, for `boardSeconds`.
 - **Getting off:** within `requestStopMeters` of the destination the rider asks to stop. They get off when the bus stops within `alightRadiusMeters` for `alightSeconds`. If the bus drives on past the destination, they get off at the next stop it makes (`missedStop`).
-- **Leaving:** a waiting passenger gives up after `maxWaitSeconds`; riders of a bus that leaves the game are dropped (`busGone`).
+- **Leaving:** a waiting passenger gives up after `maxWaitSeconds`; riders of a bus that leaves the game are dropped (`busGone`). When Crews empty a bus (`busEmptied` command, design notes 1.6), every rider gets off (`busEmptied`) and those who paid are refunded (`passengerRefunded`).
 - **Stand-in buses:** until crews (M8) put real buses on the server, every player (their van, moved by `server/src/driving/`) counts as a bus with `npcs.standInBus.capacity` seats, serving the test city's bus loop when `npcs.standInBus.testCityRoute` is on (the game), otherwise line variant `npcs.standInBus.variantId` (tests, 2D sandbox).
 
 Game positions are meters around `client/lines.json` `worldOrigin` (x east, z north), converted from map coordinates with `toLocalMeters` (lines module).
