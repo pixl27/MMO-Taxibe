@@ -27,6 +27,8 @@ Planned sources (add them above once used): OpenStreetMap (ODbL: attribution "©
 |---|---|---|
 | Vehicle Fundamentals, Prototype Everything (https://vehicle-fundamentals.prototypeeverything.com) | Code snippets MIT-0 (credit welcome, not required); only formulas used, no code copied | Suspension rest sink and damping ratio, anti-roll bar, grip-limited turn rate (`shared/src/vehicles/suspension.ts`, `assists.ts`, `shared/data/vehicles/van.json`) |
 
+| HTML5 Canvas Car Speedometer, Vladislav Pavlov (https://github.com/vladyspavlov/html5-canvas-speedometer) | MIT (Copyright (c) 2020 Vladislav Pavlov): keep the copyright notice with substantial portions | Look and drawing method of the gauge cluster (dials, ticks, red zone, needle on a hub), rewritten in TypeScript; its icon sprite, fuel gauge and turn signals are not used | `client/src/ui/atoms/gauge.ts`, `client/src/ui/organisms/dashboard.ts` |
+
 | ToonShader V4.1 (Blender node group used in `van-body.blend`) | Author and license to confirm | Only its recipe and the material values set in the .blend were rebuilt as game code and data; no file, node group or image (matcaps) of the pack is shipped | Toon skins (`client/src/livery/atoms/toon-material.ts`, `shared/data/livery/toon-*.json`) |
 
 ## Code libraries

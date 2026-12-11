@@ -20,6 +20,8 @@ import {
 export interface Guide {
   /** Target stop number (0 = terminus) and where the bus is now, once per frame. */
   update(stop: number, bus: readonly [number, number, number]): void;
+  /** Free roam: no arrow, no circle until the next update. */
+  hide(): void;
   dispose(): void;
 }
 
@@ -40,12 +42,14 @@ export function createGuide(
   );
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = roadY + g.ringLift;
+  ring.visible = false;
 
   // A cone lying down, tip toward +Z (yaw 0), three sides: reads as a flat arrow head
   const arrowGeometry = new ConeGeometry(g.arrowWidth / 2, g.arrowLength, 3);
   arrowGeometry.rotateX(Math.PI / 2);
   const arrowMaterial = new MeshBasicMaterial();
   const arrow = new Mesh(arrowGeometry, arrowMaterial);
+  arrow.visible = false;
   scene.add(ring, arrow);
 
   let shownStop = -1;
@@ -53,6 +57,7 @@ export function createGuide(
     update(stop, bus) {
       const target = route.stops[stop];
       if (!target) return;
+      ring.visible = true;
       if (stop !== shownStop) {
         shownStop = stop;
         const color = stop === 0 ? terminusColor : stopColor;
@@ -69,6 +74,10 @@ export function createGuide(
       const [hx, hz] = routeGuide(route.path, here, target.position, g);
       arrow.position.set(bus[0], bus[1] + g.arrowHeight, bus[2]);
       arrow.rotation.y = Math.atan2(hx - here[0], hz - here[1]);
+    },
+    hide() {
+      ring.visible = false;
+      arrow.visible = false;
     },
     dispose() {
       ring.removeFromParent();

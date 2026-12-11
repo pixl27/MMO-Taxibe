@@ -1,0 +1,15 @@
+{
+  "names": {
+    "koperativaTest": "Kaoperativa Test"
+  },
+  "missions": {
+    "morningRun": {
+      "title": "Tour du matin",
+      "text": "Faites un tour complet de la ligne 0 Mena : prenez les passagers à chaque arrêt et ramenez le bus au terminus."
+    },
+    "fullShift": {
+      "title": "Service complet",
+      "text": "Faites trois tours de la ligne 0 Mena sans quitter le service. Ne ratez aucun arrêt."
+    }
+  }
+}

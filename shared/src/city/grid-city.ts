@@ -1,9 +1,11 @@
 // A simple generated city: a square street grid. Each block is a raised sidewalk with box
 // buildings on lots, or a park; dashed centre lines on the streets; walls around the edge.
+// Places fill a block each with one building and a door on the street: the cooperative house
+// (M17), where the player starts parked at its door, and the garage.
 // Pure and seeded per block (rule 12), so the client, tools and server get the same city.
 import { createRng } from '../core/random.ts';
 import type { CityConfig } from './config.schema.ts';
-import { generateRouteLoop, type CityRoute } from './route-loop.ts';
+import { generateRouteLoop, type CityRoute, type GroundPoint } from './route-loop.ts';
 
 /** A box standing on `y`. x and z are its centre. Unit: meters. */
 export interface CityBox {
@@ -31,8 +33,21 @@ export interface CityLayout {
   readonly walls: readonly CityBox[];
   /** The bus route: a loop with a terminus and stops. */
   readonly route: CityRoute;
-  /** On the right-hand lane, a little before the terminus, facing it. */
+  /** Buildings the bus drives up to: stopping at the door opens them. */
+  readonly places: Readonly<Record<PlaceId, CityPlace>>;
+  /** On the right-hand lane, a little before the cooperative house door, facing it. */
   readonly spawn: { readonly position: [number, number, number]; readonly yaw: number };
+}
+
+export const PLACE_IDS = ['coopHouse', 'garage'] as const;
+export type PlaceId = (typeof PLACE_IDS)[number];
+
+/** A place: one building filling its block, and its door on the right-hand lane in front. */
+export interface CityPlace {
+  readonly building: CityBox;
+  readonly door: GroundPoint;
+  /** Driving direction at the door (0 = +Z). Unit: radians. */
+  readonly yaw: number;
 }
 
 export function generateGridCity(cfg: CityConfig['testCity']): CityLayout {
@@ -44,6 +59,17 @@ export function generateGridCity(cfg: CityConfig['testCity']): CityLayout {
   const streetX = (i: number): number => i * pitch + roadWidth / 2 - sizeX / 2;
   const streetZ = (j: number): number => j * pitch + roadWidth / 2 - sizeZ / 2;
 
+  const placeAt = new Map<string, PlaceId>();
+  for (const id of PLACE_IDS) {
+    const [i, j] = cfg.places[id].block;
+    if (i >= cfg.blocksX || j >= cfg.blocksZ) {
+      throw new Error(`The ${id} block (${i}, ${j}) is outside the city`);
+    }
+    if (placeAt.has(`${i}/${j}`)) throw new Error(`Two places on block (${i}, ${j})`);
+    placeAt.set(`${i}/${j}`, id);
+  }
+  const inner = blockSize - 2 * cfg.sidewalkWidth;
+
   const blocks: CityBox[] = [];
   const parks: CityBox[] = [];
   const buildings: CityBox[] = [];
@@ -53,12 +79,13 @@ export function generateGridCity(cfg: CityConfig['testCity']): CityLayout {
       const x = streetX(i) + pitch / 2;
       const z = streetZ(j) + pitch / 2;
       const base = { x, y: 0, z, width: blockSize, depth: blockSize, height: cfg.sidewalkHeight };
-      if (rng.chance(cfg.parkChance)) {
+      const isPlace = placeAt.has(`${i}/${j}`);
+      if (!isPlace && rng.chance(cfg.parkChance)) {
         parks.push({ ...base, color: colors.park });
         continue;
       }
       blocks.push({ ...base, color: colors.sidewalk });
-      const inner = blockSize - 2 * cfg.sidewalkWidth;
+      if (isPlace) continue; // its one building is added below
       const lotsX = rng.int(...cfg.lotsPerSide);
       const lotsZ = rng.int(...cfg.lotsPerSide);
       for (let a = 0; a < lotsX; a++) {
@@ -107,13 +134,31 @@ export function generateGridCity(cfg: CityConfig['testCity']): CityLayout {
     { ...wall, x: 0, z: (sizeZ + t) / 2, width: sizeX, depth: t },
   ];
 
+  // A place fills its block; its door faces the street on the -Z side, driven toward +X so the
+  // building is on the right (Madagascar drives on the right)
+  const place = (id: PlaceId): CityPlace => {
+    const { block, floors, color } = cfg.places[id];
+    const building: CityBox = {
+      x: streetX(block[0]) + pitch / 2,
+      y: cfg.sidewalkHeight,
+      z: streetZ(block[1]) + pitch / 2,
+      width: inner,
+      depth: inner,
+      height: floors * cfg.floorHeight,
+      color,
+    };
+    buildings.push(building);
+    return { building, door: [building.x, streetZ(block[1]) + roadWidth / 4], yaw: Math.PI / 2 };
+  };
+  const places = { coopHouse: place('coopHouse'), garage: place('garage') };
+  const { door, yaw: doorYaw } = places.coopHouse;
+
   const route = generateRouteLoop(
     cfg,
     { pitch, streetX, streetZ },
     createRng(cfg.seed).fork('route'),
   );
-  const terminus = route.stops[0]!;
-  const back = cfg.route.spawnBehind;
+  const back = cfg.spawnBehind;
   return {
     ground: {
       width: sizeX + 2 * (t + cfg.groundMargin),
@@ -126,13 +171,14 @@ export function generateGridCity(cfg: CityConfig['testCity']): CityLayout {
     markings,
     walls,
     route,
+    places,
     spawn: {
       position: [
-        terminus.position[0] - Math.sin(terminus.yaw) * back,
+        door[0] - Math.sin(doorYaw) * back,
         cfg.spawnHeight,
-        terminus.position[1] - Math.cos(terminus.yaw) * back,
+        door[1] - Math.cos(doorYaw) * back,
       ],
-      yaw: terminus.yaw,
+      yaw: doorYaw,
     },
   };
 }

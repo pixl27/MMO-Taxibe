@@ -19,7 +19,20 @@
     "groundMargin": 60,
     "colliderThickness": 1,
     "spawnHeight": 1.5,
-    "route": { "blocksX": 2, "blocksZ": 2, "stops": 5, "signInset": 1, "spawnBehind": 15 },
+    "route": { "blocksX": 2, "blocksZ": 2, "stops": 5, "signInset": 1 },
+    "places": {
+      "coopHouse": { "block": [1, 1], "floors": 4, "color": "#e0a526" },
+      "garage": { "block": [3, 1], "floors": 2, "color": "#3d7fc4" }
+    },
+    "spawnBehind": 15,
+    "doors": {
+      "enterRadius": 5,
+      "stopSpeedKmh": 3,
+      "ringRadius": 4.5,
+      "ringWidth": 0.6,
+      "ringLift": 0.03,
+      "ringSegments": 40
+    },
     "colors": {
       "road": "#4a4c50",
       "sidewalk": "#a7a39a",

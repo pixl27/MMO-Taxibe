@@ -4,7 +4,7 @@ export { LIVERY_SLOTS, slotOfMaterial, type LiverySlot } from './slots.ts';
 export type { PbrLook, PbrSkin, Skin, ToonLook, ToonSkin } from './data.schema.ts';
 export { liveryConfig, type LiveryConfig } from './config.ts';
 export {
-  garageOpened,
+  garageDoorChanged,
   skinApplied,
   skinSelectRequested,
   skinsOffered,

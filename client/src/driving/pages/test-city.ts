@@ -29,6 +29,7 @@ export async function openTestCity(context: PageContext): Promise<DrivingScene> 
       createCityLevel(layout, scene, world, {
         roofShade: city.colors.roofShade,
         colliderThickness: city.colliderThickness,
+        doors: city.doors,
       }),
     vehicle: {
       spec,

@@ -1,0 +1,15 @@
+{
+  "names": {
+    "koperativaTest": "Kaoperativa Test"
+  },
+  "missions": {
+    "morningRun": {
+      "title": "Fihodinana maraina",
+      "text": "Manaova fihodinana iray feno amin'ny tsipika 0 Mena: raiso ny mpandeha isaky ny fijanonana ary avereno any amin'ny fiantsonana ny fiara."
+    },
+    "fullShift": {
+      "title": "Asa iray andro",
+      "text": "Manaova fihodinana telo amin'ny tsipika 0 Mena tsy miala amin'ny asa. Aza misy fijanonana diso."
+    }
+  }
+}

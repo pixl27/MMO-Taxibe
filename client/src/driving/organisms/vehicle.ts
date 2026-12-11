@@ -21,6 +21,7 @@ import {
   type VehicleControls,
 } from '@taxibe/shared/physics';
 import { placeModel } from '../atoms/model.ts';
+import { yawOf } from '../atoms/yaw.ts';
 import { createWheelVisual, type WheelVisual } from '../molecules/wheel-visual.ts';
 import type { GLTF } from '../../render/index.ts';
 import type { Level } from './level.ts';
@@ -178,6 +179,7 @@ export function createVehicle(o: VehicleOptions): Vehicle {
       grounded: body.groundedWheels() > 0,
       offroad,
       position: [object.position.x, object.position.y, object.position.z],
+      yaw: yawOf(object.quaternion),
     }),
     reset(atSpawn) {
       body.reset(atSpawn);

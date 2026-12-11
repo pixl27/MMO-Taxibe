@@ -16,24 +16,25 @@
     0 0 2px #000;
 }
 
-/* HUD */
-.hud {
+/* Gauge cluster: bottom right on a PC, top centre on phones (the pedals are bottom right) */
+.dashboard {
   position: absolute;
+  right: var(--edge-right);
+  bottom: var(--edge-bottom);
+  width: var(--dashboard-width);
+  filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.6));
+}
+
+.dashboard--touch {
   top: var(--edge-top);
+  right: auto;
+  bottom: auto;
   left: 50%;
   transform: translateX(-50%);
-  text-align: center;
 }
 
-.speedometer__speed {
-  font-size: 2.6rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.speedometer__vehicle {
-  font-size: 0.95rem;
-  opacity: 0.9;
+.dashboard[hidden] {
+  display: none;
 }
 
 /* Top-left column: garage, then keyboard help (stacked, never overlapping) */
@@ -41,7 +42,7 @@
   position: absolute;
   top: var(--edge-top);
   left: var(--edge-left);
-  bottom: var(--edge-bottom);
+  bottom: calc(var(--edge-bottom) + var(--minimap-space, 0px));
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -49,20 +50,7 @@
   width: min(22rem, calc(100% - var(--edge-left) - var(--edge-right)));
 }
 
-/* Garage (skins) */
-.garage-open {
-  padding: 0.45rem 0.9rem;
-  border: 2px solid #fff;
-  border-radius: 0.4rem;
-  background: rgb(0 0 0 / 0.45);
-  color: #fff;
-  font:
-    700 0.9rem system-ui,
-    sans-serif;
-  pointer-events: auto;
-  touch-action: manipulation;
-}
-
+/* Garage (skins), open at the garage door */
 .garage {
   width: 100%;
   min-height: 0;
@@ -128,12 +116,155 @@
   touch-action: manipulation;
 }
 
-/* Bus run panel */
-.run-panel {
+/* Minimap: bottom left on a PC, bottom centre on phones (between the touch buttons) */
+.minimap {
+  position: absolute;
+  left: var(--edge-left);
+  bottom: var(--edge-bottom);
+  width: var(--minimap-size);
+  height: var(--minimap-size);
+  border: 3px solid rgb(0 0 0 / 0.6);
+  border-radius: var(--minimap-radius);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.5);
+}
+
+.minimap--touch {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.minimap[hidden] {
+  display: none;
+}
+
+/* Top-right column: mission card, then bus run panel */
+.ui-top-right {
   position: absolute;
   top: var(--edge-top);
   right: var(--edge-right);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
   max-width: 34ch;
+}
+
+.ui-top-right [hidden] {
+  display: none;
+}
+
+.mission-card {
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid #e0a526;
+  border-radius: 0.5rem;
+  background: rgb(0 0 0 / 0.45);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.mission-card__title {
+  font-weight: 700;
+  color: #ffd24a;
+}
+
+.mission-card__progress {
+  margin-top: 0.25rem;
+  font-weight: 700;
+}
+
+.mission-card.is-completed {
+  border-left-color: #5fe07a;
+}
+
+.mission-card.is-completed .mission-card__progress {
+  color: #5fe07a;
+}
+
+/* Cooperative house panel, in the middle while the bus stands at the house door */
+.coop-house {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(36ch, calc(100% - 2 * var(--ui-margin)));
+  max-height: 70%;
+  overflow-y: auto;
+  padding: 0.75rem;
+  border-radius: 0.6rem;
+  background: rgb(20 20 24 / 0.9);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+
+.coop-house[hidden] {
+  display: none;
+}
+
+.coop-house__title {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #ffd24a;
+}
+
+.coop-house__hint {
+  margin-bottom: 0.4rem;
+  opacity: 0.8;
+  font-size: 0.85rem;
+}
+
+.coop-house__row,
+.coop-house__mission {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.2rem 0.6rem;
+  margin-bottom: 0.4rem;
+  padding: 0.5rem 0.6rem;
+  border: 2px solid transparent;
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.coop-house__mission .coop-house__button {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+
+.coop-house__mission.is-held {
+  border-color: #ffd24a;
+}
+
+.coop-house__name {
+  font-weight: 700;
+}
+
+.coop-house__loops {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.coop-house__button,
+.coop-house__close {
+  padding: 0.45rem 0.8rem;
+  border: 2px solid #fff;
+  border-radius: 0.4rem;
+  background: #2c6db5;
+  color: #fff;
+  font:
+    700 0.9rem system-ui,
+    sans-serif;
+  touch-action: manipulation;
+}
+
+.coop-house__leave,
+.coop-house__close {
+  width: 100%;
+  margin-top: 0.4rem;
+  background: transparent;
+}
+
+/* Bus run panel */
+.run-panel {
   padding: 0.5rem 0.75rem;
   border-radius: 0.5rem;
   background: rgb(0 0 0 / 0.35);
@@ -149,20 +280,6 @@
 
 .run-panel.is-working .run-panel__status {
   color: #5fe07a;
-}
-
-.run-panel__accept {
-  margin-top: 0.4rem;
-  padding: 0.45rem 0.9rem;
-  border: 2px solid #fff;
-  border-radius: 0.4rem;
-  background: #d23b2b;
-  color: #fff;
-  font:
-    700 0.95rem system-ui,
-    sans-serif;
-  pointer-events: auto;
-  touch-action: manipulation;
 }
 
 /* Keyboard help (PC) */

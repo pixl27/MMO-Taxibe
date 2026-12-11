@@ -212,6 +212,7 @@ const content = [
     'Each cooperative owns a set list of taxi-be lines and their variants.',
     'Cooperatives compete with one another for passengers and territory.',
     'Long-term goal for players: found their own cooperative (see section 4).',
+    '**Cooperative house:** a guild house in the city. Players start parked there and drive freely (free roam, no route shown). Stopping at its door opens it: join a cooperative, then take one of its **missions** (a number of loops on one of its lines, with a text from the cooperative). The mission text shows on screen, an arrow leads to the terminus, and each loop counts until the mission is done.',
   ]),
   h2('2.3 Lines and routes'),
   p(

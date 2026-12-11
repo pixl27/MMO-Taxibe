@@ -1,7 +1,8 @@
-// Organism: the bus run panel. Free or working status; at the terminus the route offer with an
-// accept button; while working the next stop, who gets off there and who waits.
+// Organism: the bus run panel, shown while a route is assigned (a cooperative mission). Free
+// until the run starts at the terminus; while working the next stop, who gets off there and who
+// waits. Hidden in free roam.
 import {
-  runAcceptRequested,
+  runAssigned,
   runChanged,
   type EventBus,
   type RunView,
@@ -19,10 +20,7 @@ export function createRunPanel(events: EventBus, i18n: Translator): RunPanel {
   const status = el('div', 'run-panel__status');
   const line1 = el('div', 'run-panel__line');
   const line2 = el('div', 'run-panel__line');
-  const accept = el('button', 'run-panel__accept', i18n.t('ui.run.accept'));
-  accept.type = 'button';
-  accept.addEventListener('click', () => events.emit(runAcceptRequested, undefined));
-  element.append(status, line1, line2, accept);
+  element.append(status, line1, line2);
   element.hidden = true;
 
   const stopName = (stop: number): string =>
@@ -33,7 +31,6 @@ export function createRunPanel(events: EventBus, i18n: Translator): RunPanel {
     const working = view.status === 'working';
     element.classList.toggle('is-working', working);
     status.textContent = i18n.t(working ? 'ui.run.working' : 'ui.run.free');
-    accept.hidden = !view.canAccept;
     if (working && view.nextStop !== null) {
       line1.textContent = i18n.t('ui.run.nextStop', { stop: stopName(view.nextStop) });
       line2.textContent = `${i18n.t('ui.run.exchange', {
@@ -41,13 +38,21 @@ export function createRunPanel(events: EventBus, i18n: Translator): RunPanel {
         waiting: view.waitingThere,
       })} · ${i18n.t('ui.run.onBoard', { riders: view.riders, cap: view.busCap })}`;
     } else {
-      line1.textContent = view.canAccept
-        ? i18n.t('ui.run.offer', { stops: view.stops })
-        : i18n.t('ui.run.goToTerminus');
+      line1.textContent = i18n.t('ui.run.goToTerminus');
       line2.textContent =
         view.delivered > 0 ? i18n.t('ui.run.delivered', { delivered: view.delivered }) : '';
     }
   };
-  const off = events.on(runChanged, show);
-  return { element, dispose: off };
+  const offs = [
+    events.on(runChanged, show),
+    events.on(runAssigned, (assignment) => {
+      if (assignment === null) element.hidden = true;
+    }),
+  ];
+  return {
+    element,
+    dispose() {
+      for (const off of offs) off();
+    },
+  };
 }

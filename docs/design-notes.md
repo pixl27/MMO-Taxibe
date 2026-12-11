@@ -159,7 +159,7 @@ Idea: host the servers in Madagascar to minimize latency. Decision: don't commit
 
 ### Vehicle skins and the garage (decided 2026-12-10)
 
-A first **skin changer**: a garage panel (key `G` or the button top left) lists the skins with two paint swatches; picking one repaints the player's van at once.
+A first **skin changer**: the **garage** is a building in the city (blue, one block; decided 2026-12-11, it replaced a button and the `G` key). Stopping in the circle at its door opens a panel that lists the skins with two paint swatches; picking one repaints the player's van at once.
 
 - **Skins paint slots, not models:** paint, second paint, trim, glass, chrome, lights, interior, metal, rim, tire. A model names its materials after the slots (or its vehicle data maps them), so every skin fits every vehicle without new textures.
 - **Two kinds:** PBR (the stock look) and **toon** (flat cel shading with a hard highlight, dark edges and an ink outline). The toon look is the ToonShader4 recipe of the van's .blend file, rebuilt as a shader in the game; its colors are data, so a new colorway is a JSON file.
@@ -167,19 +167,26 @@ A first **skin changer**: a garage panel (key `G` or the button top left) lists 
 - Cheap on phones: toon skins are unlit (no light loop) and share one shader program; outlines cost one draw call per part and can be turned off in config.
 - For now every skin is free and the choice is kept in the browser. Later it becomes a cosmetic owned on the server (store, M18) and the base layer of the layered liveries (7.2).
 
+### Driving HUD: gauge cluster and minimap (decided 2026-12-11)
+
+- **Gauge cluster** (bottom right, top centre on phones), replacing the big speed number and the "max km/h" line: a rev counter and a speedometer, drawn like a real car dashboard (look ported from "HTML5 Canvas Car Speedometer", MIT, see credits). Driven by the engine: the rev counter shows the gearbox rpm with a red zone past the vehicle's redline, the speedometer is sized to the vehicle (top speed × 1.15, rounded up to 20 km/h), the needles follow with a short lag. Small displays show the gear (R when reversing) and the trip distance. No fuel gauge or warning lights until fuel and breakdowns exist (M10).
+- **Minimap** (bottom left, bottom centre on phones), GTA-style: a rounded square that turns with the bus (ahead is up), about 110 m from centre to edge. It shows the streets, blocks, parks and buildings, the cooperative house and garage in their colors, the mission route while a mission is held, and the **objective** (the terminus or next stop) as a yellow diamond, stuck to the edge when out of range. In free roam there is no objective.
+- **Cheap:** both are 2D canvases. The dial faces and the city are drawn once into offscreen canvases; each frame only copies them and draws the needles, icons and arrow.
+
 ### Test city: bus route and passengers (decided 2026-12-10)
 
 The test city has a **bus route** to try the core loop before the closed circuit: a loop around a seeded rectangle of blocks (right turns only), with stops mid-block on the right-hand kerb. Stop 0 is the **terminus** (red sign), the others are blue signs.
 
-- **Free / working:** the bus starts **free**. Stopped next to the terminus sign, the crew is offered the route and accepts it (key `E` or the panel button): the bus is **working** until the run ends.
+- **Free roam and missions (decided 2026-12-11):** the player starts parked at the **cooperative house** and drives freely: no arrow, no circle, no run panel. Stopped in the yellow circle at the house door, the house panel opens: join a cooperative, then pick one of its **missions** (a number of loops on one of its line variants, with a text the cooperative gives). Taking a mission shows its text in a mission card and assigns the route: the arrow leads to the terminus. Cancelling, leaving the cooperative or finishing the last loop brings back free roam. See 1.21.
+- **Free / working:** with a mission held, the bus is **free** until it stops next to the terminus sign: the run starts by itself and the bus is **working** until the loop ends. With loops left, the next one starts at once.
 - **Passengers:** when a run starts, a few people wait at each stop (seeded per route and run number, rule 12). Each knows the stop where they get off, further along the loop. While the bus stands at a stop, riders for that stop get off one by one, then the people waiting get on while seats are left (bus cap). A skipped stop: its people miss the bus, and riders for it get off at the next stop. Back at the terminus everyone gets off and the bus is free again.
 - Rules in `shared/src/passengers/` (pure, so the server room reuses them). Offline the client runs them alone. **Online** (decided 2026-12-11), the people are the server's passenger NPCs on the same loop: they wait at the stop signs (or on the sidewalk to flag the bus down), board when the van stops next to them and get off near their destination; the run panel counts the server's riders. The free / working status, the arrow and the circles stay on the client until crews (M8) move the run to the server (rule 16).
-- **Where to go:** an arrow above the bus points to the terminus while free and to the next stop while working, following the route (driving direction, corners) once the bus is on it; a circle on the road marks where to stop, red at the terminus, blue at the other stops. The arrow hides inside the circle.
+- **Where to go:** only while a mission is held, an arrow above the bus points to the terminus while free and to the next stop while working, following the route (driving direction, corners) once the bus is on it; a circle on the road marks where to stop, red at the terminus, blue at the other stops. The arrow hides inside the circle.
 - Not yet: flag-down and getting off between stops (1.2 flexible stops), fares and the receveur (M30), real passenger models.
 
 ### Test city: generated street grid (decided 2026-12-10)
 
-The default driving level is a **generated test city**, so driving is tested in streets rather than on the open road: a square grid of streets (6 × 6 blocks of 50 m, 12 m streets with dashed centre lines), raised sidewalks with a kerb, box buildings on lots (2 to 9 floors, colours from a small palette, darker roofs), some parks (off-road) and walls around the edge. The vehicle starts on the right-hand lane (Madagascar drives on the right), a little before the terminus of the test bus route.
+The default driving level is a **generated test city**, so driving is tested in streets rather than on the open road: a square grid of streets (6 × 6 blocks of 50 m, 12 m streets with dashed centre lines), raised sidewalks with a kerb, box buildings on lots (2 to 9 floors, colours from a small palette, darker roofs), some parks (off-road) and walls around the edge. The vehicle starts on the right-hand lane (Madagascar drives on the right), a little before the door of the cooperative house (one block, 4 floors, yellow).
 
 - Generated by a pure function from a seed (`generateGridCity`, `shared/src/city/`), each block from its own seed: the same config always gives the same city (rule 12), and tools and the server can rebuild it.
 - All values (sizes, floors, park share, colours) are in `shared/config/client/city.json`; nothing to download (no model file).
@@ -434,6 +441,17 @@ The world will hold hundreds of thousands of objects (buildings, people, vehicle
 - Each vehicle type has **interior data**: the walkable floor (polygons on the floor of the cabin, plus the step at the door), the doors, and the **passenger spots**: seats and standing places, each with a position and facing. The number of spots is the vehicle's capacity.
 - Riders take a free spot when they board (seats first, then standing places) and are drawn there, so the receveur can walk up to them and the driver sees a full bus.
 - The data is made with the **bus interior editor** (7.11) and validated by a schema in the vehicles module, like other content (rule 10). The server uses the same data to check the receveur's position and reach.
+
+## 1.21 Cooperative house and missions (decided 2026-12-11)
+
+Cooperatives (1.4 onboarding) get a place in the world: the **cooperative house**, a guild house where players join a cooperative and take its work. First version in the test city (M17).
+
+- **Free roam first:** a player starts parked at the house and drives freely, with no arrow and no route. Work is something taken at the house, not forced.
+- **The house:** a big building filling one block, with a yellow circle on the road at its door. The house and the garage are **places** of the city (`layout.places`): one building per block and a door on the street, shown on the minimap. Stopping in the circle opens the house panel; driving away closes it.
+- **Cooperative management (first step):** join one cooperative from the list (one at a time), leave it. Cooperatives are data (`shared/data/coops/`, fictional names).
+- **Missions:** each cooperative lists missions: a number of loops (1 to 20) on one of its line variants, with a title and a text (what the cooperative asks). A player holds one mission at a time. Taking it shows a **mission card** (title, text, loops done) and assigns the route to the bus run: the arrow and circles lead to the terminus, the run starts when the bus stops there, and each loop back at the terminus counts. After the last loop the card says the mission is done and the bus is back in free roam. A mission can be cancelled at the house.
+- **For now (shortcuts):** membership is kept in the browser and missions are checked on the client; both move to the server with accounts and crews (rule 16). The test city has one route, driven for every mission. No reward yet: fares and pay come with the economy (M9) and crews (M8).
+- **Later:** line assignment and capacity (M17), versement and pay per mission, cooperative chat, founding a cooperative (P4).
 
 ## 2. Platform and engine
 
