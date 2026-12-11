@@ -24,6 +24,11 @@ export interface SimPassenger {
   readonly phase: PassengerPhase;
   /** The bus they ride ('' while waiting). */
   readonly busId: string;
+  /**
+   * Their place in the bus: 0 for the first place in the interior's fill order (seats first,
+   * then standing), the lowest free one when they board; -1 while waiting.
+   */
+  readonly place: number;
   readonly paid: boolean;
   /** True once they asked the bus to stop (near their destination). */
   readonly stopRequested: boolean;
@@ -143,6 +148,7 @@ export function createPassengerSimulation(
       destinationZ: end.z,
       phase: 'waiting',
       busId: '',
+      place: -1,
       paid: false,
       stopRequested: false,
       missedStop: false,
@@ -150,6 +156,17 @@ export function createPassengerSimulation(
       dwellSeconds: 0,
     });
     events.push({ type: 'spawned', passengerId: id, variantId: route.variantId });
+  }
+
+  /** The lowest place number no rider of this bus holds. */
+  function freePlace(busId: string): number {
+    const taken = new Set<number>();
+    for (const p of passengers.values()) {
+      if (p.phase === 'riding' && p.busId === busId) taken.add(p.place);
+    }
+    let place = 0;
+    while (taken.has(place)) place++;
+    return place;
   }
 
   function isStopped(bus: SimBus): boolean {
@@ -200,6 +217,7 @@ export function createPassengerSimulation(
           if (bus && p.dwellSeconds >= config.boardSeconds) {
             p.phase = 'riding';
             p.busId = bus.id;
+            p.place = freePlace(bus.id);
             p.dwellSeconds = 0;
             riders.set(bus.id, (riders.get(bus.id) ?? 0) + 1);
             events.push({ type: 'boarded', passengerId: p.id, busId: bus.id });

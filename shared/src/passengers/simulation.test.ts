@@ -142,6 +142,20 @@ describe('passenger simulation', () => {
     expect(simulation.ridersOf('bus')).toBe(2);
   });
 
+  it('gives each rider the lowest free place in the bus', () => {
+    const { route, simulation } = setup({ maxWaitingPerVariant: 5, atStopShare: 1 });
+    run(5.01, () => simulation.step(DT, []));
+    for (const stop of route.stops) run(2, () => simulation.step(DT, [bus(route, stop.at, 0, 3)]));
+    const places = () =>
+      [...simulation.passengers.values()]
+        .filter((p) => p.phase === 'riding')
+        .map((p) => p.place)
+        .sort();
+    expect(places()).toEqual([0, 1, 2]);
+    const waiting = [...simulation.passengers.values()].filter((p) => p.phase === 'waiting');
+    expect(waiting.every((p) => p.place === -1)).toBe(true);
+  });
+
   it('asks to stop near the destination, then gets off when the bus stops there', () => {
     const { route, simulation } = setup({ maxWaitingPerVariant: 1, atStopShare: 1 });
     run(1.01, () => simulation.step(DT, []));

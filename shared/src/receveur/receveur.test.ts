@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collectRefusal } from './collect.ts';
+import { collectRefusal, riderReach } from './collect.ts';
 import type { ReceveurConfig } from './config.schema.ts';
 import { parseCollectFare, parseReceveurPose, parseReceveurView } from './messages.ts';
 import { RECEVEUR } from './role.ts';
@@ -13,6 +13,21 @@ const receveur: ReceveurConfig = {
   poseSendsPerSecond: 8,
   pitchLimitRadians: 1.3,
   figure: { heightMeters: 1.65, radiusMeters: 0.22, color: '#e0a040' },
+  riders: {
+    standingHeightMeters: 1.6,
+    seatedHeightMeters: 0.85,
+    radiusMeters: 0.2,
+    unpaidColor: '#5a7fb0',
+    paidColor: '#7a9a6a',
+  },
+  outline: {
+    thicknessMeters: 0.04,
+    collectableColor: '#ffffff',
+    refusedColor: '#e04040',
+    refusedFlashSeconds: 0.6,
+  },
+  crosshair: { sizePixels: 6, color: '#ffffff' },
+  tap: { maxMovePixels: 12, maxSeconds: 0.35 },
 };
 
 describe('receveur role', () => {
@@ -63,5 +78,17 @@ describe('collecting a fare', () => {
     expect(
       collectRefusal({ ...ok, distance: 1.9 }, receveur, receveur.reachSlackMeters),
     ).toBeUndefined();
+  });
+  it('measures the reach to a rider on the floor plan, from their place in the bus', () => {
+    const interior = {
+      spots: [
+        { kind: 'stand' as const, position: [0, 0.6, 3] as [number, number, number], yaw: 0 },
+        { kind: 'seat' as const, position: [1, 0.9, 0] as [number, number, number], yaw: 0 },
+      ],
+    };
+    // Place 0 is the seat (seats first), place 1 the standing spot
+    expect(riderReach(interior, 0, 1, 1)).toBeCloseTo(1);
+    expect(riderReach(interior, 1, 0, 0)).toBeCloseTo(3);
+    expect(riderReach(interior, 2, 0, 0)).toBe(Infinity);
   });
 });

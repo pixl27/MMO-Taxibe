@@ -153,7 +153,7 @@ The receveur role, as a removable module: it registers its role with crews, and 
 - [x] P1 · First-person movement on the bus's walkable floor while it drives (kept relative to the bus; position checked by the server: own bus only, on the floor, no faster than walking) (1.20)
 - [x] P1 · Receveurs drawn standing in their bus (stand-in capsule, one instanced mesh)
 - [ ] P1 · Bus interior art for first person: the van model is a windowless cargo van, dark and empty inside (seats, windows, interior light; with M29 and the art kit)
-- [ ] P1 · Collect fares: point at a passenger (outlined) and click, tap on phones; the server checks first person, reach and unpaid (1.20)
+- [x] P1 · Collect fares: point at a passenger (outlined) and click, tap on phones; the server checks first person, reach and unpaid (1.20)
 - [ ] P2 · Step out of the bus at stops and back in; rule for a bus that drives off without its receveur (1.20)
 - [ ] P3 · Calling destinations, choosing who boards, packing seats, giving correct change (1.20)
 

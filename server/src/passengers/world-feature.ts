@@ -116,6 +116,7 @@ export function createPassengersFeature(deps: PassengersFeatureDependencies): Wo
           }
           view.phase = PHASE_CODES[p.phase];
           view.busId = p.busId;
+          view.place = p.place;
           view.paid = p.paid;
           view.stopRequested = p.stopRequested;
         }

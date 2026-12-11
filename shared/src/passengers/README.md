@@ -45,10 +45,10 @@ The rules are pure and run the same on the server (authoritative), in the browse
 
 | File | What it does |
 |---|---|
-| `simulation.ts` | `createPassengerSimulation({ config, routes, rng })`: `step(dt, buses)` returns what happened (`spawned`, `boarded`, `stopRequested`, `alighted`, `gaveUp`); `markPaid(id)`; `ridersOf(busId)`; `setServiceOpen(open)`: at night waiting passengers go home (`gaveUp`, reason `serviceClosed`), nobody appears or boards, riders still get off |
+| `simulation.ts` | `createPassengerSimulation({ config, routes, rng })` (a rider takes the lowest free place number of their bus when boarding: where the receveur sees them, M30): `step(dt, buses)` returns what happened (`spawned`, `boarded`, `stopRequested`, `alighted`, `gaveUp`); `markPaid(id)`; `ridersOf(busId)`; `setServiceOpen(open)`: at night waiting passengers go home (`gaveUp`, reason `serviceClosed`), nobody appears or boards, riders still get off |
 | `route-path.ts` | `routePath(variant, origin)`: a line variant's driven route in game meters, with distances along it and where each stop is; `routePathFromLoop(cityRoute)`: the same for the generated city's bus loop (id = route id); `pointAlong(path, meters)` (wraps around) |
 | `scripted-bus.ts` | A bus that drives a route by itself, stopping at stops, for people flagging it down and where riders ask. Sandbox and tests only |
-| `state.ts` | `PassengerState`: what clients see, in the world room's `passengers` map (variant, position, phase, bus, paid, stop requested) |
+| `state.ts` | `PassengerState`: what clients see, in the world room's `passengers` map (variant, position, phase, bus, place in the bus, paid, stop requested) |
 | `events.ts` | Also the server events: `passengerBoarded`, `passengerStopRequested`, `passengerAlighted` (with `paid` and a reason), `passengerGaveUp`; command `passengerFarePaid` |
 | `config.schema.ts`, `config.ts` | Config, `npcs` section of `shared/config/client/passengers.json` |
 
@@ -64,6 +64,6 @@ Game positions are meters around `client/lines.json` `worldOrigin` (x east, z no
 
 ### Tests
 
-`simulation.test.ts`: map-to-meters conversion, route distances and wrapping, spawn rate and limit, reproducibility from the seed, boarding conditions (moving, wrong line, too far), capacity, stop request and getting off, missed stop, paid state, bus gone, giving up, and a scripted bus over ten minutes.
+`simulation.test.ts`: map-to-meters conversion, route distances and wrapping, spawn rate and limit, reproducibility from the seed, boarding conditions (moving, wrong line, too far), capacity, place numbers, stop request and getting off, missed stop, paid state, bus gone, giving up, and a scripted bus over ten minutes.
 
 Server and client parts: `server/src/passengers/README.md`, `client/src/passengers/README.md`.

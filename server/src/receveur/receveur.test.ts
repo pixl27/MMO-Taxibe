@@ -3,8 +3,12 @@
 // walking speed; only the bus's receveur moves it; leaving the seat removes them.
 import { Client, type Room } from '@colyseus/sdk';
 import {
+  configId,
   createLogger,
   CREW_MESSAGES,
+  passengersConfig,
+  type PassengersConfig,
+  type PassengerState,
   RECEVEUR_MESSAGES,
   WORLD_ROOM,
   type PlayerState,
@@ -17,6 +21,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { startServer, type RunningServer } from '../core/index.ts';
 import crewModule from '../crew/module.ts';
 import { createNetworkingModule } from '../networking/index.ts';
+import passengersModule from '../passengers/module.ts';
 import receveurModule from './module.ts';
 
 const quietLogger = createLogger({ scope: 'test', level: 'error', sink: () => {} });
@@ -25,6 +30,7 @@ const TEST_TIMEOUT_MS = 15_000;
 interface ReceveurRoomState {
   players?: Map<string, PlayerState>;
   receveurs?: Map<string, ReceveurState>;
+  passengers?: Map<string, PassengerState>;
 }
 type ReceveurRoom = Room<unknown, ReceveurRoomState>;
 
@@ -50,16 +56,30 @@ afterEach(async () => {
   running = undefined;
 });
 
-async function start() {
+async function start(options: { passengers?: boolean } = {}) {
+  const values = await loadConfig();
+  const key = configId(passengersConfig.side, passengersConfig.domain);
+  const current = values.get(key) as PassengersConfig;
+  // Line 0-mena: its first stop is the world origin, where the first player (a dot) stands
+  values.set(key, {
+    ...current,
+    npcs: {
+      ...current.npcs,
+      spawnEverySeconds: 0.2,
+      atStopShare: 1,
+      standInBus: { ...current.npcs.standInBus, variantId: '0-mena', testCityRoute: false },
+    },
+  });
   let port = 0;
   running = await startServer({
     modules: [
       createNetworkingModule({ port: 0, onListening: (p) => (port = p) }),
       crewModule,
       receveurModule,
+      ...(options.passengers ? [passengersModule] : []),
     ],
     env: { LOG_LEVEL: 'error' },
-    config: createConfigReader(await loadConfig()),
+    config: createConfigReader(values),
     logger: quietLogger,
     handleSignals: false,
   });
@@ -118,6 +138,62 @@ describe('receveur server', () => {
       await waitFor(() => entry()!.firstPerson === false);
       receveur.send(CREW_MESSAGES.leaveSeat, {});
       await waitFor(() => entry() === undefined);
+    },
+    TEST_TIMEOUT_MS,
+  );
+
+  it(
+    "collects a rider's fare by hand only within the rules",
+    async () => {
+      const join = await start({ passengers: true });
+      const driver = await join('Rabe');
+      const receveur = await join('Koto', { role: 'receveur' });
+      const refusals: unknown[] = [];
+      receveur.onMessage(RECEVEUR_MESSAGES.collectRefused, (message) => refusals.push(message));
+      await waitFor(() => receveur.state.players?.get(receveur.sessionId) !== undefined);
+      receveur.send(CREW_MESSAGES.takeSeat, { busId: driver.sessionId });
+      const riders = () =>
+        [...(receveur.state.passengers?.entries() ?? [])].filter(
+          ([, p]) => p.busId === driver.sessionId,
+        );
+      // Place 0 is the first seat behind the driver, within reach of the receveur's start
+      await waitFor(() => riders().some(([, p]) => p.place === 0) && riders().length >= 2);
+      const [nearId] = riders().find(([, p]) => p.place === 0)!;
+      const near = () => receveur.state.passengers!.get(nearId)!;
+      expect(near().paid).toBe(false);
+
+      // Not in first person: refused
+      receveur.send(RECEVEUR_MESSAGES.view, { firstPerson: false });
+      receveur.send(RECEVEUR_MESSAGES.collectFare, { passengerId: nearId });
+      await waitFor(() => refusals.length === 1);
+      expect(refusals[0]).toEqual({ passengerId: nearId, reason: 'notFirstPerson' });
+
+      // In first person, within reach: collected (Passengers marks the rider paid)
+      receveur.send(RECEVEUR_MESSAGES.view, { firstPerson: true });
+      receveur.send(RECEVEUR_MESSAGES.collectFare, { passengerId: nearId });
+      await waitFor(() => near().paid);
+      receveur.send(RECEVEUR_MESSAGES.collectFare, { passengerId: nearId });
+      await waitFor(() => refusals.length === 2);
+      expect(refusals[1]).toEqual({ passengerId: nearId, reason: 'alreadyPaid' });
+
+      // Walk to the back of the bus: the seat behind the driver is now out of reach
+      for (const z of [-0.5, -1.2, -1.9, -2.6]) {
+        await pause(350);
+        receveur.send(RECEVEUR_MESSAGES.pose, { x: -0.62, z, yaw: 0, pitch: 0 });
+      }
+      const entry = () => receveur.state.receveurs!.get(driver.sessionId)!;
+      await waitFor(() => entry().z < -2.5);
+      // Places 1 to 4 are the front seats, all more than reach + slack from here
+      const farRider = () => riders().find(([, p]) => !p.paid && p.place >= 1 && p.place <= 4);
+      await waitFor(() => farRider() !== undefined);
+      const [farId] = farRider()!;
+      receveur.send(RECEVEUR_MESSAGES.collectFare, { passengerId: farId });
+      await waitFor(() => refusals.length === 3);
+      expect(refusals[2]).toEqual({ passengerId: farId, reason: 'outOfReach' });
+      // Someone who doesn't ride this bus, and junk: refused or ignored, nobody paid
+      receveur.send(RECEVEUR_MESSAGES.collectFare, { passengerId: 'nobody' });
+      receveur.send(RECEVEUR_MESSAGES.collectFare, { passengerId: 42 });
+      await waitFor(() => refusals.some((r) => (r as { reason: string }).reason === 'otherBus'));
     },
     TEST_TIMEOUT_MS,
   );

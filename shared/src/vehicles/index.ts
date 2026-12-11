@@ -11,6 +11,7 @@ export {
   interiorCapacity,
   interiorProblems,
   onFloor,
+  placeSpot,
   spotFillOrder,
   type FloorPoint,
 } from './interior.ts';

@@ -87,6 +87,22 @@ export function spotFillOrder(interior: Pick<VehicleInterior, 'spots'>): number[
   return order.sort((a, b) => rank(a) - rank(b) || a - b);
 }
 
+const fillOrders = new WeakMap<object, readonly number[]>();
+
+/**
+ * The spot of a rider's place: place 0 is the first spot in fill order (seats first). Undefined
+ * past the interior's capacity.
+ */
+export function placeSpot(
+  interior: Pick<VehicleInterior, 'spots'>,
+  place: number,
+): VehicleInterior['spots'][number] | undefined {
+  let order = fillOrders.get(interior);
+  if (!order) fillOrders.set(interior, (order = spotFillOrder(interior)));
+  const index = order[place];
+  return index === undefined ? undefined : interior.spots[index];
+}
+
 /** How many passengers the vehicle carries. */
 export function interiorCapacity(interior: Pick<VehicleInterior, 'spots'>): number {
   return interior.spots.length;
