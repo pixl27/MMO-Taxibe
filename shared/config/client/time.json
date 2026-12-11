@@ -1,0 +1,6 @@
+{
+  "serviceMinutes": 50,
+  "nightMinutes": 10,
+  "serviceStartHour": 5,
+  "nightStartHour": 21
+}

@@ -1,6 +1,7 @@
 // Passengers (M7), server part: loads the line data and adds passengers to the world room.
 import {
   cityConfig,
+  dayPhaseChanged,
   generateGridCity,
   linesConfig,
   linesFromFiles,
@@ -19,23 +20,25 @@ export default defineServerModule({
   dependsOn: ['networking'],
   async init(context) {
     const config = context.config.get(passengersConfig).npcs;
-    let served: RoutePath;
-    if (config.standInBus.testCityRoute) {
-      // The 3D game's city: the same seeded layout the client and the driving module build
-      served = routePathFromLoop(generateGridCity(context.config.get(cityConfig).testCity).route);
-    } else {
-      const origin = context.config.get(linesConfig).worldOrigin;
-      const lines = linesFromFiles(await loadModuleData('lines'));
-      const variant = lines.families
-        .flatMap((family) => family.variants)
-        .find((v) => v.id === config.standInBus.variantId);
-      if (!variant) {
-        throw new Error(
-          `passengers.json npcs.standInBus.variantId "${config.standInBus.variantId}" is not a line variant`,
-        );
-      }
-      served = routePath(variant, origin);
+    // The line the stand-in buses serve: its fare, and its route unless the test city stands in
+    const lines = linesFromFiles(await loadModuleData('lines'));
+    const variant = lines.families
+      .flatMap((family) => family.variants)
+      .find((v) => v.id === config.standInBus.variantId);
+    if (!variant) {
+      throw new Error(
+        `passengers.json npcs.standInBus.variantId "${config.standInBus.variantId}" is not a line variant`,
+      );
     }
+    const served: RoutePath = config.standInBus.testCityRoute
+      ? // The 3D game's city: the same seeded layout the client and the driving module build
+        routePathFromLoop(generateGridCity(context.config.get(cityConfig).testCity).route)
+      : routePath(variant, context.config.get(linesConfig).worldOrigin);
+    // Night closes service; without a clock module, service never closes
+    let serviceOpen = true;
+    context.events.on(dayPhaseChanged, ({ phase }) => {
+      serviceOpen = phase === 'service';
+    });
     // MVP: passengers appear only on the route the stand-in buses serve
     context.events.emit(
       worldFeatureRegistered,
@@ -43,9 +46,11 @@ export default defineServerModule({
         config,
         routes: new Map([[served.variantId, served]]),
         variantId: served.variantId,
+        fare: variant.fare,
+        serviceOpen: () => serviceOpen,
         events: context.events,
       }),
     );
-    context.logger.info(`Passengers on ${served.variantId}`);
+    context.logger.info(`Passengers on ${served.variantId}, fare ${variant.fare} Ar`);
   },
 });

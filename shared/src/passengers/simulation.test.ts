@@ -223,7 +223,48 @@ describe('passenger simulation', () => {
     );
 
     const events = run(6, () => simulation.step(DT, []));
-    expect(events.map((e) => e.type)).toContain('gaveUp');
+    expect(events).toContainEqual(
+      expect.objectContaining({ type: 'gaveUp', reason: 'waitedTooLong' }),
+    );
+  });
+
+  it('closes at night: waiting passengers go home, nobody boards, riders still get off', () => {
+    const { route, simulation } = setup({ maxWaitingPerVariant: 2, atStopShare: 1 });
+    run(2.01, () => simulation.step(DT, []));
+    // One rider on board, then night
+    const first = [...simulation.passengers.values()][0]!;
+    const start = route.stops.find(
+      (s) =>
+        Math.hypot(pointAlong(route, s.at).x - first.x, pointAlong(route, s.at).z - first.z) < 1,
+    )!.at;
+    run(1.1, () => simulation.step(DT, [bus(route, start, 0, 1)]));
+    expect(simulation.passengers.get(first.id)?.phase).toBe('riding');
+
+    simulation.setServiceOpen(false);
+    const night = simulation.step(DT, [bus(route, start, 0, 1)]);
+    const waiting = [...simulation.passengers.values()].filter((p) => p.phase === 'waiting');
+    expect(waiting).toEqual([]);
+    expect(night).toContainEqual(
+      expect.objectContaining({ type: 'gaveUp', reason: 'serviceClosed' }),
+    );
+    // Nobody new appears, even with time and an empty stopped bus
+    const later = run(5, () => simulation.step(DT, [bus(route, start, 0, 2)]));
+    expect(later.filter((e) => e.type === 'spawned' || e.type === 'boarded')).toEqual([]);
+    // The rider still gets off at their destination
+    let at = start;
+    const rides: PassengerEvent[] = [];
+    while (at < start + config.minRideMeters) {
+      at += 10 * DT;
+      rides.push(...simulation.step(DT, [bus(route, at, 10)]));
+    }
+    rides.push(...run(1.1, () => simulation.step(DT, [bus(route, at)])));
+    expect(rides).toContainEqual(
+      expect.objectContaining({ type: 'alighted', passengerId: first.id }),
+    );
+
+    simulation.setServiceOpen(true);
+    const morning = run(1.1, () => simulation.step(DT, []));
+    expect(morning.map((e) => e.type)).toContain('spawned');
   });
 });
 

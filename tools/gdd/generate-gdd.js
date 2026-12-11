@@ -127,7 +127,7 @@ const content = [
   new Paragraph({
     alignment: AlignmentType.CENTER,
     spacing: { before: 1200 },
-    children: [new TextRun({ text: 'Version 0.15 (draft)  ·  11 December 2026', size: 22 })],
+    children: [new TextRun({ text: 'Version 0.16 (draft)  ·  11 December 2026', size: 22 })],
   }),
   new Paragraph({
     alignment: AlignmentType.CENTER,
@@ -337,6 +337,7 @@ const content = [
     '**At night:** buses return to the terminus or garage, the versement is settled, players repair and upgrade at shops, customize their bus, manage their cooperative and chat. Players who join at night start in the garage.',
     'When night starts, a bus on a run finishes it: passengers on board are dropped off, but no new ones board.',
     'The versement is only due for days a player actually worked, never while offline.',
+    '**First version (built):** at night, waiting passengers go home and the day is settled: fuel for the distance driven, and the versement if the player earned at least one fare. Until the receveur arrives, passengers pay the fare as they board.',
   ]),
   h2('2.11 Fare collection and disconnects'),
   p(
@@ -441,6 +442,9 @@ const content = [
     'Player earnings and balance',
   ]),
   p('These will be tracked in the economy dashboard (section 9.9).'),
+  p(
+    '**First values (to tune):** fare 600 Ar on the test line, versement 10,000 Ar per worked day, diesel 5,200 Ar per liter at 12 liters per 100 km. A made-up day of about 100 fares and 25 km ends at about +36,000 Ar.',
+  ),
   h2('3.4 Business model: free-to-play + membership'),
   p(
     'Like RuneScape: the game is free to play with limits, and a cheap **membership** unlocks the rest. Free players and members share the **same world** (no separate servers), so the city stays crowded and free players see what membership offers.',
