@@ -3,6 +3,8 @@
 // hard-codes a vehicle (CLAUDE.md rule 10).
 import { LIVERY_SLOTS } from '../livery/index.ts';
 import { ANY_DATA_FILE, defineDataSchema, z } from '../schema.ts';
+import { interiorProblems } from './interior.ts';
+import { interiorSchema, type VehicleInterior } from './interior.schema.ts';
 
 const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'lowercase letters, digits and dashes');
 const vec3 = z.tuple([z.number(), z.number(), z.number()]);
@@ -112,10 +114,29 @@ export function checkVehiclesData(files: ReadonlyMap<string, unknown>): string[]
   return problems;
 }
 
+/** Checks of interior files: each names its vehicle by its file name, and its shape is sound. */
+export function checkInteriorsData(files: ReadonlyMap<string, unknown>): string[] {
+  const problems: string[] = [];
+  for (const [file, value] of files) {
+    const interior = value as VehicleInterior;
+    if (interior.vehicleId !== file) {
+      problems.push(`${file}.json: vehicleId "${interior.vehicleId}" must match the file name`);
+    }
+    for (const problem of interiorProblems(interior)) problems.push(`${file}.json: ${problem}`);
+  }
+  return problems;
+}
+
 export const dataSchemas = [
   defineDataSchema({
     module: 'vehicles',
     files: { [ANY_DATA_FILE]: vehicleSpecSchema },
     check: checkVehiclesData,
+  }),
+  // Interiors (design notes 1.20): shared/data/vehicle-interiors/<vehicle id>.json
+  defineDataSchema({
+    module: 'vehicle-interiors',
+    files: { [ANY_DATA_FILE]: interiorSchema },
+    check: checkInteriorsData,
   }),
 ];

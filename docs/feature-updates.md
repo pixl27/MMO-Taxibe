@@ -25,6 +25,13 @@ Template:
 
 ## Log
 
+### 2026-12-11: Crews and receveur interfaces, bus interior data (M8 step 1)
+- **Type:** Added
+- **Commit:** e3a2d3d
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `shared/src/crew/` (M8), new module `shared/src/receveur/` (M30), `shared/src/vehicles/interior*.ts` + `shared/data/vehicle-interiors/van.json` (M4), config `client/receveur.json`, translations `crew`, `receveur`, design notes 1.20, GDD 2.5
+- **What changed:** Crew decisions recorded: players pick a role at the start (a receveur joins a bus without one), a bus without a receveur keeps collecting fares on boarding, money is counted per bus and split equally. The two roles are separate modules: crews know buses and the driver, and the receveur (new module M30) registers its role, so it can be removed for a drivers-only game. Interfaces: join choice, bus state, role registration and events (crews); the receveur's messages with validators, fare collection rule (first person, same bus, unpaid, within reach), synced state and events. Vehicle interiors become data: walkable floor, doors, receveur start, driver seat and passenger spots, with floor geometry; a hand-made interior for the van (18 spots). Nothing changes in the game yet.
+
 ### 2026-12-11: Receveur in first person, and bus interiors as data (design)
 - **Type:** Modified
 - **Commit:** c32c665

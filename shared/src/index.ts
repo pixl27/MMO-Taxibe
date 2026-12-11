@@ -15,3 +15,5 @@ export * from './passengers/index.ts';
 export * from './livery/index.ts';
 export * from './networking/index.ts';
 export * from './economy/index.ts';
+export * from './crew/index.ts';
+export * from './receveur/index.ts';
