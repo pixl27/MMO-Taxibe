@@ -384,6 +384,33 @@ No architecture is secure by itself; security comes from specific protections, k
 | **Supply chain** | Locked dependency versions (lockfile), automated vulnerability checks in CI, secrets only in `.env` files and the host's secret storage. |
 | **Unknown gaps** | An external security review or penetration test of login, payments and admin before the open beta. Monitoring and alerts: error spikes, login spikes, unusual money movements. |
 
+## 1.19 Code architecture and scale (decided 2026-12-11)
+
+The world will hold hundreds of thousands of objects (buildings, people, vehicles), on low-end phones. The question was whether to build the whole game as a data-oriented entity system (ECS, like Unity's DOTS). Decision: **no single ECS for the whole game; feature modules stay the overall structure, and every module that handles large populations stores and processes them in a data-oriented way.**
+
+**The overall structure stays:** feature modules (M1–M28) that talk through typed events and their `index.ts`, with game rules as pure shared code (the same on the server, in the client and in sandboxes) and a thin layer that connects them to the network, the renderer and the DOM. It is not GameObject-oriented: the Three.js scene graph only draws; what happens is decided by the simulations. This keeps modules independent for a team of several people and AIs (development rules 1, 8), and much of the game isn't entity-shaped anyway (money, crews, the day cycle, translations).
+
+**Where the numbers are, and what limits them:**
+
+| Objects | How many | First limit | Answer |
+|---|---|---|---|
+| Buildings, props, the city | 100,000+ | GPU draw calls, memory, download | Static data, never updated per object: merged, instanced or batched meshes, LOD and impostors, chunk streaming (4) |
+| Passengers and pedestrians | thousands to tens of thousands | Server CPU, network | Simulation LOD: one by one only near buses and players; counts per stop or per street elsewhere |
+| NPC traffic | hundreds to thousands | CPU per step, network | Data-oriented storage, spatial grid, simpler simulation far from players, instanced drawing |
+| Players, crews, police, money | ~20 to a few hundred per area | Game rules | Plain modules as now |
+
+**Rules for large populations** (a module with more than a few hundred of something):
+
+- **Data-oriented storage:** typed arrays per field (struct of arrays) or fixed pools, not one JavaScript object per thing; no allocation per object per step or frame (the garbage collector causes stutters on phones).
+- **Spatial lookups** through a grid, never "check everything against everything".
+- **Simulation level of detail:** full detail near players, cheap or statistical far away, nothing where nobody can see or be affected.
+- **Drawing:** instanced or batched meshes, one draw call per kind of thing, culled by distance and view.
+- **Network:** **interest management** before the city grows past the test circuit: each player gets only what is near them, and a vehicle's velocities only go to its owner (1.17, Networking). The city is split into areas, one room (or cluster) per area, with players handed over between them; Colyseus syncing one object per thing to the whole room does not scale.
+
+**Measure before choosing (rule 15):** before NPC traffic (M11) starts, a benchmark on the reference phone: about 5,000 NPC cars stepped as plain objects, as typed arrays and with a small ECS library (e.g. bitECS: tiny, typed arrays, MIT), drawn instanced; and how many synced entities per player Colyseus handles. Its result decides the **shared vehicle store**: vehicles are the one thing many modules act on (driving, traffic, police, collisions, upkeep), so they may get a small ECS or typed-array store of their own, owned by one module and used by the others through its interface. That store, if any, stays inside the world simulation; it does not become the architecture of the whole game.
+
+**Known rework:** the passenger simulation (M7) keeps one object per passenger and syncs every passenger to the whole room. Fine for one route; before the first real neighborhood it moves to simulation LOD, typed-array storage for the crowd and interest-managed sync.
+
 ## 2. Platform and engine
 
 - Most Malagasy players are on mobile, often low-end Android with expensive data and unstable connections.

@@ -127,7 +127,7 @@ const content = [
   new Paragraph({
     alignment: AlignmentType.CENTER,
     spacing: { before: 1200 },
-    children: [new TextRun({ text: 'Version 0.16 (draft)  ·  11 December 2026', size: 22 })],
+    children: [new TextRun({ text: 'Version 0.17 (draft)  ·  11 December 2026', size: 22 })],
   }),
   new Paragraph({
     alignment: AlignmentType.CENTER,
@@ -773,6 +773,37 @@ const content = [
     ],
   ),
   gap(),
+  h2('5.12 Code architecture and scale'),
+  p(
+    'The world will hold hundreds of thousands of objects on low-end phones. Decision: no single data-oriented entity system (ECS, like Unity DOTS) for the whole game. Feature modules that talk through events stay the overall structure, with the game rules as code shared by the server and the client. Every module that handles large populations stores and processes them in a data-oriented way.',
+  ),
+  table(
+    [2600, 2000, W - 4600],
+    [
+      ['Objects', 'How many', 'Answer'],
+      [
+        'Buildings and the city',
+        '100,000+',
+        'Static data, never updated one by one: merged or instanced meshes, levels of detail, loading in chunks',
+      ],
+      [
+        'Passengers and pedestrians',
+        'Thousands to tens of thousands',
+        'Simulated one by one only near players; counts per stop elsewhere',
+      ],
+      [
+        'NPC traffic',
+        'Hundreds to thousands',
+        'Packed arrays, a spatial grid, simpler simulation far away, instanced drawing',
+      ],
+      ['Players, crews, money', 'Up to a few hundred per area', 'Plain modules'],
+    ],
+  ),
+  gap(),
+  ...bl([
+    '**Network:** each player only receives what is near them, and the city is split into areas with players handed over between servers.',
+    '**Measure before choosing:** a benchmark on the reference phone (about 5,000 NPC cars, several storage methods, and how much the network can sync) decides how vehicles are stored before NPC traffic is built.',
+  ]),
 
   // ---------- 6 ----------
   h1('6. Visuals and art direction'),

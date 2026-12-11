@@ -76,6 +76,7 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 - [ ] P1 · Day-night lighting driven by the game clock (1.5)
 - [ ] P2 · Floating origin
 - [ ] P2 · Chunk streaming, LOD and impostors, culling
+- [ ] P2 · Static city drawn without per-object updates: merged, instanced or batched meshes, one draw call per kind of thing (1.19)
 - [ ] P2 · Baked lightmap support (Blender output)
 
 ## M4. Driving and vehicles
@@ -88,6 +89,7 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 - [x] P1 · Touch and keyboard controls
 - [ ] P1 · Server can take control to pull a bus over safely (used by M8)
 - [ ] P3 · Collision events with impact data (consumed by M11)
+- [ ] P3 · Shared vehicle store used by driving, traffic, police, collisions and upkeep: a small ECS or typed arrays, as the scale benchmark decides (M24, 1.19)
 
 ## M5. Networking
 **Owns:** `shared/src/networking/`, `server/src/networking/`, `client/src/networking/` · **Needs to start:** M1, M2 interfaces · **Needs to test in-game:** M2, M4 (something to sync) · **Owner:** MiradoRalafi
@@ -99,7 +101,8 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 - [x] P1 · Reconnection and connection events (connected, dropped, back) for other modules
 - [x] P1 · Simple test login (replaced by M15)
 - [x] P1 · Validate and rate-limit every client message; HTTPS/WSS only (1.18) (TLS itself is set up on the reverse proxy when deploying)
-- [ ] P2 · Interest management: send velocities only to the van's owner and nearby players only (the online van costs ~0.5 KB/s per moving player, design-notes 1.17)
+- [ ] P2 · Interest management: send velocities only to the van's owner and nearby players only (the online van costs ~0.5 KB/s per moving player, design-notes 1.17); the same for every world feature (passengers, traffic), so each player gets only what is near them (1.19)
+- [ ] P3 · Area rooms: the city split into areas, one room (or cluster) per area, players handed over between them (1.19)
 - [ ] P3 · Redis for presence, matchmaking and sessions across several game servers (1.17)
 - [ ] P4 · Split into services when needed: game servers, API server, background jobs (1.17)
 
@@ -121,6 +124,7 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 - [x] P1 · Passenger NPCs: spawn, wait at stops or flag the bus down, board, ride, get off at their destination (server, synced; until real buses run on the server, every player is a stand-in bus)
 - [x] P1 · Paid / unpaid state per passenger, readable by M8
 - [ ] P1 · Passenger visuals and simple animations (2D sandbox and test-city capsules so far; real models and animations to do)
+- [ ] P2 · Simulation level of detail: passengers simulated one by one only near buses and players, counts per stop elsewhere; crowd stored in typed arrays, synced through interest management (1.19)
 - [ ] P4 · Demand by time of day and area (data from the passenger demand editor, M23)
 
 ## M8. Crews and receveur gameplay
@@ -158,7 +162,7 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 **Owns:** `shared/traffic/`, `server/traffic/`, `client/traffic/` · **Needs to start:** M1, interfaces of M4, M9 · **Needs to test in-game:** M3, M4, M9 · **Owner:**
 
 - [ ] P3 · Sandbox: a test junction with scripted crashes to check fault rules, and a test cop for fines and bribes
-- [ ] P3 · NPC cars, motorbikes and pedestrians
+- [ ] P3 · NPC cars, motorbikes and pedestrians, stored data-oriented (typed arrays, pools, spatial grid), simpler simulation far from players, instanced drawing (1.19)
 - [ ] P3 · NPC driver profiles: careful, normal, reckless (behavior only) (1.7)
 - [ ] P3 · Rolling vehicle record and traffic-law fault rules, shared fault (1.7)
 - [ ] P3 · Collision penalties and damage reports to M10
@@ -280,6 +284,7 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 **Owns:** `tools/assets/`, `tools/loadtest/` · **Needs to start:** M1, M5 interfaces · **Needs to test in-game:** M5 (load tester), M26 (asset checker) · **Owner:**
 
 - [ ] P1 · Load tester: ~20 bot players with fake lag, packet loss and disconnects (7.8)
+- [ ] P2 · Scale benchmark on the reference phone: ~5,000 NPC cars stepped as plain objects, typed arrays and a small ECS (e.g. bitECS), drawn instanced; synced entities per player Colyseus handles. Decides the shared vehicle store before M11 (1.19)
 - [ ] P2 · Asset pipeline and budget checker: compression, size and triangle limits, fails the build (7.7)
 - [ ] P3 · Load tests at scale
 

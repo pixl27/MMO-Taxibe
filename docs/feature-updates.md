@@ -25,6 +25,13 @@ Template:
 
 ## Log
 
+### 2026-12-11: Code architecture and scale decision
+- **Type:** Added
+- **Commit:** pending
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `docs/design-notes.md` 1.19, `CLAUDE.md`, `docs/roadmap.md` (M3, M4, M5, M7, M11, M24), GDD 5.12
+- **What changed:** Decided how the game scales to hundreds of thousands of objects: no game-wide ECS; feature modules stay the structure, and modules with large populations (city, passengers, traffic) use data-oriented storage, simulation level of detail, instanced drawing and interest-managed sync. A benchmark on the reference phone decides the shared vehicle store before NPC traffic (M11). New roadmap tasks for each part.
+
 ### 2026-12-11: Economy and day cycle (M9)
 - **Type:** Added
 - **Commit:** 544698f
