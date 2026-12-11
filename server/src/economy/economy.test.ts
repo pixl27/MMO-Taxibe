@@ -13,6 +13,7 @@ import {
   ledgerEntryAdded,
   NPC_BUS_OWNER,
   passengersConfig,
+  busAccount,
   playerAccount,
   WORLD_ROOM,
   type EconomyConfig,
@@ -24,6 +25,7 @@ import { loadConfig } from '@taxibe/shared/node';
 import { afterEach, describe, expect, it } from 'vitest';
 import { startServer, type RunningServer } from '../core/index.ts';
 import { createNetworkingModule } from '../networking/index.ts';
+import crewModule from '../crew/module.ts';
 import passengersModule from '../passengers/module.ts';
 import { createTimeModule } from '../time/index.ts';
 import { createEconomy } from './economy.ts';
@@ -37,7 +39,6 @@ const config: EconomyConfig = {
   versementAriary: 10_000,
   fuel: { pricePerLiterAriary: 5_000, litersPer100Km: 10 },
   maxCountedSpeedMetersPerSecond: 60,
-  standInFareCollection: true,
 };
 
 function waitFor(check: () => boolean, timeoutMs = 10_000): Promise<void> {
@@ -82,65 +83,66 @@ describe('economy', () => {
     const economy = createEconomy({ config, ledger, events, logger: quietLogger });
     return { events, ledger, economy };
   }
+  const bus = busAccount('b1');
+  const rabe = playerAccount('Rabe');
+  const koto = playerAccount('Koto');
 
-  it('writes fares to the ledger and keeps the balance in step', async () => {
+  it('writes fares to the bus and counts its day', async () => {
     const { events, ledger, economy } = setup();
     const added: number[] = [];
     events.on(ledgerEntryAdded, (e) => added.push(e.amount));
-    const rabe = playerAccount('Rabe');
-    await Promise.all([economy.earnFare(rabe, 600, 'p1'), economy.earnFare(rabe, 600, 'p2')]);
+    await Promise.all([economy.earnFare(bus, 600, 'p1'), economy.earnFare(bus, 600, 'p2')]);
     expect(added).toEqual([600, 600]);
-    expect(economy.account(rabe)).toMatchObject({
-      balance: 1200,
-      earnedToday: 1200,
-      faresToday: 2,
-    });
-    expect(await ledger.balance(rabe)).toBe(1200);
+    expect(economy.bus(bus)).toMatchObject({ earnedToday: 1200, faresToday: 2 });
+    expect(await ledger.balance(bus)).toBe(1200);
   });
 
-  it('settles each worker at night, and starts the next day from 0', async () => {
+  it('charges the bus at night and shares the rest equally with its crew', async () => {
     const { events, ledger, economy } = setup();
     const settled: unknown[] = [];
     events.on(daySettled, (e) => settled.push(e));
-    const rabe = playerAccount('Rabe');
-    const koto = playerAccount('Koto');
-    await economy.earnFare(rabe, 600, 'p1');
-    economy.addDistance(rabe, 10_000);
-    economy.addDistance(koto, 2_000); // drove, earned nothing: fuel only
+    economy.addCrew(bus, rabe);
+    economy.addCrew(bus, koto);
+    for (let k = 0; k < 30; k++) await economy.earnFare(bus, 600, `p${k}`);
+    economy.addDistance(bus, 10_000);
 
     await economy.settle(1);
-    expect(settled).toHaveLength(2);
-    expect(settled).toContainEqual({
-      account: rabe,
-      day: 1,
-      fuel: 5_000,
-      versement: 10_000,
-      balance: 600 - 15_000,
-    });
-    // Exactly 0, not -0
-    expect(settled).toContainEqual({
-      account: koto,
-      day: 1,
-      fuel: 1_000,
-      versement: 0,
-      balance: -1_000,
-    });
-    expect(await ledger.balance(rabe)).toBe(-14_400);
-    const versement = (await ledger.entries(rabe)).find((e) => e.kind === 'versement');
+    // 18,000 earned - 5,000 fuel - 10,000 versement = 3,000, 1,500 each
+    expect(settled).toEqual([
+      { account: rabe, bus, day: 1, fuel: 5_000, versement: 10_000, share: 1_500, balance: 1_500 },
+      { account: koto, bus, day: 1, fuel: 5_000, versement: 10_000, share: 1_500, balance: 1_500 },
+    ]);
+    expect(await ledger.balance(bus)).toBe(0);
+    expect(await ledger.balance(rabe)).toBe(1_500);
+    const versement = (await ledger.entries(bus)).find((e) => e.kind === 'versement');
     expect(versement).toMatchObject({ counterparty: NPC_BUS_OWNER, day: 1 });
+    expect((await ledger.entries(koto))[0]).toMatchObject({ kind: 'crewShare', counterparty: bus });
 
     economy.startDay(2);
     expect(economy.day).toBe(2);
-    expect(economy.account(rabe)).toMatchObject({
-      balance: -14_400,
-      earnedToday: 0,
-      faresToday: 0,
-      metersToday: 0,
-      lastSettlement: { day: 1, fuel: 5_000, versement: 10_000 },
+    expect(economy.bus(bus)).toBeUndefined();
+    expect(economy.player(rabe)).toMatchObject({
+      balance: 1_500,
+      lastSettlement: { day: 1, fuel: 5_000, versement: 10_000, share: 1_500 },
     });
-    // Nothing more to settle for an idle day
+    // Nothing to settle for a crew that neither earned nor drove
+    economy.addCrew(bus, rabe);
     await economy.settle(2);
     expect(settled).toHaveLength(2);
+  });
+
+  it('shares a losing day too, and charges no versement without fares (exactly 0, not -0)', async () => {
+    const { events, economy } = setup();
+    const settled: { share: number; versement: number }[] = [];
+    events.on(daySettled, (e) => settled.push(e));
+    economy.addCrew(bus, rabe);
+    economy.addDistance(bus, 2_000);
+    await economy.settle(1);
+    expect(settled).toEqual([
+      expect.objectContaining({ fuel: 1_000, versement: 0, share: -1_000 }),
+    ]);
+    expect(Object.is(settled[0]!.versement, 0)).toBe(true);
+    expect(economy.player(rabe)?.balance).toBe(-1_000);
   });
 });
 
@@ -161,7 +163,7 @@ afterEach(async () => {
 
 describe('economy server', () => {
   it(
-    'collects fares on boarding, syncs the wallet, and settles the day at night',
+    "a solo driver's bus collects fares on boarding, syncs the wallet, and settles at night",
     async () => {
       const values = await loadConfig();
       const key = configId(passengersConfig.side, passengersConfig.domain);
@@ -188,6 +190,7 @@ describe('economy server', () => {
       running = await startServer({
         modules: [
           createNetworkingModule({ port: 0, onListening: (p) => (port = p) }),
+          crewModule,
           passengersModule,
           createEconomyModule(),
           createTimeModule({ now }),
@@ -211,7 +214,9 @@ describe('economy server', () => {
       expect(phases).toEqual(['1:service']);
       await waitFor(() => (room.state.wallets?.get(room.sessionId)?.faresToday ?? 0) > 0);
       const wallet = room.state.wallets!.get(room.sessionId)!;
-      expect(wallet.balance).toBe(wallet.faresToday * 600);
+      // Fares go to the bus; the player's own money comes with the night's share
+      expect(wallet.earnedToday).toBe(wallet.faresToday * 600);
+      expect(wallet.balance).toBe(0);
       await waitFor(() => [...(room.state.passengers?.values() ?? [])].some((p) => p.paid));
       expect(room.state.clock?.worldSeconds).toBeLessThan(5);
 
@@ -222,7 +227,8 @@ describe('economy server', () => {
       const settled = room.state.wallets!.get(room.sessionId)!;
       expect(settled.settledVersement).toBe(versement);
       expect(settled.settledFuel).toBe(0);
-      expect(settled.balance).toBe(settled.faresToday * 600 - versement);
+      expect(settled.settledShare).toBe(settled.faresToday * 600 - versement);
+      expect(settled.balance).toBe(settled.settledShare);
       await waitFor(() =>
         [...(room.state.passengers?.values() ?? [])].every((p) => p.busId === room.sessionId),
       );
@@ -237,18 +243,15 @@ describe('economy ledger order', () => {
     const events = createEventBus();
     const ledger = createMemoryLedger();
     const economy = createEconomy({ config, ledger, events, logger: quietLogger });
-    const rabe = playerAccount('Rabe');
-    void economy.earnFare(rabe, 600, 'p1');
-    economy.addDistance(rabe, 10_000);
+    const bus = busAccount('b1');
+    economy.addCrew(bus, playerAccount('Rabe'));
+    for (let k = 0; k < 30; k++) void economy.earnFare(bus, 600, `p${k}`);
+    economy.addDistance(bus, 10_000);
     void economy.settle(1);
     economy.startDay(2);
-    void economy.earnFare(rabe, 600, 'p2');
+    void economy.earnFare(bus, 600, 'next');
     await economy.idle();
-    expect((await ledger.entries(rabe)).map((e) => `${e.day}:${e.kind}`)).toEqual([
-      '1:fare',
-      '1:fuel',
-      '1:versement',
-      '2:fare',
-    ]);
+    const kinds = (await ledger.entries(bus)).map((e) => `${e.day}:${e.kind}`).slice(29);
+    expect(kinds).toEqual(['1:fare', '1:fuel', '1:versement', '1:crewShare', '2:fare']);
   });
 });

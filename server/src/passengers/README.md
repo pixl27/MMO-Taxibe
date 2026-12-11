@@ -7,7 +7,7 @@ Runs the passenger simulation (`shared/src/passengers/`) in every world room, au
 | File | What it does |
 |---|---|
 | `module.ts` | Loads the line data (the stand-in variant's fare), builds the route of the stand-in buses' variant, closes service while `dayPhaseChanged` says night, and adds the passengers feature to the world room (`worldFeatureRegistered`, from Networking) |
-| `world-feature.ts` | Per room: steps the simulation after the players moved, with every player as a stand-in bus (speed measured from the last step); mirrors passengers into the synced `passengers` map; turns what happened into server events; applies `passengerFarePaid` |
+| `world-feature.ts` | Per room: steps the simulation after the players moved, with every player who has a vehicle of their own as a bus (riders such as a receveur aren't; speed measured from the last step); mirrors passengers into the synced `passengers` map; turns what happened into server events; applies `passengerFarePaid`, then emits `passengerPaid` with the bus and fare |
 
 ## Inputs and outputs
 

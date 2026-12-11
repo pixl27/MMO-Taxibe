@@ -1,10 +1,11 @@
-// The economy in the world room: who each player is (their account), the distance they drive
-// (capped, so resets and respawns don't count), fares collected on boarding until the receveur
-// does it by hand (M8), and each player's wallet synced to the room.
+// The economy in the world room: the distance each bus drives (capped, so resets and respawns
+// don't count), fares as passengers pay (passengerPaid, whoever collected them), who crews each
+// bus today (crewMemberJoined), and each player's wallet synced to the room.
 import { MapSchema, t } from '@colyseus/schema';
 import {
-  passengerBoarded,
-  passengerFarePaid,
+  busAccount,
+  crewMemberJoined,
+  passengerPaid,
   playerAccount,
   WALLETS_STATE_FIELD,
   WalletState,
@@ -33,46 +34,44 @@ export function createEconomyFeature(deps: EconomyFeatureDependencies): WorldFea
     create(room) {
       const wallets = room.state[WALLETS_STATE_FIELD] as MapSchema<WalletState>;
       const last = new Map<string, { x: number; z: number }>();
-      const accountOf = (sessionId: string): string | undefined => {
-        const player = room.players.get(sessionId);
-        return player ? playerAccount(player.name) : undefined;
-      };
 
-      const offBoarded = events.on(passengerBoarded, (boarded) => {
-        if (boarded.roomId !== room.roomId || !config.standInFareCollection) return;
-        const account = accountOf(boarded.busId);
-        if (!account) return;
-        void economy.earnFare(account, boarded.fare, boarded.passengerId).then(() =>
-          events.emit(passengerFarePaid, {
-            roomId: room.roomId,
-            passengerId: boarded.passengerId,
-          }),
-        );
+      const offPaid = events.on(passengerPaid, (paid) => {
+        if (paid.roomId !== room.roomId || paid.busId === '') return;
+        void economy.earnFare(busAccount(paid.busId), paid.fare, paid.passengerId);
+      });
+      const offCrew = events.on(crewMemberJoined, (member) => {
+        if (member.roomId !== room.roomId) return;
+        economy.addCrew(busAccount(member.busId), playerAccount(member.name));
       });
 
       return {
         step(dtSeconds) {
           const limit = config.maxCountedSpeedMetersPerSecond * dtSeconds;
           for (const [sessionId, player] of room.players) {
-            const account = playerAccount(player.name);
-            const before = last.get(sessionId);
-            if (before) {
-              const moved = Math.hypot(player.x - before.x, player.z - before.z);
-              if (moved <= limit) economy.addDistance(account, moved);
+            // A bus is its driver's vehicle (its id is the driver's session id)
+            if (player.hasVehicle) {
+              const before = last.get(sessionId);
+              if (before) {
+                const moved = Math.hypot(player.x - before.x, player.z - before.z);
+                if (moved <= limit) economy.addDistance(busAccount(sessionId), moved);
+              }
+              last.set(sessionId, { x: player.x, z: player.z });
             }
-            last.set(sessionId, { x: player.x, z: player.z });
 
             // Wallet: only changed values are sent
-            const day = economy.account(account);
+            const busId = player.hasVehicle ? sessionId : player.ridesWith;
+            const today = busId === '' ? undefined : economy.bus(busAccount(busId));
+            const money = economy.player(playerAccount(player.name));
             let wallet = wallets.get(sessionId);
             if (!wallet) wallets.set(sessionId, (wallet = new WalletState()));
-            wallet.balance = day?.balance ?? 0;
-            wallet.earnedToday = day?.earnedToday ?? 0;
-            wallet.faresToday = day?.faresToday ?? 0;
-            wallet.hectometersToday = Math.floor((day?.metersToday ?? 0) / METERS_PER_HECTOMETER);
-            wallet.settledDay = day?.lastSettlement?.day ?? 0;
-            wallet.settledFuel = day?.lastSettlement?.fuel ?? 0;
-            wallet.settledVersement = day?.lastSettlement?.versement ?? 0;
+            wallet.balance = money?.balance ?? 0;
+            wallet.earnedToday = today?.earnedToday ?? 0;
+            wallet.faresToday = today?.faresToday ?? 0;
+            wallet.hectometersToday = Math.floor((today?.metersToday ?? 0) / METERS_PER_HECTOMETER);
+            wallet.settledDay = money?.lastSettlement?.day ?? 0;
+            wallet.settledFuel = money?.lastSettlement?.fuel ?? 0;
+            wallet.settledVersement = money?.lastSettlement?.versement ?? 0;
+            wallet.settledShare = money?.lastSettlement?.share ?? 0;
           }
         },
         playerLeft(sessionId) {
@@ -80,7 +79,8 @@ export function createEconomyFeature(deps: EconomyFeatureDependencies): WorldFea
           wallets.delete(sessionId);
         },
         dispose() {
-          offBoarded();
+          offPaid();
+          offCrew();
         },
       };
     },

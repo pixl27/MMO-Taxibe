@@ -9,6 +9,7 @@
   },
   "errors": {
     "invalidName": "Ce nom n'est pas valide",
-    "joinFailed": "Impossible de rejoindre la partie"
+    "joinFailed": "Impossible de rejoindre la partie",
+    "joinRefused": "Ce choix n'est pas possible"
   }
 }

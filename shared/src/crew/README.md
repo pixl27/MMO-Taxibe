@@ -1,14 +1,15 @@
 # Crews, shared part (M8)
 
-Buses separate from the players in them: a bus has a vehicle type, a **driver**, and any other roles that other modules register (the receveur, M30). Crews never depend on a particular extra role, so one can be removed and the game still works with drivers only (design notes 1.20). **Status: interface (step 1).**
+Buses separate from the players in them: a bus has a vehicle type, a **driver**, and any other roles that other modules register (the receveur, M30). Crews never depend on a particular extra role, so one can be removed and the game still works with drivers only (design notes 1.20). **Status: server done (step 2); client next.** Server part: `server/src/crew/README.md`.
 
 ## Files
 
 | File | What it does |
 |---|---|
 | `roles.ts` | `DRIVER` and `DRIVER_ROLE`; `CrewRoleDefinition` (id, name key, whether it collects fares by hand) for roles registered by other modules; `isRoleId()` |
-| `messages.ts` | The join choice (`CrewChoice`: role, and a bus for any role but the driver) and its validator. No choice means driver |
+| `messages.ts` | The join choice (`CrewChoice`: a role; no choice means driver), messages `crew.takeSeat` / `crew.leaveSeat` / `crew.seatRefused`, and validators |
 | `state.ts` | `BusState`, synced in the world room's `buses` map: vehicle type, who holds each role, and `collectsOnBoarding` (true unless a crew member who collects fares by hand is aboard) |
+| `config.schema.ts`, `config.ts` | `server/crew.json`: the vehicle type of a new bus |
 | `events.ts` | `crewRoleRegistered` (a module adds a role), server `crewMemberJoined` / `crewMemberLeft`, client `localCrewChanged` |
 
 Bus interiors (walkable floor, doors, passenger spots) belong to the vehicles module: `shared/src/vehicles/interior*.ts`, data in `shared/data/vehicle-interiors/`.

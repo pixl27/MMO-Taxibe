@@ -9,6 +9,7 @@
   },
   "errors": {
     "invalidName": "Tsy mety io anarana io",
-    "joinFailed": "Tsy afaka niditra ny lalao"
+    "joinFailed": "Tsy afaka niditra ny lalao",
+    "joinRefused": "Tsy azo atao izany safidy izany"
   }
 }

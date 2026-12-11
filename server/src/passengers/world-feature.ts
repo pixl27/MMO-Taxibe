@@ -8,6 +8,7 @@ import {
   passengerBoarded,
   passengerFarePaid,
   passengerGaveUp,
+  passengerPaid,
   PASSENGERS_STATE_FIELD,
   PassengerState,
   passengerStopRequested,
@@ -44,6 +45,8 @@ function createStandInBuses(
     read(dtSeconds: number): readonly SimBus[] {
       buses.length = 0;
       for (const [id, player] of context.players) {
+        // Riders (e.g. a receveur) aren't buses
+        if (!player.hasVehicle) continue;
         const before = last.get(id);
         const moved = before ? Math.hypot(player.x - before.x, player.z - before.z) : 0;
         buses.push({
@@ -119,7 +122,10 @@ export function createPassengersFeature(deps: PassengersFeatureDependencies): Wo
       }
 
       const stopPaid = events.on(passengerFarePaid, (ref) => {
-        if (ref.roomId === roomId && simulation.markPaid(ref.passengerId)) sync();
+        if (ref.roomId !== roomId || !simulation.markPaid(ref.passengerId)) return;
+        sync();
+        const busId = simulation.passengers.get(ref.passengerId)?.busId ?? '';
+        events.emit(passengerPaid, { ...ref, busId, fare: deps.fare });
       });
 
       return {

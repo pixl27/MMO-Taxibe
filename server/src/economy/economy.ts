@@ -1,10 +1,12 @@
-// The economy of one server (M9): writes fares to the ledger as they are earned, adds up the
-// distance each player drives, and settles every player's day at night (fuel, versement).
-// Ledger writes are queued one after another, so balances follow the ledger's order.
+// The economy of one server (M9): writes fares to the ledger as buses earn them, adds up the
+// distance each bus drives, remembers who crewed each bus today, and settles every bus at night:
+// fuel and versement from the bus, then what's left shared equally by its crew (design notes
+// 1.20). Ledger writes are queued one after another, so balances follow the ledger's order.
 import {
   daySettled,
   ledgerEntryAdded,
   settleDay,
+  splitShares,
   type AccountId,
   type EconomyConfig,
   type EventBus,
@@ -14,26 +16,35 @@ import {
   type Logger,
 } from '@taxibe/shared';
 
-/** One account's day so far, plus its balance (kept in step with the ledger). */
-export interface AccountDay {
-  balance: number;
+/** One bus's day so far. */
+export interface BusDay {
   earnedToday: number;
   faresToday: number;
   metersToday: number;
-  lastSettlement?: { day: number; fuel: number; versement: number };
+  /** Player accounts that crewed it today, driver first. */
+  readonly crew: AccountId[];
+}
+
+/** What a player has: their balance (kept in step with the ledger) and last settlement. */
+export interface PlayerMoney {
+  balance: number;
+  lastSettlement?: { day: number; fuel: number; versement: number; share: number };
 }
 
 export interface Economy {
   /** The day fares and distance count for. */
   readonly day: number;
-  account(account: AccountId): Readonly<AccountDay> | undefined;
-  /** A fare earned now. Resolves once it is in the ledger. */
-  earnFare(account: AccountId, amount: number, ref: string): Promise<void>;
-  /** Distance driven now (already checked by the caller). Unit: meters. */
-  addDistance(account: AccountId, meters: number): void;
-  /** Settles `day` for every account active that day (night start). */
+  bus(bus: AccountId): Readonly<BusDay> | undefined;
+  player(account: AccountId): Readonly<PlayerMoney> | undefined;
+  /** A player crews a bus today (drivers first). */
+  addCrew(bus: AccountId, player: AccountId): void;
+  /** A fare earned now by a bus. Resolves once it is in the ledger. */
+  earnFare(bus: AccountId, amount: number, ref: string): Promise<void>;
+  /** Distance a bus drove now (already checked by the caller). Unit: meters. */
+  addDistance(bus: AccountId, meters: number): void;
+  /** Settles `day` for every bus active that day (night start). */
   settle(day: number): Promise<void>;
-  /** A new day starts: today's counters go back to 0. */
+  /** A new day starts: buses start again from nothing. */
   startDay(day: number): void;
   /** Resolves when every queued ledger write is done (tests, shutdown). */
   idle(): Promise<void>;
@@ -48,81 +59,117 @@ export interface EconomyOptions {
 
 export function createEconomy(options: EconomyOptions): Economy {
   const { config, ledger, events, logger } = options;
-  const accounts = new Map<AccountId, AccountDay>();
+  const buses = new Map<AccountId, BusDay>();
+  const players = new Map<AccountId, PlayerMoney>();
   let day = 1;
   let queue: Promise<unknown> = Promise.resolve();
 
-  function get(account: AccountId): AccountDay {
-    let entry = accounts.get(account);
-    if (!entry) {
-      entry = { balance: 0, earnedToday: 0, faresToday: 0, metersToday: 0 };
-      accounts.set(account, entry);
-    }
+  function busDay(bus: AccountId): BusDay {
+    let entry = buses.get(bus);
+    if (!entry)
+      buses.set(bus, (entry = { earnedToday: 0, faresToday: 0, metersToday: 0, crew: [] }));
     return entry;
   }
 
-  /** Queues a write; the cached balance changes only once the ledger has the entry. */
+  function money(account: AccountId): PlayerMoney {
+    let entry = players.get(account);
+    if (!entry) players.set(account, (entry = { balance: 0 }));
+    return entry;
+  }
+
+  /** Queues a write; a player's cached balance changes only once the ledger has the entry. */
   function write(input: LedgerEntryInput): Promise<void> {
     const done = queue.then(async () => {
       const entry = await ledger.append(input);
-      get(entry.account).balance += entry.amount;
+      if (!buses.has(entry.account)) money(entry.account).balance += entry.amount;
       events.emit(ledgerEntryAdded, entry);
     });
     queue = done.catch((error: unknown) => logger.error('Ledger write failed', error));
     return done;
   }
 
+  /** Queues a bus's whole night together, so no later fare lands between its rows. */
+  function settleBus(bus: AccountId, today: BusDay, settledDay: number): Promise<void> {
+    const charges = settleDay(
+      { account: bus, day: settledDay, metersDriven: today.metersToday, fares: today.faresToday },
+      config,
+    );
+    const charged = (kind: LedgerKind): number =>
+      charges.filter((e) => e.kind === kind).reduce((sum, e) => sum - e.amount, 0);
+    const fuel = charged('fuel');
+    const versement = charged('versement');
+    const shares = splitShares(today.earnedToday - fuel - versement, today.crew);
+    const rows: LedgerEntryInput[] = [...charges];
+    for (const share of shares) {
+      const ref = `${bus} day ${settledDay}`;
+      rows.push(
+        {
+          account: bus,
+          amount: -share.amount,
+          kind: 'crewShare',
+          counterparty: share.account,
+          day: settledDay,
+          ref,
+        },
+        {
+          account: share.account,
+          amount: share.amount,
+          kind: 'crewShare',
+          counterparty: bus,
+          day: settledDay,
+          ref,
+        },
+      );
+    }
+    const queued = rows.map(write);
+    return Promise.all(queued).then(() => {
+      for (const account of today.crew) {
+        const member = money(account);
+        const share = shares.find((s) => s.account === account)?.amount ?? 0;
+        member.lastSettlement = { day: settledDay, fuel, versement, share };
+        events.emit(daySettled, {
+          account,
+          bus,
+          day: settledDay,
+          fuel,
+          versement,
+          share,
+          balance: member.balance,
+        });
+      }
+    });
+  }
+
   return {
     get day() {
       return day;
     },
-    account: (account) => accounts.get(account),
-    async earnFare(account, amount, ref) {
-      const state = get(account);
-      state.faresToday++;
-      state.earnedToday += amount;
-      await write({ account, amount, kind: 'fare', day, ref });
+    bus: (bus) => buses.get(bus),
+    player: (account) => players.get(account),
+    addCrew(bus, player) {
+      const crew = busDay(bus).crew;
+      if (!crew.includes(player)) crew.push(player);
+      money(player);
     },
-    addDistance(account, meters) {
-      if (meters > 0) get(account).metersToday += meters;
+    async earnFare(bus, amount, ref) {
+      const today = busDay(bus);
+      today.faresToday++;
+      today.earnedToday += amount;
+      await write({ account: bus, amount, kind: 'fare', day, ref });
+    },
+    addDistance(bus, meters) {
+      if (meters > 0) busDay(bus).metersToday += meters;
     },
     async settle(settledDay) {
-      const writes: Promise<void>[] = [];
-      for (const [account, state] of accounts) {
-        const entries = settleDay(
-          { account, day: settledDay, metersDriven: state.metersToday, fares: state.faresToday },
-          config,
-        );
-        if (entries.length === 0) continue;
-        // What was charged, as positive amounts (0, never -0, when nothing was)
-        const charged = (kind: LedgerKind): number =>
-          entries.filter((e) => e.kind === kind).reduce((sum, e) => sum - e.amount, 0);
-        const fuel = charged('fuel');
-        const versement = charged('versement');
-        // Queued together now, so no later fare lands between a night's rows in the ledger
-        const queued = entries.map(write);
-        writes.push(
-          Promise.all(queued).then(() => {
-            state.lastSettlement = { day: settledDay, fuel, versement };
-            events.emit(daySettled, {
-              account,
-              day: settledDay,
-              fuel,
-              versement,
-              balance: state.balance,
-            });
-          }),
-        );
-      }
-      await Promise.all(writes);
+      // A bus that neither earned nor drove has nothing to settle
+      const nights = [...buses]
+        .filter(([, today]) => today.faresToday > 0 || today.metersToday > 0)
+        .map(([bus, today]) => settleBus(bus, today, settledDay));
+      await Promise.all(nights);
     },
     startDay(newDay) {
       day = newDay;
-      for (const state of accounts.values()) {
-        state.earnedToday = 0;
-        state.faresToday = 0;
-        state.metersToday = 0;
-      }
+      buses.clear();
     },
     async idle() {
       await queue;

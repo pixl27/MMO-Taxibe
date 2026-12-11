@@ -40,5 +40,13 @@ export const passengerGaveUp = defineEvent<
   PassengerRef & { readonly reason: 'waitedTooLong' | 'serviceClosed' }
 >('passengers.gaveUp');
 
-/** Command (e.g. from Crews, M8): this rider's fare is collected. */
+/** Command (from Crews on boarding, or the receveur by hand): this rider's fare is collected. */
 export const passengerFarePaid = defineEvent<PassengerRef>('passengers.farePaid');
+/** A rider's fare was collected (after passengerFarePaid, once per rider): money for the bus. */
+export const passengerPaid = defineEvent<
+  PassengerRef & {
+    readonly busId: string;
+    /** Unit: whole ariary. */
+    readonly fare: number;
+  }
+>('passengers.paid');

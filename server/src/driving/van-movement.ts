@@ -71,6 +71,8 @@ export function vanMovement(o: VanMovementOptions): WorldMovementFactory {
 
       return {
         join(sessionId, player, slot) {
+          // A player without a vehicle of their own (e.g. a receveur) rides in someone else's
+          if (!player.hasVehicle) return;
           const distance = slotOffset(slot, server.spawnSlots, server.spawnSpacingMeters);
           const body = createVehicleBody(world, spec, behind(spawn, yaw, distance), drive);
           const van: Van = {

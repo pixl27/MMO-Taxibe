@@ -11,6 +11,7 @@ export {
   type WorldFeatureInstance,
 } from './world-features.ts';
 export {
+  followRiders,
   testMoverMovement,
   worldMovementRegistered,
   type WorldMovement,

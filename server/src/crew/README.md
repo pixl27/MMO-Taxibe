@@ -1,0 +1,19 @@
+# Crews, server part (M8)
+
+Buses separate from the players in them (design notes 1.20). Rules and shared types: `shared/src/crew/README.md`.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `module.ts` | Keeps the role registry (the driver, plus roles added with `crewRoleRegistered`, e.g. by the receveur module) and adds the crew feature to the world room |
+| `world-feature.ts` | Per room: a driver gets a bus (`buses` map; bus id = the driver's session id); any other role joins with `hasVehicle` false and takes a free seat with `crew.takeSeat` (refused with `crew.seatRefused` when taken or gone), riding along (`ridesWith`); `crew.leaveSeat` frees it; a driver leaving removes the bus and frees the others; a bus without a fare collector aboard pays fares on boarding (`passengerBoarded` → `passengerFarePaid`) |
+
+## Inputs and outputs
+
+- **In:** `server/crew.json` (vehicle type of new buses); join options' `crew` choice; messages `crew.takeSeat`, `crew.leaveSeat`; `crewRoleRegistered`; `passengerBoarded`.
+- **Out:** the `buses` map in the room state; players' `hasVehicle` and `ridesWith`; events `crewMemberJoined`, `crewMemberLeft`, `passengerFarePaid`; message `crew.seatRefused`. Joins with an unknown role are refused.
+
+## Tests
+
+`crew.test.ts` runs the real server with SDK clients: a driver gets a bus, a receveur takes its seat and rides along, a taken seat and a missing bus are refused, the driver leaving frees the receveur, fares are collected on boarding only while no receveur is aboard, and without the receveur module the role is refused.

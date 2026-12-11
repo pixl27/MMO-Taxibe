@@ -23,7 +23,7 @@ import {
   type ServerNetworkConfig,
 } from '@taxibe/shared';
 import type { WorldFeature, WorldFeatureInstance } from './world-features.ts';
-import type { WorldMovement, WorldMovementFactory } from './world-movement.ts';
+import { followRiders, type WorldMovement, type WorldMovementFactory } from './world-movement.ts';
 
 export interface WorldRoomDependencies {
   readonly network: ServerNetworkConfig;
@@ -97,8 +97,17 @@ export function createWorldRoom(deps: WorldRoomDependencies) {
           players: this.state.players,
           rng: roomRng.fork(feature.id),
           logger: logger.child(feature.id),
+          send: (sessionId, type, payload) => this.clients.getById(sessionId)?.send(type, payload),
         }),
       );
+      // Each feature's own client messages (rate-limited with all others by maxMessagesPerSecond)
+      for (const feature of this.features) {
+        for (const [type, handle] of Object.entries(feature.messages ?? {})) {
+          this.onMessage(type, (client, payload: unknown) => {
+            if (this.state.players.has(client.sessionId)) handle(client.sessionId, payload);
+          });
+        }
+      }
       this.setFixedTimestep((step) => {
         this.commands.clear();
         for (const sessionId of this.state.players.keys()) {
@@ -106,6 +115,7 @@ export function createWorldRoom(deps: WorldRoomDependencies) {
           if (command) this.commands.set(sessionId, command);
         }
         this.movement.step(step.dt, this.state.players, this.commands);
+        followRiders(this.state.players);
         for (const feature of this.features) feature.step?.(step.dt);
       }, network.ticksPerSecond);
     }
@@ -118,17 +128,21 @@ export function createWorldRoom(deps: WorldRoomDependencies) {
     override onAuth(_client: Client, options: unknown): JoinOptions {
       const join = parseJoinOptions(options, network.playerName);
       if (!join) throw new ServerError(JOIN_ERRORS.invalidName, 'invalid player name');
+      if (deps.features.some((feature) => feature.refusesJoin?.(join))) {
+        throw new ServerError(JOIN_ERRORS.refused, 'join refused');
+      }
       return join;
     }
 
     override onJoin(client: Client): void {
-      const { name } = client.auth as JoinOptions;
+      const join = client.auth as JoinOptions;
       const player = new PlayerState();
-      player.name = name;
+      player.name = join.name;
+      for (const feature of this.features) feature.playerJoining?.(client.sessionId, player, join);
       this.movement.join(client.sessionId, player, this.spawnCount++);
       this.state.players.set(client.sessionId, player);
-      logger.info(`"${name}" joined (${this.clients.length}/${this.maxClients})`);
-      events.emit(playerConnected, { sessionId: client.sessionId, name });
+      logger.info(`"${join.name}" joined (${this.clients.length}/${this.maxClients})`);
+      events.emit(playerConnected, { sessionId: client.sessionId, name: join.name });
     }
 
     override onDrop(client: Client): void {

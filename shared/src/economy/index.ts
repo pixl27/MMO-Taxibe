@@ -13,6 +13,7 @@ export {
   invalidEntryReason,
   LEDGER_KINDS,
   NPC_BUS_OWNER,
+  busAccount,
   playerAccount,
   sumBalance,
   type AccountId,
@@ -21,5 +22,11 @@ export {
   type LedgerKind,
   type LedgerStore,
 } from './ledger.ts';
-export { fuelCost, settleDay, type DayActivity } from './settlement.ts';
+export {
+  fuelCost,
+  settleDay,
+  splitShares,
+  type CrewShare,
+  type DayActivity,
+} from './settlement.ts';
 export { CLOCK_STATE_FIELD, ClockState, WALLETS_STATE_FIELD, WalletState } from './state.ts';

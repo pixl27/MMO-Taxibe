@@ -5,6 +5,7 @@ export {
   passengerAlighted,
   passengerBoarded,
   passengerFarePaid,
+  passengerPaid,
   passengerGaveUp,
   passengerStopRequested,
   runAcceptRequested,

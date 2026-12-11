@@ -6,6 +6,8 @@ export interface CrewMemberRef {
   readonly roomId: string;
   readonly busId: string;
   readonly sessionId: string;
+  /** The player's name (test login until accounts, M15). */
+  readonly name: string;
   readonly role: CrewRoleId;
 }
 

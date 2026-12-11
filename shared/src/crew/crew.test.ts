@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseCrewChoice } from './messages.ts';
+import { parseCrewChoice, parseTakeSeat } from './messages.ts';
 import { DRIVER, DRIVER_ROLE, isRoleId } from './roles.ts';
 
 describe('crew roles and choices', () => {
@@ -14,19 +14,17 @@ describe('crew roles and choices', () => {
     expect(parseCrewChoice(undefined)).toEqual({ role: DRIVER_ROLE });
   });
 
-  it('accepts a driver without a bus, and another role with one', () => {
+  it('reads a role, and refuses junk', () => {
     expect(parseCrewChoice({ role: 'driver' })).toEqual({ role: 'driver' });
-    expect(parseCrewChoice({ role: 'receveur', busId: 'b1' })).toEqual({
-      role: 'receveur',
-      busId: 'b1',
-    });
-  });
-
-  it('refuses another role without a bus, a driver naming one, and junk', () => {
-    expect(parseCrewChoice({ role: 'receveur' })).toBeUndefined();
-    expect(parseCrewChoice({ role: 'driver', busId: 'b1' })).toBeUndefined();
+    expect(parseCrewChoice({ role: 'receveur' })).toEqual({ role: 'receveur' });
     expect(parseCrewChoice({ role: 'Boss!' })).toBeUndefined();
     expect(parseCrewChoice('driver')).toBeUndefined();
-    expect(parseCrewChoice({ role: 'receveur', busId: 'x'.repeat(65) })).toBeUndefined();
+  });
+
+  it('reads a seat choice, and refuses junk', () => {
+    expect(parseTakeSeat({ busId: 'b1' })).toEqual({ busId: 'b1' });
+    expect(parseTakeSeat({ busId: '' })).toBeUndefined();
+    expect(parseTakeSeat({ busId: 'x'.repeat(65) })).toBeUndefined();
+    expect(parseTakeSeat(null)).toBeUndefined();
   });
 });

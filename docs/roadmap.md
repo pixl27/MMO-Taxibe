@@ -136,7 +136,8 @@ Buses separate from players: the driver, and roles registered by other modules (
 
 - [ ] P1 · Sandbox: a scripted bus with test passengers to try roles and disconnect cases without real players
 - [x] P1 · Interface: driver role, registered roles, join choice, bus state, events (`shared/src/crew/`)
-- [ ] P1 · Crews: buses separate from players, the driver gets a bus of their own, registered roles join a bus where theirs is free; role choice at the start; money per bus, split equally (1.20)
+- [x] P1 · Crews on the server: buses separate from players, the driver gets a bus of their own, registered roles join without a vehicle and take a free seat (`crew.takeSeat`), ride along with the bus; auto-collect without a fare collector; money per bus, split equally (1.20; `server/src/crew/`)
+- [ ] P1 · Role choice in the start box, and the bus list for a receveur (client)
 - [ ] P1 · Disconnect, whole crew offline: pull over, 1-minute grace period, refund paid fares, empty the bus (1.6)
 - [ ] P3 · AI crew member for solo players
 - [ ] P3 · Disconnect, partner still online: AI takes over the role until the player returns during the run (1.6)

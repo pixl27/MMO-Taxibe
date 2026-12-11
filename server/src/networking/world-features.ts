@@ -2,9 +2,18 @@
 // world room without editing Networking. A module (with dependsOn: ['networking']) emits
 // `worldFeatureRegistered` in its init(); every world room then:
 //   - adds the feature's state fields to its state (synced to clients),
+//   - asks checkJoin() before a player joins, and calls playerJoining() before the player is
+//     placed (to set hasVehicle / ridesWith),
 //   - calls create() once per room, then step() after the players moved each server step,
+//     its message handlers for the feature's own client messages,
 //     playerLeft() when a player leaves for good, and dispose() when the room closes.
-import { defineEvent, type Logger, type PlayerState, type Rng } from '@taxibe/shared';
+import {
+  defineEvent,
+  type JoinOptions,
+  type Logger,
+  type PlayerState,
+  type Rng,
+} from '@taxibe/shared';
 
 export interface WorldFeatureContext {
   /** The room's id (each copy of the world room has its own). */
@@ -16,9 +25,18 @@ export interface WorldFeatureContext {
   /** Seeded random numbers for this feature in this room. */
   readonly rng: Rng;
   readonly logger: Logger;
+  /** Sends one of the feature's messages to one player. */
+  send(sessionId: string, type: string, payload: unknown): void;
 }
 
 export interface WorldFeatureInstance {
+  /** Before a player is placed: may set `player.hasVehicle` and `player.ridesWith`. */
+  playerJoining?(sessionId: string, player: PlayerState, join: JoinOptions): void;
+  /**
+   * The feature's client messages, by type (prefixed with the module id, e.g. 'crew.takeSeat').
+   * Payloads are raw client data: validate every one (rule 16).
+   */
+  readonly messages?: Readonly<Record<string, (sessionId: string, payload: unknown) => void>>;
   /** After the players moved, every server step. */
   step?(dtSeconds: number): void;
   /** A player left for good (not just dropped). */
@@ -30,6 +48,8 @@ export interface WorldFeature {
   readonly id: string;
   /** Extra state fields, as Colyseus schema field builders, e.g. { passengers: t.map(...) }. */
   readonly stateFields?: Readonly<Record<string, unknown>>;
+  /** Refuses a join before it happens (true = refuse). Runs for every room's joins. */
+  refusesJoin?(join: JoinOptions): boolean;
   create(context: WorldFeatureContext): WorldFeatureInstance;
 }
 
