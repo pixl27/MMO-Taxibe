@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit -p .",
     "test": "vitest run",
     "sandbox:core": "node src/core/sandbox.ts",
+    "sandbox:economy": "node src/economy/sandbox.ts",
     "sandbox:networking": "node src/networking/sandbox.ts"
   },
   "dependencies": {

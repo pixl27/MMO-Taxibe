@@ -134,14 +134,14 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 - [ ] P3 · Disconnect, partner still online: AI takes over the role until the player returns during the run (1.6)
 
 ## M9. Economy and day cycle
-**Owns:** `shared/economy/`, `server/economy/`, `server/time/` · **Needs to start:** M1, M2 interfaces · **Needs to test in-game:** M5, M13 (shown on the HUD) · **Owner:**
+**Owns:** `shared/economy/`, `server/economy/`, `server/time/`, `client/economy/` · **Needs to start:** M1, M2 interfaces · **Needs to test in-game:** M5, M13 (shown on the HUD) · **Owner:** MiradoRalafi
 
-- [ ] P1 · Sandbox: a fast-forward clock and a fake day of fares and costs to check the numbers
-- [ ] P1 · Game clock: 60-minute day, 50 min service, 10 min night, from config (1.5)
-- [ ] P1 · Fares, fuel cost, daily versement, earnings
-- [ ] P1 · Money ledger: append-only transactions in whole ariary, balances computed from it (1.17)
+- [x] P1 · Sandbox: a fast-forward clock and a fake day of fares and costs to check the numbers
+- [x] P1 · Game clock: 60-minute day, 50 min service, 10 min night, from config (1.5)
+- [x] P1 · Fares, fuel cost, daily versement, earnings (fares paid on boarding until M8)
+- [x] P1 · Money ledger: append-only transactions in whole ariary, balances computed from it (1.17; in memory until M15)
 - [ ] P3 · Ledger anomaly alerts: impossible earnings, money moving between linked accounts (1.18)
-- [ ] P1 · Night phase: end runs, settle the versement
+- [x] P1 · Night phase: end runs, settle the versement (passengers stop boarding; buses returning to the garage comes with M10/M13)
 - [ ] P3 · Fines and payments API used by M10 and M11
 - [ ] P4 · Economy balancing with the simulator (M23)
 

@@ -59,7 +59,12 @@ export type PassengerEvent =
       readonly paid: boolean;
       readonly reason: AlightReason;
     }
-  | { readonly type: 'gaveUp'; readonly passengerId: string };
+  | {
+      readonly type: 'gaveUp';
+      readonly passengerId: string;
+      /** 'waitedTooLong', or 'serviceClosed': night started (design notes 1.5). */
+      readonly reason: 'waitedTooLong' | 'serviceClosed';
+    };
 
 export interface PassengerSimulation {
   readonly passengers: ReadonlyMap<string, SimPassenger>;
@@ -69,6 +74,11 @@ export interface PassengerSimulation {
   markPaid(passengerId: string): boolean;
   /** Riders of `busId` on board right now. */
   ridersOf(busId: string): number;
+  /**
+   * Night closes service (design notes 1.5): waiting passengers go home, nobody new appears or
+   * boards, riders on board still get off at their destinations. Open by default.
+   */
+  setServiceOpen(open: boolean): void;
 }
 
 type MutablePassenger = { -readonly [K in keyof SimPassenger]: SimPassenger[K] };
@@ -99,6 +109,7 @@ export function createPassengerSimulation(
   const passengers = new Map<string, Internal>();
   const spawnTimers = new Map<string, number>([...routes.keys()].map((id) => [id, 0]));
   let nextId = 0;
+  let serviceOpen = true;
 
   function ridersOf(busId: string): number {
     let count = 0;
@@ -154,8 +165,19 @@ export function createPassengerSimulation(
       p.paid = true;
       return true;
     },
+    setServiceOpen(open) {
+      serviceOpen = open;
+    },
     step(dtSeconds, buses) {
       const events: PassengerEvent[] = [];
+      if (!serviceOpen) {
+        // Night: nobody waits or boards; riders still get off at their destinations
+        for (const p of [...passengers.values()]) {
+          if (p.phase !== 'waiting') continue;
+          passengers.delete(p.id);
+          events.push({ type: 'gaveUp', passengerId: p.id, reason: 'serviceClosed' });
+        }
+      }
       const busById = new Map(buses.map((b) => [b.id, b]));
       const riders = new Map(buses.map((b) => [b.id, ridersOf(b.id)]));
 
@@ -164,7 +186,7 @@ export function createPassengerSimulation(
           p.waitedSeconds += dtSeconds;
           if (p.waitedSeconds >= config.maxWaitSeconds) {
             passengers.delete(p.id);
-            events.push({ type: 'gaveUp', passengerId: p.id });
+            events.push({ type: 'gaveUp', passengerId: p.id, reason: 'waitedTooLong' });
             continue;
           }
           const bus = buses.find(
@@ -221,7 +243,7 @@ export function createPassengerSimulation(
         }
       }
 
-      for (const [variantId, route] of routes) {
+      for (const [variantId, route] of serviceOpen ? routes : []) {
         let timer = (spawnTimers.get(variantId) ?? 0) + dtSeconds;
         while (timer >= config.spawnEverySeconds) {
           timer -= config.spawnEverySeconds;

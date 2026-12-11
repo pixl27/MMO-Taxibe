@@ -25,6 +25,10 @@ export interface PassengersFeatureDependencies {
   readonly routes: ReadonlyMap<string, RoutePath>;
   /** Route every stand-in bus serves (a key of `routes`). */
   readonly variantId: string;
+  /** The line's flat fare on that route. Unit: whole ariary. */
+  readonly fare: number;
+  /** False at night (design notes 1.5): nobody waits or boards. */
+  readonly serviceOpen: () => boolean;
   readonly events: EventBus;
 }
 
@@ -74,7 +78,7 @@ export function createPassengersFeature(deps: PassengersFeatureDependencies): Wo
         const ref = { roomId, passengerId: event.passengerId };
         switch (event.type) {
           case 'boarded':
-            events.emit(passengerBoarded, { ...ref, busId: event.busId });
+            events.emit(passengerBoarded, { ...ref, busId: event.busId, fare: deps.fare });
             break;
           case 'stopRequested':
             events.emit(passengerStopRequested, { ...ref, busId: event.busId });
@@ -88,7 +92,7 @@ export function createPassengersFeature(deps: PassengersFeatureDependencies): Wo
             });
             break;
           case 'gaveUp':
-            events.emit(passengerGaveUp, ref);
+            events.emit(passengerGaveUp, { ...ref, reason: event.reason });
             break;
           case 'spawned':
             break;
@@ -120,6 +124,7 @@ export function createPassengersFeature(deps: PassengersFeatureDependencies): Wo
 
       return {
         step(dtSeconds) {
+          simulation.setServiceOpen(deps.serviceOpen());
           for (const event of simulation.step(dtSeconds, buses.read(dtSeconds))) emit(event);
           sync();
         },

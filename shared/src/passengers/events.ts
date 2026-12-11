@@ -18,9 +18,13 @@ export interface PassengerRef {
   readonly passengerId: string;
 }
 
-export const passengerBoarded = defineEvent<PassengerRef & { readonly busId: string }>(
-  'passengers.boarded',
-);
+export const passengerBoarded = defineEvent<
+  PassengerRef & {
+    readonly busId: string;
+    /** The line's flat fare the passenger owes. Unit: whole ariary. */
+    readonly fare: number;
+  }
+>('passengers.boarded');
 /** A rider asked to get off soon (the bus is near their destination). */
 export const passengerStopRequested = defineEvent<PassengerRef & { readonly busId: string }>(
   'passengers.stopRequested',
@@ -32,7 +36,9 @@ export const passengerAlighted = defineEvent<
     readonly reason: AlightReason;
   }
 >('passengers.alighted');
-export const passengerGaveUp = defineEvent<PassengerRef>('passengers.gaveUp');
+export const passengerGaveUp = defineEvent<
+  PassengerRef & { readonly reason: 'waitedTooLong' | 'serviceClosed' }
+>('passengers.gaveUp');
 
 /** Command (e.g. from Crews, M8): this rider's fare is collected. */
 export const passengerFarePaid = defineEvent<PassengerRef>('passengers.farePaid');

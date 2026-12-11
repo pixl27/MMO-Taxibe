@@ -6,13 +6,13 @@ Runs the passenger simulation (`shared/src/passengers/`) in every world room, au
 
 | File | What it does |
 |---|---|
-| `module.ts` | Loads the line data, builds the route of the stand-in buses' variant, and adds the passengers feature to the world room (`worldFeatureRegistered`, from Networking) |
+| `module.ts` | Loads the line data (the stand-in variant's fare), builds the route of the stand-in buses' variant, closes service while `dayPhaseChanged` says night, and adds the passengers feature to the world room (`worldFeatureRegistered`, from Networking) |
 | `world-feature.ts` | Per room: steps the simulation after the players moved, with every player as a stand-in bus (speed measured from the last step); mirrors passengers into the synced `passengers` map; turns what happened into server events; applies `passengerFarePaid` |
 
 ## Inputs and outputs
 
-- **In:** `client/passengers.json`, `client/lines.json` (world origin), `shared/data/lines/`, player positions in the room, the `passengerFarePaid` command.
-- **Out:** the `passengers` map in the world room state (only changes are sent: a waiting passenger costs its first appearance, then one byte or so per change); events `passengerBoarded`, `passengerStopRequested`, `passengerAlighted`, `passengerGaveUp`, each with the room id.
+- **In:** `client/passengers.json`, `client/lines.json` (world origin), `shared/data/lines/`, player positions in the room, the `passengerFarePaid` command, `dayPhaseChanged` (Time, M9).
+- **Out:** the `passengers` map in the world room state (only changes are sent: a waiting passenger costs its first appearance, then one byte or so per change); events `passengerBoarded` (with the line's `fare`), `passengerStopRequested`, `passengerAlighted`, `passengerGaveUp` (with its `reason`), each with the room id.
 
 ## Try it
 

@@ -203,6 +203,7 @@ The real Tana city, more lines and the rest of the systems below come after the 
 - **What happens at night:** buses return to their terminus or garage; the versement is settled; players repair and upgrade at shops, customize their bus, manage their cooperative and chat. Players who join at night start in the garage.
 - When the night starts, a bus on a run finishes it: passengers on board are dropped at their destinations, but no new ones board.
 - The versement is only due for days a player actually worked, never while they're offline.
+- **Built (M9, 2026-12-11):** one world clock per server; the game time is synced as whole seconds and each client computes the time of day. At night, waiting passengers go home and nobody boards; riders on board are still dropped off. The night settles each player's day: **fuel** for the distance driven that day (liters per 100 km × diesel price) and the **versement** to the (NPC) bus owner if they earned at least one fare. A "worked day" is a day with at least one fare. Fuel is charged once at night (one ledger row, not one per meter) until tanks and stations arrive (M10). **Until the receveur exists (M8), passengers pay the line fare as they board** (config `standInFareCollection`). First values, to tune (M23): versement 10,000 Ar, diesel 5,200 Ar/L, 12 L/100 km; `server/economy.json`.
 
 ## 1.6 Fare collection and disconnects (decided 2026-12-09)
 
@@ -358,7 +359,7 @@ Initial defaults (to tune in playtests):
 - **PostgreSQL** for everything permanent: accounts, cooperatives, buses, money, fines, purchases, cosmetics. The data is relational, money needs reliable transactions, and it's free, mature and self-hostable.
 - **Drizzle** as the TypeScript database library: light, type-safe, with migrations tracked in the repo.
 - **Redis**, added when there is more than one game server: online presence, matchmaking across servers, sessions, chat between rooms (Colyseus supports it natively).
-- **MVP:** the server can keep everything in memory; PostgreSQL arrives with accounts (M15, Phase 3), or earlier in Docker if the economy should write to the ledger from the start.
+- **MVP:** the server can keep everything in memory; PostgreSQL arrives with accounts (M15, Phase 3), or earlier in Docker if the economy should write to the ledger from the start. **Decided (2026-12-11):** the M9 ledger lives in memory behind a store interface (`LedgerStore`) that PostgreSQL implements later; money resets when the server restarts (on the free test host, after every sleep), and players are identified by their name until accounts.
 
 ### Money and persistence rules
 

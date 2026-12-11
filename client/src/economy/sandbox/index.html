@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Economy sandbox</title>
+    <style>
+      body {
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        margin: 16px;
+        background: #f4f4f4;
+        color: #222;
+      }
+      button,
+      input {
+        margin-right: 8px;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 4px 16px;
+        background: #fff;
+        border-radius: 6px;
+        padding: 12px 16px;
+        max-width: 480px;
+      }
+      dt {
+        color: #666;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Economy and day cycle sandbox (M9)</h1>
+    <p>
+      Needs the game server: <code>corepack pnpm dev:server</code>. Shows the synced game clock and
+      this player's wallet. Passengers board a player standing at a stop and pay the line fare; play
+      the game in another tab with the same name to earn fares. For a fast-forwarded day without a
+      server: <code>corepack pnpm --filter @taxibe/server sandbox:economy</code>. Developer page,
+      not part of the game.
+    </p>
+    <p>
+      <input id="name" value="Test" maxlength="16" /><button id="connect">Connect</button
+      ><button id="leave">Leave</button>
+    </p>
+    <p id="status"></p>
+    <dl>
+      <dt>Clock</dt>
+      <dd id="clock">-</dd>
+      <dt>Balance</dt>
+      <dd id="balance">-</dd>
+      <dt>Today</dt>
+      <dd id="today">-</dd>
+      <dt>Last night</dt>
+      <dd id="settlement">-</dd>
+    </dl>
+    <pre id="app"></pre>
+    <script type="module" src="./sandbox.ts"></script>
+  </body>
+</html>
