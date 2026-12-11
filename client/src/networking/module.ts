@@ -17,13 +17,15 @@ import {
 } from '@taxibe/shared';
 import { defineClientModule, type ClientContext, type ClientModule } from '../core/index.ts';
 import { serverEndpoint, type PageLocation } from './endpoint.ts';
-import { openSession, type Session, type SessionOptions } from './session.ts';
+import { JOIN_FAILED_KEY, openSession, type Session, type SessionOptions } from './session.ts';
 
 export interface NetworkingModuleOptions {
   /** Replaces the real connection (tests). */
   readonly openSession?: (options: SessionOptions) => Promise<Session>;
   /** Defaults to the page's location. */
   readonly location?: PageLocation;
+  /** Game server on another origin; defaults to the VITE_GAME_SERVER_URL build setting. */
+  readonly serverUrl?: string;
   /** Defaults to performance.now(). */
   readonly now?: () => number;
 }
@@ -46,9 +48,23 @@ export function createNetworkingModule(options: NetworkingModuleOptions = {}): C
     if (!context || session || connecting) return;
     connecting = true;
     const config = context.config.get(clientNetworkConfig);
+    let endpoint: ReturnType<typeof serverEndpoint>;
+    try {
+      endpoint = serverEndpoint(
+        options.location ?? window.location,
+        config.path,
+        options.serverUrl ?? import.meta.env.VITE_GAME_SERVER_URL,
+      );
+    } catch (error) {
+      // A wrong build setting: show it as a failed connection, with the detail in the log
+      context.logger.error('Game server address is invalid', error);
+      setStatus({ status: 'failed', reasonKey: JOIN_FAILED_KEY });
+      connecting = false;
+      return;
+    }
     try {
       session = await open({
-        endpoint: serverEndpoint(options.location ?? window.location, config.path),
+        endpoint,
         name,
         config,
         vehicle: () => vehicle,

@@ -637,6 +637,9 @@ const content = [
     'Pick the winner for game rooms. Keep database backups off-site either way, and serve static game files from a CDN.',
     'host',
   ),
+  p(
+    "**Team test host (until then):** Render's free plan. The game server runs in a Docker container in Frankfurt and the game pages are a static site on Render's CDN. GitHub deploys both automatically once the automated checks pass on main. The free server sleeps after 15 minutes without players (about a minute to wake up) and suits a few testers, not real players.",
+  ),
   h2('5.6 Network constraints'),
   ...bl([
     '**Lag tolerance:** client-side prediction.',

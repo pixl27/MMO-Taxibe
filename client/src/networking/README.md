@@ -17,7 +17,7 @@ The game page loads the module but does not connect until something emits `conne
 |---|---|
 | `module.ts` | Turns the events into a session; `createNetworkingModule({ openSession, location, now })` for tests |
 | `session.ts` | One room connection: join, reconnection settings, one input per server step, prediction (Colyseus `Predict`: `sim` for the offered vehicle or reconciler for the dot, interpolation of position and rotation for the others) |
-| `endpoint.ts` | Server address: same host and port as the page, under the config path; WSS on HTTPS pages |
+| `endpoint.ts` | Server address: same host and port as the page, under the config path, or the `VITE_GAME_SERVER_URL` build setting (a server on another origin, e.g. the hosted test version); always WSS on HTTPS pages |
 | `sandbox/` | Sandbox page |
 
 ## Sandbox

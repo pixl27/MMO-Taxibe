@@ -136,6 +136,8 @@ Idea: host the servers in Madagascar to minimize latency. Decision: don't commit
 - **Latency matters less than it seems:** with client prediction, an arcade driving game plays fine at moderate ping. Reliability and stability hurt more than distance.
 - **Plan (agreed):** keep the server code host-independent (Colyseus runs anywhere). Use a home/office server for development and closed tests. Before launch, measure real ping from phones on each operator to (a) a local server or local data center (colocation), and (b) the nearest cloud regions (e.g. South Africa, Europe). Then pick: local colocation for game rooms if it wins, with off-site database backups either way. Static assets (game files) go on a CDN.
 
+- **Team test host (decided 2026-12-11):** until the measured choice above, the team tests on Render's free plan (`render.yaml`): the game server in a Docker container (Frankfurt) and the game pages as a static site on Render's CDN. They are on two origins, so the client build gets the server's address (`VITE_GAME_SERVER_URL`, always `wss://` for an HTTPS page); without it the client keeps using its own origin under `/net` (development proxy, reverse proxy). GitHub deploys both once CI passes on `main` (`.github/workflows/deploy.yml`, Render deploy hooks as repository secrets). Free plan limits: the server sleeps after 15 minutes idle (about a minute to wake) and has a small CPU share; fine for a few testers, not for players.
+
 ## 1.4 MVP: first playable version (decided 2026-12-09)
 
 - **A closed circuit**, not the real city yet: one loop of road with a few stops.

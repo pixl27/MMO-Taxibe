@@ -67,6 +67,27 @@ Run from the repo root:
 | `pnpm assets` | Optimize the source models in `assets/` into `client/public/` |
 | `docker compose up --build` | Run the server in a container (needs Docker) |
 
+## Hosted test version
+
+For team tests, the game runs on [Render](https://render.com)'s free plan, described in [`render.yaml`](render.yaml):
+
+- **taxibe-server:** the game server, built from `server/Dockerfile` (region Frankfurt).
+- **taxibe-game:** the game pages, a static site built with `pnpm build:client` and served from a CDN. Its build setting `VITE_GAME_SERVER_URL` points it at the server (`wss://…`).
+
+**Continuous deployment:** when CI passes for a push to `main`, the `Deploy` workflow ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)) asks Render to deploy both. It can also be started by hand from the Actions tab. Render never deploys on its own.
+
+**Free plan limits:** the server sleeps after 15 minutes without traffic; the first player then waits about a minute while it wakes up (if joining fails, wait and press Play online again). It has a small CPU share, enough for a few testers. Not for real players.
+
+**One-time setup** (a Render account and the repo's GitHub admin rights):
+
+1. On Render: **New > Blueprint**, connect this GitHub repository and pick `main`. Render reads `render.yaml` and creates both services.
+2. When asked for `VITE_GAME_SERVER_URL`: enter `wss://` + the server's address. Render names it after the service, e.g. `wss://taxibe-server.onrender.com`; if the name was taken it adds a suffix, so check the address on the taxibe-server page and fix the value later under taxibe-game > Environment if needed.
+3. Copy each service's **Deploy Hook** (service > Settings > Deploy Hook). These links are secrets.
+4. On GitHub: repo **Settings > Secrets and variables > Actions > New repository secret**, add `RENDER_SERVER_DEPLOY_HOOK` and `RENDER_GAME_DEPLOY_HOOK`.
+5. In the Actions tab, run **Deploy** once by hand, then open the taxibe-game address.
+
+To check a production build against a separate server locally: `VITE_GAME_SERVER_URL=ws://localhost:2567 pnpm build:client`, then `pnpm --filter @taxibe/client exec vite preview`, with the server running.
+
 ## Contributing
 
 Read the development rules in [`CLAUDE.md`](CLAUDE.md), claim a module in [`docs/roadmap.md`](docs/roadmap.md), and run `pnpm check` before every commit. CI runs the same checks on every push.
