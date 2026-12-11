@@ -127,7 +127,7 @@ const content = [
   new Paragraph({
     alignment: AlignmentType.CENTER,
     spacing: { before: 1200 },
-    children: [new TextRun({ text: 'Version 0.17 (draft)  ·  11 December 2026', size: 22 })],
+    children: [new TextRun({ text: 'Version 0.18 (draft)  ·  11 December 2026', size: 22 })],
   }),
   new Paragraph({
     alignment: AlignmentType.CENTER,
@@ -284,6 +284,12 @@ const content = [
     '**Packing seats:** fitting as many passengers as possible into the bus.',
     '**Collecting each fare by hand** and **giving correct change**. Fares are never collected automatically: a passenger the receveur forgets rides for free.',
   ]),
+  p(
+    'The receveur plays in the 3D world, not in a menu. Like the driver, they have a camera outside the bus and a **first-person** view. In first person they walk freely inside the bus while it drives, and can step out at stops to call and pack passengers. To collect a fare they point at a passenger, who gets an outline, and click; on phones they tap the passenger. The server checks that the receveur is close enough and the passenger has not paid. Calling, choosing, packing and giving change come in later phases.',
+  ),
+  p(
+    '**Bus interiors are data:** each vehicle type has a walkable floor, doors, and seat and standing spots (its capacity), made with the bus interior editor. Riders take a spot when they board and are drawn there.',
+  ),
   h2('2.5 Crew pairing (Open)'),
   ...bl([
     'Two players can share one bus, one as driver and one as receveur. Co-op pairing could be the heart of the game.',
@@ -1134,13 +1140,18 @@ const content = [
     'Asset budget checker (as soon as real assets exist) and load tester (before multiplayer scales up).',
     'tools',
   ),
+  n('Bus interior editor, before the receveur gameplay needs real interiors.', 'tools'),
   n('The rest when their game systems are built.', 'tools'),
+  h2('9.11 Bus interior editor'),
+  p(
+    "A Studio tool with a 3D preview of a vehicle's model: draw the walkable floor inside the cabin, place the doors, and place seat and standing spots with their facing and fill order. It checks that spots sit on the floor and the floor is reachable from a door, then saves the vehicle's interior data, read by the game and the server.",
+  ),
 
   // ---------- 10 ----------
   h1('10. Development roadmap'),
   h2('10.1 Phases'),
   p(
-    'The full checklist lives in docs/roadmap.md, **grouped by module** (M1–M28) so each person can own a module and work without merge conflicts. Each task carries a phase tag (P0–P5). A module only edits its own folders, other modules use it only through its public interface, and config, translations, sounds and data are per-module files discovered automatically. Core is the only shared hotspot.',
+    'The full checklist lives in docs/roadmap.md, **grouped by module** (M1–M29) so each person can own a module and work without merge conflicts. Each task carries a phase tag (P0–P5). A module only edits its own folders, other modules use it only through its public interface, and config, translations, sounds and data are per-module files discovered automatically. Core is the only shared hotspot.',
   ),
   p(
     '**Interfaces first:** M1 sets up the repo, then Core publishes its interfaces as typed stubs, and each module defines its public interface before implementing it. Each module lists what it needs to start (usually the repo and the interfaces of other modules) separately from what it needs to test in-game, and has its own **sandbox** to run alone with fake inputs. That way most modules can be built in parallel after the first week or so.',

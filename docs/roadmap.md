@@ -30,7 +30,7 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 | Phase | Modules involved |
 |---|---|
 | P0 Foundations | M1, M2 |
-| P1 MVP | M3–M9, M13, M14, M24, M25, M27 |
+| P1 MVP | M3–M9, M13, M14, M24, M25, M27, M29 |
 | P2 First neighborhood | M3, M6, M20, M21, M22, M24, M26 |
 | P3 Core MMO systems | M8, M10–M12, M15–M17, M23, M24 |
 | P4 Progression and business | M17–M19, M20, M23, M26, M27 |
@@ -88,6 +88,7 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 - [x] P1 · Arcade driving with Rapier, shared by server (authoritative) and client (prediction) (`@taxibe/shared/physics`; the server runs the vans in the test city, `server/src/driving/`)
 - [x] P1 · Touch and keyboard controls
 - [ ] P1 · Server can take control to pull a bus over safely (used by M8)
+- [ ] P1 · Vehicle interior data: walkable floor, doors, seat and standing spots per vehicle type, schema-validated; capacity = number of spots (made with the interior editor, M29; 1.20)
 - [ ] P3 · Collision events with impact data (consumed by M11)
 - [ ] P3 · Shared vehicle store used by driving, traffic, police, collisions and upkeep: a small ECS or typed arrays, as the scale benchmark decides (M24, 1.19)
 
@@ -124,6 +125,7 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 - [x] P1 · Passenger NPCs: spawn, wait at stops or flag the bus down, board, ride, get off at their destination (server, synced; until real buses run on the server, every player is a stand-in bus)
 - [x] P1 · Paid / unpaid state per passenger, readable by M8
 - [ ] P1 · Passenger visuals and simple animations (2D sandbox and test-city capsules so far; real models and animations to do)
+- [ ] P1 · Riders take a seat or standing spot from the vehicle's interior data (seats first) and are drawn there inside the bus (1.20)
 - [ ] P2 · Simulation level of detail: passengers simulated one by one only near buses and players, counts per stop elsewhere; crowd stored in typed arrays, synced through interest management (1.19)
 - [ ] P4 · Demand by time of day and area (data from the passenger demand editor, M23)
 
@@ -132,7 +134,11 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 
 - [ ] P1 · Sandbox: a scripted bus with test passengers to try receveur actions and disconnect cases without real players
 - [ ] P1 · Crews: two players per bus, role choice (driver or receveur)
-- [ ] P1 · Receveur gameplay: call destinations, choose passengers, pack seats, collect fares by hand, give change
+- [ ] P1 · Receveur cameras: outside (chase) and first person, like the driver (1.20)
+- [ ] P1 · Receveur first-person movement on the bus's walkable floor while it drives (kept relative to the bus; position checked by the server) (1.20)
+- [ ] P1 · Collect fares: point at a passenger (outlined) and click, tap on phones; the server checks first person, reach and unpaid; turns off M9's stand-in collection (1.20)
+- [ ] P2 · Step out of the bus at stops and back in; rule for a bus that drives off without its receveur (1.20)
+- [ ] P3 · Calling destinations, choosing who boards, packing seats, giving correct change (1.20)
 - [ ] P1 · Disconnect, whole crew offline: pull over, 1-minute grace period, refund paid fares, empty the bus (1.6)
 - [ ] P3 · AI crew member for solo players
 - [ ] P3 · Disconnect, partner still online: AI takes over the role until the player returns during the run (1.6)
@@ -318,6 +324,13 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 - [ ] P4 · DDoS protection in front of the game and API servers (1.18)
 - [ ] P4 · External security review or penetration test of login, payments and admin
 - [ ] P4 · Open beta
+
+## M29. Studio: vehicle tools
+**Owns:** `tools/studio/vehicles/` · **Needs to start:** M1, M4 interfaces (vehicle and interior data schemas) · **Needs to test in-game:** M4, M7, M8 · **Owner:**
+
+- [ ] P1 · Bus interior editor: 3D preview of a vehicle model; draw the walkable floor, place doors, seats and standing spots (facing, fill order); save the vehicle's interior data (7.11)
+- [ ] P1 · Checks before saving: spots on the floor, floor reachable from a door, no overlapping spots
+- [ ] P1 · Interior data for the van (the first vehicle)
 
 ## M28. Taxi-brousse (later)
 **Owns:** to define · **Needs to start:** M1, interfaces of M4, M20 · **Needs to test in-game:** M4, M20 · **Owner:**
