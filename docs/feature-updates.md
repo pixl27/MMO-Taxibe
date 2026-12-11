@@ -25,6 +25,13 @@ Template:
 
 ## Log
 
+### 2026-12-11: French is the default language
+- **Type:** Modified
+- **Commit:** pending
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `shared/config/client/i18n.json` (Core, M2)
+- **What changed:** The game starts in French instead of Malagasy until the player picks a language. Malagasy is still available; French stays the fallback for missing text.
+
 ### 2026-12-11: Online play: server-run vans, other players and server passengers in the 3D city
 - **Type:** Added
 - **Commit:** 3091a48

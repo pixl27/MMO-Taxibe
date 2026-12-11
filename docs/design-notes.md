@@ -22,6 +22,7 @@ A taxi-be ("big taxi" in Malagasy) is the shared minibus that is Madagascar's ma
 - Most play on mobile, often low-end Android phones with little storage.
 - Mobile data is expensive and connections are unstable.
 - Few own a PC, but the game must also run on PC.
+- **Languages:** French and Malagasy, every text in both. **French is the default** until the player picks a language (decided 2026-12-11, config `client/i18n.json`); French also fills in any text missing in Malagasy.
 
 ### 0.3 Design pillars
 

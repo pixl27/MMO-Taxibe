@@ -1,5 +1,5 @@
 {
   "languages": ["mg", "fr"],
-  "defaultLanguage": "mg",
+  "defaultLanguage": "fr",
   "fallbackLanguage": "fr"
 }

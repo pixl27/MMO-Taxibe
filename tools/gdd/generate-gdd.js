@@ -127,7 +127,7 @@ const content = [
   new Paragraph({
     alignment: AlignmentType.CENTER,
     spacing: { before: 1200 },
-    children: [new TextRun({ text: 'Version 0.14 (draft)  ·  10 December 2026', size: 22 })],
+    children: [new TextRun({ text: 'Version 0.15 (draft)  ·  11 December 2026', size: 22 })],
   }),
   new Paragraph({
     alignment: AlignmentType.CENTER,
@@ -172,6 +172,7 @@ const content = [
     'Most play on mobile, often low-end Android phones with little storage.',
     'Mobile data is expensive and connections are unstable.',
     'Few own a PC, but the game must also run on PC.',
+    '**Languages:** French and Malagasy, every text in both. **French is the default** until the player picks a language.',
   ]),
   h2('1.4 Design pillars'),
   ...bl([
