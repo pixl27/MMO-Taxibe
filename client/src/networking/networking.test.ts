@@ -52,7 +52,20 @@ describe('networking module', () => {
     const intents: MoverInput[] = [];
     let left = 0;
     const players: PlayerView[] = [
-      { sessionId: 'me', name: 'Rabe', x: 1, z: 2, heading: 0, connected: true, local: true },
+      {
+        sessionId: 'me',
+        name: 'Rabe',
+        x: 1,
+        y: 0,
+        z: 2,
+        heading: 0,
+        qx: 0,
+        qy: 0,
+        qz: 0,
+        qw: 1,
+        connected: true,
+        local: true,
+      },
     ];
     const fakeSession = (options: SessionOptions): Promise<Session> => {
       opened.push(options);
@@ -110,7 +123,7 @@ describe('networking module', () => {
     expect(t.opened[0]?.name).toBe('Rabe');
     expect(t.opened[0]?.endpoint).toMatchObject({ secure: true, pathname: '/net' });
     expect(t.statuses.map((s) => s.status)).toEqual(['connected']);
-    expect(t.intents.at(-1)).toEqual({ throttle: 1, steer: -1 });
+    expect(t.intents.at(-1)).toEqual({ throttle: 1, steer: -1, handbrake: false, reset: false });
     // Other modules get the room's synced state, to read the fields their server part adds
     expect(t.joined).toEqual([t.roomState]);
     t.module.frame?.(0, 0);

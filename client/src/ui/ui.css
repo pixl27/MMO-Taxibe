@@ -264,3 +264,80 @@
   right: calc(var(--edge-right) + var(--button-small) + var(--ui-margin));
   top: var(--edge-top);
 }
+
+/* Start box (name, play online / offline) and connection status */
+.connect {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  gap: 0.6rem;
+  width: min(20rem, calc(100% - 2rem));
+  padding: 1rem;
+  border-radius: 0.6rem;
+  background: rgb(20 20 24 / 0.9);
+  color: #fff;
+  pointer-events: auto;
+}
+
+.connect[hidden],
+.connect-status[hidden] {
+  display: none;
+}
+
+.connect__title {
+  font:
+    700 1.2rem system-ui,
+    sans-serif;
+  text-align: center;
+}
+
+.connect__name,
+.connect__online,
+.connect__offline {
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.4rem;
+  font:
+    1rem system-ui,
+    sans-serif;
+  touch-action: manipulation;
+}
+
+.connect__name {
+  border: 2px solid rgb(255 255 255 / 0.4);
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+}
+
+.connect__online {
+  border: 2px solid #fff;
+  background: #2c6db5;
+  color: #fff;
+  font-weight: 700;
+}
+
+.connect__offline {
+  border: 2px solid rgb(255 255 255 / 0.4);
+  background: transparent;
+  color: #fff;
+}
+
+.connect__reason:empty {
+  display: none;
+}
+
+.connect__reason {
+  color: #ffb4a8;
+  font-size: 0.9rem;
+}
+
+.connect-status {
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.4rem;
+  background: rgb(0 0 0 / 0.45);
+  color: #fff;
+  font:
+    0.85rem system-ui,
+    sans-serif;
+}

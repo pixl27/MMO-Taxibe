@@ -10,11 +10,12 @@ Serves every room in Core's room registry through Colyseus, and provides the tes
 | `game-server.ts` | Colyseus server with the WebSocket transport (max message size from config), no banner, shutdown left to Core |
 | `world-room.ts` | The test room: name check, fixed-step input handling, seat hold on drops, connection events, world features. Dependencies come in through a closure, never room options (Colyseus merges client join options into them) |
 | `world-features.ts` | How other modules add synced state and per-step logic to the world room without editing it (see below) |
+| `world-movement.ts` | How players move: pluggable (see below); the test-mover dot by default |
 | `sandbox.ts` | Headless sandbox |
 
 ## Inputs and outputs
 
-- **In:** `SERVER_PORT` (or `server/network.json` `defaultPort`), `server/network.json`, `client/network.json` (stand-in movement), rooms and world features registered by other modules, client connections.
+- **In:** `SERVER_PORT` (or `server/network.json` `defaultPort`), `server/network.json`, `client/network.json` (stand-in movement), rooms, world features and a world movement registered by other modules, client connections.
 - **Out:** events `playerConnected`, `playerDropped`, `playerReconnected`, `playerLeft`; room state to clients.
 
 ## World features
@@ -25,6 +26,14 @@ A module that needs to live inside the world room (passengers, later traffic or 
 - `create(context)` once per room, with the room id, the state, the players, a seeded generator (per room and feature) and a logger. It returns `step(dt)` (after the players moved, every server step), `playerLeft(sessionId)` and `dispose()`.
 
 On the client, the feature reads its field from the state given by Networking's `roomJoined` event.
+
+## World movement
+
+One module may emit `worldMovementRegistered` in its `init()` (driving does: real vans, `server/src/driving/`). A second one stops the server at start. Without one, players are test-mover dots spread `spawnSpacingMeters` apart. Per room, `create()` returns:
+
+- `join(sessionId, player, slot)`: place a new player (write their state fields); `slot` counts joins in the room.
+- `step(dt, players, commands)`: every server step, before the world features; `commands` holds this step's input per player (missing: none arrived in time).
+- `leave(sessionId)` and `dispose()`.
 
 ## Sandbox
 

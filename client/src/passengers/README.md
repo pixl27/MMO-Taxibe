@@ -6,14 +6,14 @@ Runs the bus route in the test city: stop signs, people waiting and getting off,
 
 - **In:** `cityOpened` (the city layout and its route, sent by driving), `vehicleTelemetry` (bus position and speed), `runAcceptRequested` (UI button) and the accept keys (`run.acceptKeys`, `E` by default), `shared/config/client/passengers.json`, the sidewalk height from `city.json`.
 - **In (server passengers):** `roomJoined` (Networking: the room's synced state), `connectionStatusChanged`.
-- **Out:** `runChanged` when the run view changes (status, offer, next stop, riders); meshes in the render scene; `passengersRendered` every frame while in a room: the waiting passengers (id, variant, position) and, per bus, riders, unpaid riders and whether someone asked to stop (objects reused between frames). Nothing draws the server's passengers in 3D yet.
+- **Out:** `runChanged` when the run view changes (status, offer, next stop, riders); meshes in the render scene; `passengersRendered` every frame while in a room: the waiting passengers (id, variant, position) and, per bus, riders, unpaid riders and whether someone asked to stop (objects reused between frames). Online, the server crowd draws the waiting ones in the city, the run spawns no people of its own (`waitingPerStop [0, 0]`) and the run panel shows this player's riders from the room state.
 
 ## Structure (Atomic Design)
 
 | Level | Files | Job |
 |---|---|---|
-| atoms | `queue.ts` | Where each person stands at a stop |
-| organisms | `stop-signs.ts`, `crowd.ts`, `guide.ts`, `bus-run.ts`, `synced-passengers.ts` | Signs (2 instanced meshes, terminus in red), people (1 instanced mesh of capsules), the way to go (arrow above the bus toward the terminus while free or the next stop while working, along the route when on it; circle on the road where to stop, red at the terminus, blue at stops; settings in `guide` of `passengers.json`), the run on the player's bus; the server's passengers read from the room state |
+| atoms | `queue.ts`, `sidewalk.ts` | Where each person stands at a stop; a route point moved onto the sidewalk beside it |
+| organisms | `stop-signs.ts`, `crowd.ts`, `guide.ts`, `bus-run.ts`, `synced-passengers.ts` | Signs (2 instanced meshes, terminus in red), people (1 instanced mesh of capsules), the way to go (arrow above the bus toward the terminus while free or the next stop while working, along the route when on it; circle on the road where to stop, red at the terminus, blue at stops; settings in `guide` of `passengers.json`), the run on the player's bus; the server's passengers read from the room state; `server-crowd.ts`: online, the server's waiting passengers as capsules (queued at the stop signs, or on the sidewalk when flagging the bus) |
 
 The client runs the run on its own for now (no server room yet): to move to the server with M5.
 

@@ -1,6 +1,7 @@
 // Events of Networking (M5). Other modules react to connections through these,
 // never through Colyseus directly.
 import { defineEvent } from '../core/events.ts';
+import type { PlayerState } from './state.ts';
 
 export interface PlayerRef {
   readonly sessionId: string;
@@ -54,8 +55,14 @@ export interface PlayerView {
   readonly sessionId: string;
   readonly name: string;
   readonly x: number;
+  readonly y: number;
   readonly z: number;
   readonly heading: number;
+  /** Rotation quaternion, normalized. */
+  readonly qx: number;
+  readonly qy: number;
+  readonly qz: number;
+  readonly qw: number;
   readonly connected: boolean;
   readonly local: boolean;
 }
@@ -69,6 +76,54 @@ export const playersRendered = defineEvent<{ readonly players: readonly PlayerVi
 );
 
 /** The local player's input for the next steps (e.g. from driving or touch controls). */
-export const moveIntentChanged = defineEvent<{ readonly throttle: number; readonly steer: number }>(
-  'networking.moveIntentChanged',
+export interface MoveIntent {
+  /** -1 (full brake / reverse) to 1 (full throttle). */
+  readonly throttle: number;
+  /** -1 (full left) to 1 (full right). */
+  readonly steer: number;
+  readonly handbrake?: boolean;
+  /** Put the vehicle back on its wheels: sent with the next step only. */
+  readonly reset?: boolean;
+}
+export const moveIntentChanged = defineEvent<MoveIntent>('networking.moveIntentChanged');
+
+/** One step of input as the server received it (MoveInput's fields). */
+export interface MoveCommand {
+  readonly throttle: number;
+  readonly steer: number;
+  readonly handbrake: boolean;
+  readonly reset: boolean;
+}
+
+/** A rendered pose: position (meters) and rotation quaternion. A type, not an interface, so it
+ *  fits records of numbers (what the prediction smooths). */
+export type PoseFields = {
+  x: number;
+  y: number;
+  z: number;
+  qx: number;
+  qy: number;
+  qz: number;
+  qw: number;
+};
+
+/**
+ * The local player's vehicle, run by the client's prediction while in a room: the session
+ * steps it with each input it sends, puts it back in the server's state when the server
+ * answers, then replays the inputs the server has not handled yet. Offered by driving.
+ */
+export interface PredictedVehicle {
+  /** Called with true when the session starts driving it, false when it stops. */
+  attach(online: boolean): void;
+  /** One fixed step of `dtSeconds`. `live` is false while replaying after a correction. */
+  step(command: MoveCommand, dtSeconds: number, live: boolean): void;
+  /** Puts the vehicle in the server's state: the local player's synced fields. */
+  adopt(player: Readonly<PlayerState>): void;
+  /** The vehicle's current pose. May return the same object each call. */
+  pose(): PoseFields;
+}
+
+/** Driving offers the local vehicle (undefined when it goes away). The latest one is used. */
+export const localVehicleOffered = defineEvent<{ readonly vehicle: PredictedVehicle | undefined }>(
+  'networking.localVehicleOffered',
 );

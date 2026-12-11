@@ -25,6 +25,13 @@ Template:
 
 ## Log
 
+### 2026-12-11: Online play: server-run vans, other players and server passengers in the 3D city
+- **Type:** Added
+- **Commit:** 3091a48
+- **Author:** NyAvoKevin (with Claude)
+- **Area:** new `@taxibe/shared/physics` (van physics, city colliders, moved from `client/src/driving/`), new `server/src/driving/` (M4), `shared/src/networking/` + `server/src/networking/` + `client/src/networking/` (M5: pluggable world movement, full van state on the wire, van prediction), `shared|server|client/src/passengers/` (M7: server passengers on the test city loop), `client/src/ui/` (start box), configs `shared/config/server/driving.json`, `network.json` (`correctionSnapMeters`), `passengers.json` (`standInBus.testCityRoute`), `ui.json` (`connect`)
+- **What changed:** The game opens with a name box: **Play online** joins the world room, **Play offline** plays alone as before. Online, the server runs the same Rapier van in the same seeded test city (authoritative); the client predicts its own van and corrects smoothly, and draws the other players' vans. The people at the stops are the server's passenger NPCs on the city loop (waiting at the signs or flagging on the sidewalk); they board and get off the player's van and the run panel counts them. Free / working status, the guide arrow and the stop circles stay. The 2D sandboxes keep the dot movement and line 0 Mena when run without driving.
+
 ### 2026-12-10: Passengers: server NPCs and the test-city bus run side by side
 - **Type:** Modified
 - **Commit:** f8eaac2

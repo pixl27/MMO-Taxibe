@@ -23,11 +23,17 @@ import type { WorldFeature, WorldFeatureContext } from '../networking/index.ts';
 export interface PassengersFeatureDependencies {
   readonly config: PassengerNpcConfig;
   readonly routes: ReadonlyMap<string, RoutePath>;
+  /** Route every stand-in bus serves (a key of `routes`). */
+  readonly variantId: string;
   readonly events: EventBus;
 }
 
 /** Stand-in buses: every player, serving the configured variant. Speed from the last step. */
-function createStandInBuses(context: WorldFeatureContext, config: PassengerNpcConfig) {
+function createStandInBuses(
+  context: WorldFeatureContext,
+  config: PassengerNpcConfig,
+  variantId: string,
+) {
   const last = new Map<string, { x: number; z: number }>();
   const buses: SimBus[] = [];
   return {
@@ -38,7 +44,7 @@ function createStandInBuses(context: WorldFeatureContext, config: PassengerNpcCo
         const moved = before ? Math.hypot(player.x - before.x, player.z - before.z) : 0;
         buses.push({
           id,
-          variantId: config.standInBus.variantId,
+          variantId,
           x: player.x,
           z: player.z,
           speedMetersPerSecond: dtSeconds > 0 ? moved / dtSeconds : 0,
@@ -61,7 +67,7 @@ export function createPassengersFeature(deps: PassengersFeatureDependencies): Wo
     create(context) {
       const simulation = createPassengerSimulation({ config, routes, rng: context.rng });
       const synced = context.state[PASSENGERS_STATE_FIELD] as MapSchema<PassengerState>;
-      const buses = createStandInBuses(context, config);
+      const buses = createStandInBuses(context, config, deps.variantId);
       const { roomId } = context;
 
       function emit(event: PassengerEvent): void {

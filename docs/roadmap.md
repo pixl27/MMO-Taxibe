@@ -84,7 +84,7 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 - [ ] P1 · Sandbox: flat ground, a box bus and a debug camera to tune driving without the real scene
 - [ ] P1 · Vehicle definitions as data (dimensions, mass, engine, capacity) (done except capacity: `shared/data/vehicles/`)
 - [x] P1 · Placeholder bus model (minibus from the Godot prototype)
-- [ ] P1 · Arcade driving with Rapier, shared by server (authoritative) and client (prediction) (client side done on the test track; rules in `shared/src/vehicles/` ready for the server)
+- [x] P1 · Arcade driving with Rapier, shared by server (authoritative) and client (prediction) (`@taxibe/shared/physics`; the server runs the vans in the test city, `server/src/driving/`)
 - [x] P1 · Touch and keyboard controls
 - [ ] P1 · Server can take control to pull a bus over safely (used by M8)
 - [ ] P3 · Collision events with impact data (consumed by M11)
@@ -95,10 +95,11 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 - [x] P1 · Sandbox: two headless test clients moving dots through a room, with lag and drop simulation
 - [x] P1 · Colyseus server, authoritative, one room for ~20 players
 - [x] P1 · State sync, lean messages (mobile data)
-- [x] P1 · Client prediction and reconciliation (stand-in dot movement until M4's driving runs on the server)
+- [x] P1 · Client prediction and reconciliation (the van's physics, rolled back and replayed; dots when no vehicle is offered)
 - [x] P1 · Reconnection and connection events (connected, dropped, back) for other modules
 - [x] P1 · Simple test login (replaced by M15)
 - [x] P1 · Validate and rate-limit every client message; HTTPS/WSS only (1.18) (TLS itself is set up on the reverse proxy when deploying)
+- [ ] P2 · Interest management: send velocities only to the van's owner and nearby players only (the online van costs ~0.5 KB/s per moving player, design-notes 1.17)
 - [ ] P3 · Redis for presence, matchmaking and sessions across several game servers (1.17)
 - [ ] P4 · Split into services when needed: game servers, API server, background jobs (1.17)
 

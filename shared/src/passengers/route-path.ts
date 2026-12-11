@@ -1,5 +1,6 @@
 // A line variant's route in game meters, with distances along it, so passengers can be placed
 // along the route and given a destination further along it.
+import type { CityRoute } from '../city/index.ts';
 import {
   drivenPath,
   toLocalMeters,
@@ -43,19 +44,41 @@ function closestDistanceAlong(path: Omit<RoutePath, 'stops'>, target: LocalPoint
   return best;
 }
 
-export function routePath(variant: LineVariant, origin: LonLat): RoutePath {
-  const points = drivenPath(variant.route).map((p) => toLocalMeters(p, origin));
+function pathBase(variantId: string, points: readonly LocalPoint[]): Omit<RoutePath, 'stops'> {
   const cumulative = [0];
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1]!;
     const b = points[i]!;
     cumulative.push(cumulative[i - 1]! + Math.hypot(b.x - a.x, b.z - a.z));
   }
-  const base = { variantId: variant.id, points, cumulative, length: cumulative.at(-1) ?? 0 };
+  return { variantId, points, cumulative, length: cumulative.at(-1) ?? 0 };
+}
+
+export function routePath(variant: LineVariant, origin: LonLat): RoutePath {
+  const base = pathBase(
+    variant.id,
+    drivenPath(variant.route).map((p) => toLocalMeters(p, origin)),
+  );
   const stops = variant.stops.map((stop) => ({
     id: stop.id,
     name: stop.name,
     at: closestDistanceAlong(base, toLocalMeters(stop.position, origin)),
+  }));
+  return { ...base, stops };
+}
+
+/**
+ * The generated city's bus loop (shared/city) as a route, so passengers can use it like a line
+ * variant. Its id is the route id; stops are named by their id (the city has no stop names yet).
+ */
+export function routePathFromLoop(route: CityRoute): RoutePath {
+  const corners = route.path.map(([x, z]) => ({ x, z }));
+  // The loop closes back to its first corner
+  const base = pathBase(route.id, corners.length > 0 ? [...corners, corners[0]!] : corners);
+  const stops = route.stops.map((stop) => ({
+    id: stop.id,
+    name: stop.id,
+    at: closestDistanceAlong(base, { x: stop.position[0], z: stop.position[1] }),
   }));
   return { ...base, stops };
 }

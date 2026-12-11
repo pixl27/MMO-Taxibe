@@ -2,7 +2,7 @@
 // colliders: terrain, roads). Meshes named with an off-road prefix count as dirt.
 import { Mesh, type Object3D, type Scene } from 'three';
 import { placeModel } from '../atoms/model.ts';
-import { RAPIER } from '../atoms/physics.ts';
+import { RAPIER } from '@taxibe/shared/physics';
 import { meshToTriangles } from '../atoms/trimesh.ts';
 import type { GLTF } from '../../render/index.ts';
 

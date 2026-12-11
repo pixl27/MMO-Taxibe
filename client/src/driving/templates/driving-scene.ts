@@ -1,24 +1,41 @@
 // Template: how a driving scene is put together, without saying which level or vehicle.
 // Level + player vehicle + camera + input, one physics world, and the events other modules
 // follow (telemetry for the HUD and sounds, hits, touch controls).
+// Online (a level the server also runs): the vehicle is offered to Networking, which steps it
+// with each input sent and corrects it from the server; this scene then only sends the input
+// (moveIntentChanged), draws the predicted pose and the other players' vehicles.
 import { Vector3, type Scene } from 'three';
 import {
   driveControl,
+  localVehicleOffered,
+  moveIntentChanged,
+  playersRendered,
   vehicleImpact,
   vehicleSpawned,
   vehicleTelemetry,
   type DrivingConfig,
   type EventBus,
+  type PlayerState,
+  type PoseFields,
+  type PredictedVehicle,
   type VehicleSpec,
 } from '@taxibe/shared';
-import { RAPIER } from '../atoms/physics.ts';
+import {
+  commandFromControls,
+  controlsFromCommand,
+  RAPIER,
+  readStateFields,
+  stepVehicles,
+  type Pose,
+  type VehicleControls,
+} from '@taxibe/shared/physics';
 import { setPlayerVehicle } from '../atoms/player-vehicle.ts';
 import { createDriveInput } from '../molecules/drive-input.ts';
 import { attachKeyboard } from '../molecules/keyboard-source.ts';
 import { attachLook } from '../molecules/look-input.ts';
-import type { Pose, VehicleControls } from '../molecules/vehicle-body.ts';
 import { createChaseCamera, type RayHit } from '../organisms/chase-camera.ts';
 import type { Level } from '../organisms/level.ts';
+import { createRemoteVehicles } from '../organisms/remote-vehicles.ts';
 import { createVehicle, type VehicleModels } from '../organisms/vehicle.ts';
 import type { RenderWorld } from '../../render/index.ts';
 
@@ -34,6 +51,8 @@ export interface DrivingSceneParts {
     readonly models: VehicleModels;
     readonly spawn: Pose;
   };
+  /** The server runs this level too: the vehicle can be driven online. */
+  readonly online: boolean;
 }
 
 export interface DrivingScene {
@@ -91,9 +110,46 @@ export function createDrivingScene(p: DrivingSceneParts): DrivingScene {
     recenter: () => camera.recenter(),
   });
 
+  // Online play: set while Networking drives the vehicle (attach)
+  let attached = false;
+  let localPose: PoseFields | undefined;
+  const remotes = p.online
+    ? createRemoteVehicles(render.scene, p.vehicle.spec, p.vehicle.models)
+    : undefined;
+  const predicted: PredictedVehicle = {
+    attach(online) {
+      attached = online;
+      localPose = undefined;
+      if (!online) remotes?.update([]);
+    },
+    step(command, dt, live) {
+      if (command.reset) vehicle.reset(false);
+      const controls = controlsFromCommand(command);
+      stepVehicles(world, [{ body: vehicle.body, controls }], dt, cfg, (substep) => {
+        if (live) vehicle.afterSubstep(substep);
+      });
+      vehicle.afterStep(controls, dt, live);
+    },
+    adopt(player: Readonly<PlayerState>) {
+      vehicle.body.restore(readStateFields(player));
+    },
+    pose() {
+      const t = vehicle.body.chassis.translation();
+      const r = vehicle.body.chassis.rotation();
+      return { x: t.x, y: t.y, z: t.z, qx: r.x, qy: r.y, qz: r.z, qw: r.w };
+    },
+  };
+  const offPlayers = events.on(playersRendered, ({ players }) => {
+    if (!attached) return;
+    localPose = players.find((player) => player.local);
+    remotes?.update(players);
+  });
+  if (p.online) events.emit(localVehicleOffered, { vehicle: predicted });
+
   const offRender = render.onBeforeRender((frameSeconds, alpha) => {
     if (input.consumePress('camera')) camera.nextMode();
-    vehicle.sync(alpha);
+    if (attached && localPose) vehicle.place(localPose);
+    else vehicle.sync(alpha);
     const telemetry = vehicle.telemetry();
     camera.update(frameSeconds, vehicle.object, telemetry.speedKmh);
     render.setFocus(vehicle.object.position);
@@ -110,23 +166,28 @@ export function createDrivingScene(p: DrivingSceneParts): DrivingScene {
 
   return {
     fixedUpdate(stepSeconds) {
-      if (input.consumePress('reset')) vehicle.reset(false);
+      const reset = input.consumePress('reset');
       const controls: VehicleControls = {
         steer: input.steer(),
         throttle: Number(input.held('forward')),
         brake: Number(input.held('back')),
         handbrake: input.held('handbrake'),
       };
-      const substep = stepSeconds / cfg.physics.substeps;
-      world.timestep = substep;
-      for (let i = 0; i < cfg.physics.substeps; i++) {
-        vehicle.body.step(controls, substep);
-        world.step();
-        vehicle.afterSubstep(substep);
+      if (attached) {
+        // Networking steps the vehicle with this input, in time with the server
+        events.emit(moveIntentChanged, { ...commandFromControls(controls), reset });
+        return;
       }
+      if (reset) vehicle.reset(false);
+      stepVehicles(world, [{ body: vehicle.body, controls }], stepSeconds, cfg, (substep) =>
+        vehicle.afterSubstep(substep),
+      );
       vehicle.afterStep(controls, stepSeconds);
     },
     dispose() {
+      if (p.online) events.emit(localVehicleOffered, { vehicle: undefined });
+      offPlayers();
+      remotes?.dispose();
       setPlayerVehicle(undefined);
       offRender();
       detachLook();

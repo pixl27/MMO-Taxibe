@@ -56,7 +56,9 @@ async function start(
   const values = await loadConfig();
   const key = configId(passengersConfig.side, passengersConfig.domain);
   const current = values.get(key) as PassengersConfig;
-  values.set(key, { ...current, npcs: { ...current.npcs, ...npcs } });
+  // These tests run on line 0-mena, whose first stop is the world origin where players spawn
+  const standInBus = { ...current.npcs.standInBus, variantId: '0-mena', testCityRoute: false };
+  values.set(key, { ...current, npcs: { ...current.npcs, standInBus, ...npcs } });
   let port = 0;
   const modules = [
     createNetworkingModule({ port: 0, onListening: (p) => (port = p) }),

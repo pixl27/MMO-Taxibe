@@ -46,7 +46,7 @@ The rules are pure and run the same on the server (authoritative), in the browse
 | File | What it does |
 |---|---|
 | `simulation.ts` | `createPassengerSimulation({ config, routes, rng })`: `step(dt, buses)` returns what happened (`spawned`, `boarded`, `stopRequested`, `alighted`, `gaveUp`); `markPaid(id)`; `ridersOf(busId)` |
-| `route-path.ts` | `routePath(variant, origin)`: a line variant's driven route in game meters, with distances along it and where each stop is; `pointAlong(path, meters)` (wraps around) |
+| `route-path.ts` | `routePath(variant, origin)`: a line variant's driven route in game meters, with distances along it and where each stop is; `routePathFromLoop(cityRoute)`: the same for the generated city's bus loop (id = route id); `pointAlong(path, meters)` (wraps around) |
 | `scripted-bus.ts` | A bus that drives a route by itself, stopping at stops, for people flagging it down and where riders ask. Sandbox and tests only |
 | `state.ts` | `PassengerState`: what clients see, in the world room's `passengers` map (variant, position, phase, bus, paid, stop requested) |
 | `events.ts` | Also the server events: `passengerBoarded`, `passengerStopRequested`, `passengerAlighted` (with `paid` and a reason), `passengerGaveUp`; command `passengerFarePaid` |
@@ -58,7 +58,7 @@ The rules are pure and run the same on the server (authoritative), in the browse
 - **Boarding:** a bus of their variant, stopped (at most `stoppedSpeedMetersPerSecond`) within `boardRadiusMeters`, with room, for `boardSeconds`.
 - **Getting off:** within `requestStopMeters` of the destination the rider asks to stop. They get off when the bus stops within `alightRadiusMeters` for `alightSeconds`. If the bus drives on past the destination, they get off at the next stop it makes (`missedStop`).
 - **Leaving:** a waiting passenger gives up after `maxWaitSeconds`; riders of a bus that leaves the game are dropped (`busGone`).
-- **Stand-in buses:** until driving (M4) and crews (M8) put real buses on the server, every player counts as a bus of `npcs.standInBus.variantId` with `npcs.standInBus.capacity` seats.
+- **Stand-in buses:** until crews (M8) put real buses on the server, every player (their van, moved by `server/src/driving/`) counts as a bus with `npcs.standInBus.capacity` seats, serving the test city's bus loop when `npcs.standInBus.testCityRoute` is on (the game), otherwise line variant `npcs.standInBus.variantId` (tests, 2D sandbox).
 
 Game positions are meters around `client/lines.json` `worldOrigin` (x east, z north), converted from map coordinates with `toLocalMeters` (lines module).
 

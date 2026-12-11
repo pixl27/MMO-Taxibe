@@ -1,7 +1,10 @@
 // Organism: the player's bus run on a city route. Runs the shared run rules (shared/passengers)
 // on the bus position from telemetry, draws the stop signs and the people, and tells the UI
 // what changed. The route is accepted with a key or the UI button (runAcceptRequested).
-// shortcut: the client decides the run on its own; move it to the server room with M5 (rule 16).
+// Online, the people are the server's (server-crowd.ts): the run then spawns none of its own
+// (waitingPerStop [0, 0]) and the panel shows the server's riders (setServerLoad).
+// shortcut: the client still decides free / working on its own; move it to the server with
+// crews (M8, rule 16).
 import type { Scene } from 'three';
 import {
   acceptRun,
@@ -34,7 +37,15 @@ export interface BusRunOptions {
   readonly events: EventBus;
 }
 
+/** Who rides this player's bus, from the server. */
+export interface ServerLoad {
+  readonly riders: number;
+  readonly busCap: number;
+}
+
 export interface BusRun {
+  /** Online: show the server's riders instead of the run's own (undefined when offline). */
+  setServerLoad(load: ServerLoad | undefined): void;
   fixedUpdate(stepSeconds: number): void;
   frame(frameSeconds: number): void;
   dispose(): void;
@@ -82,11 +93,15 @@ export function createBusRun(o: BusRunOptions): BusRun {
   window.addEventListener('keydown', onKey);
 
   let shown = '';
+  let serverLoad: ServerLoad | undefined;
   return {
+    setServerLoad(load) {
+      serverLoad = load;
+    },
     fixedUpdate(stepSeconds) {
       if (!bus) return;
       apply(stepRun(state, route, bus, stepSeconds, run));
-      const view = runView(state, route, bus, run);
+      const view = { ...runView(state, route, bus, run), ...serverLoad };
       const key = JSON.stringify(view);
       if (key === shown) return; // tell the UI only when something changed
       shown = key;

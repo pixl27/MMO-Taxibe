@@ -1,7 +1,8 @@
-// Atom: the Rapier physics world. Rapier ships as WebAssembly, so it must be initialized once
-// before any world is created.
+// The Rapier physics world, shared by the client (prediction, offline driving) and the server
+// (authoritative driving). Rapier ships as WebAssembly, so it must be initialized once before
+// any world is created.
 import RAPIER from '@dimforge/rapier3d-compat';
-import type { DrivingConfig } from '@taxibe/shared';
+import type { DrivingConfig } from '../vehicles/index.ts';
 
 export { RAPIER };
 

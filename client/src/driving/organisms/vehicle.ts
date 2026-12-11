@@ -4,22 +4,23 @@
 import { Group, Quaternion, Vector3, type Object3D, type Scene } from 'three';
 import {
   initialGearbox,
-  isFlipped,
   skidAmount,
   stepGearbox,
   type DrivingConfig,
   type GearboxState,
+  type PoseFields,
   type VehicleSpec,
   type VehicleTelemetry,
 } from '@taxibe/shared';
-import { placeModel } from '../atoms/model.ts';
-import type { RAPIER } from '../atoms/physics.ts';
 import {
+  createSelfReset,
   createVehicleBody,
   type Pose,
+  type RAPIER,
   type VehicleBody,
   type VehicleControls,
-} from '../molecules/vehicle-body.ts';
+} from '@taxibe/shared/physics';
+import { placeModel } from '../atoms/model.ts';
 import { createWheelVisual, type WheelVisual } from '../molecules/wheel-visual.ts';
 import type { GLTF } from '../../render/index.ts';
 import type { Level } from './level.ts';
@@ -35,10 +36,15 @@ export interface Vehicle {
   readonly object: Object3D;
   /** After each physics substep: detects hits. */
   afterSubstep(dt: number): void;
-  /** After each game step: gearbox, squeal, self-reset. */
-  afterStep(controls: VehicleControls, dt: number): void;
+  /**
+   * After each game step: gearbox, squeal, self-reset. When not `live` (online prediction
+   * replaying steps after a server correction), only the self-reset, like the server.
+   */
+  afterStep(controls: VehicleControls, dt: number, live?: boolean): void;
   /** Once per frame: places the visible vehicle `alpha` (0 to 1) of the way to the latest step. */
   sync(alpha: number): void;
+  /** Once per frame, online: places the visible vehicle at the predicted, smoothed pose. */
+  place(pose: PoseFields): void;
   telemetry(): VehicleTelemetry;
   reset(atSpawn: boolean): void;
   dispose(): void;
@@ -54,13 +60,6 @@ export interface VehicleOptions {
   readonly cfg: DrivingConfig;
   /** Called when the vehicle hits something; strength 0 to 1. */
   readonly onImpact: (strength: number) => void;
-}
-
-export function spawnPose(position: readonly number[], yaw: number): Pose {
-  return {
-    position: new Vector3(position[0], position[1], position[2]),
-    quaternion: new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), yaw),
-  };
 }
 
 export function createVehicle(o: VehicleOptions): Vehicle {
@@ -83,20 +82,29 @@ export function createVehicle(o: VehicleOptions): Vehicle {
   o.scene.add(object);
 
   // Poses at the last two game steps, for smooth movement between them
-  let previous = body.pose();
-  let current = previous;
+  const previous = { position: new Vector3(), quaternion: new Quaternion() };
+  const current = { position: new Vector3(), quaternion: new Quaternion() };
+  const readPose = (): void => {
+    const pose = body.pose();
+    current.position.copy(pose.position);
+    current.quaternion.copy(pose.quaternion);
+  };
+  const keepPose = (): void => {
+    previous.position.copy(current.position);
+    previous.quaternion.copy(current.quaternion);
+  };
+  const selfReset = createSelfReset(cfg);
   let gearbox: GearboxState = initialGearbox(spec);
   let skid = 0;
   let offroad = false;
-  let flippedFor = 0;
   let quietFor = 0;
   let cooldown = 0;
   const lastVelocity = new Vector3();
   const velocity = new Vector3();
 
   const snap = (): void => {
-    current = body.pose();
-    previous = current;
+    readPose();
+    keepPose();
     lastVelocity.set(0, 0, 0);
     quietFor = cfg.impact.spawnQuietSeconds;
   };
@@ -116,9 +124,13 @@ export function createVehicle(o: VehicleOptions): Vehicle {
         o.onImpact(Math.min(1, change / cfg.impact.fullDeltaV));
       }
     },
-    afterStep(controls, dt) {
-      previous = current;
-      current = body.pose();
+    afterStep(controls, dt, live = true) {
+      if (!live) {
+        selfReset.check(body, dt);
+        return;
+      }
+      keepPose();
+      readPose();
       const speedKmh = body.speedKmh();
       const reversing = speedKmh < -cfg.controls.reverseSwitchSpeedKmh;
       gearbox = stepGearbox(
@@ -144,18 +156,16 @@ export function createVehicle(o: VehicleOptions): Vehicle {
         cfg.skid,
       );
       // Self-reset: fell off the world, or stuck on the side or roof
-      if (current.position.y < cfg.reset.fallHeight) {
-        vehicle.reset(true);
-        return;
-      }
-      const v = body.chassis.linvel();
-      const stuck = isFlipped(body.axes().up, Math.hypot(v.x, v.y, v.z), cfg.assists);
-      flippedFor = stuck ? flippedFor + dt : 0;
-      if (flippedFor > cfg.assists.flipSeconds) vehicle.reset(false);
+      if (selfReset.check(body, dt)) snap();
     },
     sync(alpha) {
       object.position.lerpVectors(previous.position, current.position, alpha);
       object.quaternion.slerpQuaternions(previous.quaternion, current.quaternion, alpha);
+      wheels.forEach((wheel, i) => wheel.update(body.controller, i));
+    },
+    place(pose) {
+      object.position.set(pose.x, pose.y, pose.z);
+      object.quaternion.set(pose.qx, pose.qy, pose.qz, pose.qw);
       wheels.forEach((wheel, i) => wheel.update(body.controller, i));
     },
     telemetry: () => ({
@@ -171,7 +181,7 @@ export function createVehicle(o: VehicleOptions): Vehicle {
     }),
     reset(atSpawn) {
       body.reset(atSpawn);
-      flippedFor = 0;
+      selfReset.clear();
       snap();
     },
     dispose() {

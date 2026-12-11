@@ -27,7 +27,7 @@ export {
   type RunStatus,
   type RunView,
 } from './run.ts';
-export { pointAlong, routePath, type RoutePath } from './route-path.ts';
+export { pointAlong, routePath, routePathFromLoop, type RoutePath } from './route-path.ts';
 export { createScriptedBus, type ScriptedBus, type ScriptedBusOptions } from './scripted-bus.ts';
 export {
   createPassengerSimulation,

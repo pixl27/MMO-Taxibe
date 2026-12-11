@@ -1,9 +1,12 @@
-// Template: screen layout while driving. HUD at the top, bus run panel top right, garage top left, touch controls on phones, keyboard help
-// on PCs, loading screen over everything until the vehicle is ready.
+// Template: screen layout while driving. HUD at the top, bus run panel top right, connection
+// status and garage top left, touch controls on phones, keyboard help on PCs, the start box
+// (name, online / offline) in the middle, loading screen over everything until the vehicle is
+// ready.
 import type { EventBus, Translator, UiConfig } from '@taxibe/shared';
 import type { AssetLoader } from '../../core/index.ts';
 import { el } from '../atoms/element.ts';
 import { createHelpBar } from '../molecules/help-bar.ts';
+import { createConnectPanel } from '../organisms/connect-panel.ts';
 import { createHud } from '../organisms/hud.ts';
 import { createGaragePanel } from '../organisms/garage-panel.ts';
 import { createLoadingOverlay } from '../organisms/loading-overlay.ts';
@@ -34,9 +37,11 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
   const loading = createLoadingOverlay(o.assets, o.events, o.i18n);
   const runPanel = createRunPanel(o.events, o.i18n);
   const garage = createGaragePanel(o.events, o.i18n, o.cfg.garage);
+  const connect = createConnectPanel(o.events, o.i18n, o.cfg.connect);
+  const [startBox, connectionStatus] = connect.elements;
   const topLeft = el('div', 'ui-top-left');
-  topLeft.append(...garage.elements);
-  layer.append(hud.element, runPanel.element, topLeft);
+  topLeft.append(connectionStatus!, ...garage.elements);
+  layer.append(hud.element, runPanel.element, topLeft, startBox!);
   let help: ReturnType<typeof createHelpBar> | undefined;
   if (o.touch) layer.append(createTouchControls(o.events, o.i18n));
   else {
@@ -49,6 +54,7 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
     hud.dispose();
     runPanel.dispose();
     garage.dispose();
+    connect.dispose();
     loading.dispose();
     help?.dispose();
     layer.remove();

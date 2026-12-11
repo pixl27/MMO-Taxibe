@@ -123,6 +123,11 @@ export const passengersConfigSchema = z.strictObject({
             .min(1)
             .max(100)
             .describe('Passengers a stand-in bus can carry.'),
+          testCityRoute: z
+            .boolean()
+            .describe(
+              "Serve the generated test city's bus route (the 3D game) instead of variantId.",
+            ),
         })
         .describe(
           'Until driving and crews put real buses on the server, every player in the room counts as a bus with these values.',

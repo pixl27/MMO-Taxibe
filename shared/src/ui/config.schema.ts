@@ -17,6 +17,12 @@ export const uiConfigSchema = z.strictObject({
       .min(1)
       .describe('Keyboard codes (KeyboardEvent.code) that open and close the garage.'),
   }),
+  connect: z.strictObject({
+    nameStorageKey: z
+      .string()
+      .min(1)
+      .describe('localStorage key remembering the name typed in the start box.'),
+  }),
 });
 
 export type UiConfig = z.infer<typeof uiConfigSchema>;

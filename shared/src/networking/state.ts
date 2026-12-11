@@ -13,20 +13,54 @@ export const MoveInput = schema(
     throttle: t.quantized({ min: -1, max: 1, bits: 8 }).default(0),
     /** -1 (full left) to 1 (full right). */
     steer: t.quantized({ min: -1, max: 1, bits: 8 }).default(0),
+    handbrake: t.boolean().default(false),
+    /** Asks to put the vehicle back on its wheels (one step only). */
+    reset: t.boolean().default(false),
   },
   'MoveInput',
 );
 export type MoveInput = SchemaType<typeof MoveInput>;
 
-/** A player as every client sees it. Position on the ground plane, in meters. */
+// Wire ranges of the vehicle motion. Beyond them a value is clamped: far above what a van does.
+/** Unit: m/s (180 km/h). */
+const MAX_SPEED = 50;
+/** Unit: rad/s. */
+const MAX_SPIN = 20;
+/** Front wheel angle. Unit: radians. */
+const MAX_STEER = 1;
+const quaternionPart = () => t.quantized({ min: -1, max: 1, bits: 16 });
+const velocity = () => t.quantized({ min: -MAX_SPEED, max: MAX_SPEED, bits: 16 });
+const spin = () => t.quantized({ min: -MAX_SPIN, max: MAX_SPIN, bits: 16 });
+
+/**
+ * A player as every client sees it, in meters. With driving on the server, the full vehicle
+ * state too (rotation, velocities, wheel angle), so the client's prediction can restart from it.
+ * About 50 bytes per moving player per patch (design-notes 1.17 has the bandwidth budget).
+ */
 export const PlayerState = schema(
   {
     name: t.string().default(''),
     // Defaults matter: a field never set is not sent, and arrives as null on the client
     x: t.float32().default(0),
+    y: t.float32().default(0),
     z: t.float32().default(0),
     /** Radians, 0 = facing +z. 16 bits on the wire. */
     heading: t.angle().default(0),
+    /** Rotation quaternion (16 bits each); renormalize after reading. */
+    qx: quaternionPart().default(0),
+    qy: quaternionPart().default(0),
+    qz: quaternionPart().default(0),
+    qw: quaternionPart().default(1),
+    /** Linear velocity. Unit: m/s. */
+    vx: velocity().default(0),
+    vy: velocity().default(0),
+    vz: velocity().default(0),
+    /** Angular velocity. Unit: rad/s. */
+    wx: spin().default(0),
+    wy: spin().default(0),
+    wz: spin().default(0),
+    /** Front wheel angle; positive turns left. Unit: radians. */
+    steer: t.quantized({ min: -MAX_STEER, max: MAX_STEER, bits: 16 }).default(0),
     /** False while the player's connection is dropped and the seat is held. */
     connected: t.boolean().default(true),
   },

@@ -3,10 +3,9 @@
 import { cityConfig, cityOpened, drivingConfig, generateGridCity } from '@taxibe/shared';
 import type { GLTF } from '../../render/index.ts';
 import { publicUrl } from '../atoms/asset-url.ts';
-import { createPhysicsWorld, initPhysics } from '../atoms/physics.ts';
+import { createPhysicsWorld, initPhysics, spawnPose } from '@taxibe/shared/physics';
 import { vehicleSpec } from '../atoms/vehicle-data.ts';
 import { createCityLevel } from '../organisms/city-level.ts';
-import { spawnPose } from '../organisms/vehicle.ts';
 import { createDrivingScene, type DrivingScene } from '../templates/driving-scene.ts';
 import type { PageContext } from './page-context.ts';
 
@@ -36,6 +35,8 @@ export async function openTestCity(context: PageContext): Promise<DrivingScene> 
       models: { body: bodyModel, wheel: wheelModel },
       spawn: spawnPose(layout.spawn.position, layout.spawn.yaw),
     },
+    // The server runs the same seeded city (server/src/driving)
+    online: true,
   });
   context.events.emit(cityOpened, { layout });
   return scene;
