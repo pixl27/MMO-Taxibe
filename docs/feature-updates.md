@@ -27,14 +27,14 @@ Template:
 
 ### 2026-12-12: A reloaded tab takes its held seat back
 - **Type:** Modified
-- **Commit:** pending
+- **Commit:** 2ad6b98
 - **Author:** MiradoRalafi (with Claude)
 - **Area:** `client/src/networking/` (M5: `held-seat.ts`, session, module; config `client/network.json` `reconnect.storageKey`); `client/src/ui/organisms/connect-panel.ts` (M13)
 - **What changed:** Reloading or reopening a tab used to ask for the name again and join as a new player (a new bus), while the old seat sat held. Now the tab keeps the seat's reconnection token in `sessionStorage` and takes the seat back on load (same player, same bus, crew rules see a reconnection), without the start box. If the server no longer holds it, the start box shows as before.
 
 ### 2026-12-12: Disconnects: stopped bus, grace period, refunds (M8 step 5)
 - **Type:** Added
-- **Commit:** pending
+- **Commit:** 78c58f5
 - **Author:** MiradoRalafi (with Claude)
 - **Area:** `server/src/crew/` + `shared/src/crew/` (M8: stop input, rules, config `server/crew.json`); `shared/src/passengers/` + `server/src/passengers/` (M7: `busEmptied`, `passengerRefunded`, no boarding while the driver is dropped); `server/src/economy/` (M9: refund rows); `server/src/networking/` (M5: `adjustCommands` hook)
 - **What changed:** When a driver drops, the server stops their bus (brakes, then holds the handbrake) and nobody new boards it. If the driver is back within the grace period (1 minute), the run goes on. If not, the bus is emptied: riders who paid get their fare back from the bus's earnings (a `refund` row), the others leave without paying. A driver who leaves the game takes the bus away, emptied the same way. While a receveur is dropped, their bus collects fares on boarding until they are back. World features can now replace a player's input for a step (`adjustCommands`).
