@@ -45,7 +45,7 @@ A taxi-be ("big taxi" in Malagasy) is the shared minibus that is Madagascar's ma
 - **Lines:** Each cooperative owns a set list of taxi-be lines. Each line defines a fixed route: every Red 147 follows the same path through the city. The player is assigned a line from their cooperative. Lines are **not just numbers** (see 1.1).
 - **Roles:** The player chooses to be either the **driver** or the **receveur** (the conductor who calls destinations, packs passengers and collects fares).
   - **Driver:** drives the route with arcade-style handling tuned for touch controls; deals with Tana's traffic, hills, jams and narrow streets; decides when to stop for waiting passengers; races rival buses to the next group of passengers.
-  - **Receveur:** driving sounds more fun on paper, so the receveur needs a real skill game: calling destinations to attract passengers, choosing who to take on (by destination and fare), packing as many passengers as possible into the seats, and **collecting each passenger's fare by hand** and giving correct change. A fare isn't collected automatically: a passenger the receveur forgets to collect from rides for free (see 1.6).
+  - **Receveur:** driving sounds more fun on paper, so the receveur needs a real skill game: calling destinations to attract passengers, choosing who to take on (by destination and fare), packing as many passengers as possible into the seats, and **collecting each passenger's fare by hand** and giving correct change. A fare isn't collected automatically: a passenger the receveur forgets to collect from rides for free (see 1.6). The receveur plays in the 3D world, not in a menu: they walk inside the bus in first person and collect a fare by pointing at the passenger (1.20).
 - **Passengers:** NPCs spawn along routes, wait at stops or flag the bus down anywhere, as in real life. Where and when they appear varies by time of day (tuned with the passenger heatmap tool, 7.9). Each has a destination and pays the line's flat fare.
 - **Routes** are authored in the route editor (7.1) and exported as GeoJSON, read by both the game client and the server.
 
@@ -388,7 +388,7 @@ No architecture is secure by itself; security comes from specific protections, k
 
 The world will hold hundreds of thousands of objects (buildings, people, vehicles), on low-end phones. The question was whether to build the whole game as a data-oriented entity system (ECS, like Unity's DOTS). Decision: **no single ECS for the whole game; feature modules stay the overall structure, and every module that handles large populations stores and processes them in a data-oriented way.**
 
-**The overall structure stays:** feature modules (M1–M28) that talk through typed events and their `index.ts`, with game rules as pure shared code (the same on the server, in the client and in sandboxes) and a thin layer that connects them to the network, the renderer and the DOM. It is not GameObject-oriented: the Three.js scene graph only draws; what happens is decided by the simulations. This keeps modules independent for a team of several people and AIs (development rules 1, 8), and much of the game isn't entity-shaped anyway (money, crews, the day cycle, translations).
+**The overall structure stays:** feature modules (M1–M29) that talk through typed events and their `index.ts`, with game rules as pure shared code (the same on the server, in the client and in sandboxes) and a thin layer that connects them to the network, the renderer and the DOM. It is not GameObject-oriented: the Three.js scene graph only draws; what happens is decided by the simulations. This keeps modules independent for a team of several people and AIs (development rules 1, 8), and much of the game isn't entity-shaped anyway (money, crews, the day cycle, translations).
 
 **Where the numbers are, and what limits them:**
 
@@ -410,6 +410,22 @@ The world will hold hundreds of thousands of objects (buildings, people, vehicle
 **Measure before choosing (rule 15):** before NPC traffic (M11) starts, a benchmark on the reference phone: about 5,000 NPC cars stepped as plain objects, as typed arrays and with a small ECS library (e.g. bitECS: tiny, typed arrays, MIT), drawn instanced; and how many synced entities per player Colyseus handles. Its result decides the **shared vehicle store**: vehicles are the one thing many modules act on (driving, traffic, police, collisions, upkeep), so they may get a small ECS or typed-array store of their own, owned by one module and used by the others through its interface. That store, if any, stays inside the world simulation; it does not become the architecture of the whole game.
 
 **Known rework:** the passenger simulation (M7) keeps one object per passenger and syncs every passenger to the whole room. Fine for one route; before the first real neighborhood it moves to simulation LOD, typed-array storage for the crowd and interest-managed sync.
+
+## 1.20 Receveur gameplay and bus interiors (decided 2026-12-11)
+
+**The receveur plays in the world, not in a UI screen.**
+
+- **Two cameras, like the driver:** a camera outside the bus (chase view) and a **first-person** view. Fares can only be collected in first person.
+- **Moving in first person:** the receveur walks freely inside the bus, on its **walkable floor**, while the bus drives (their position is kept relative to the bus, so it carries them along). **At stops they can step out** through the side door onto the sidewalk to call and pack passengers, and step back in. Leaving the bus is only possible while it is stopped; what happens when the bus drives off without them (catch the door when close enough, or be put back aboard after a delay) is tuned in play, with config values (1.16).
+- **Collecting a fare:** point at a passenger (mouse on PC, look direction in first person): the passenger under the pointer gets an **outline**; click to collect. On phones, **tap the passenger**. The outline is drawn only on that one passenger, cheap enough for low-end phones. Correct change is given automatically for now.
+- **The server checks every collection** (never trust the client, rule 16): the receveur is in first person, close enough to the passenger (reach distance in config), the passenger is on their bus and hasn't paid; collections are rate-limited. Paid and unpaid riders stay tracked separately (1.6); this replaces M9's stand-in "pay on boarding".
+- **Later phases:** calling destinations, choosing who boards, packing seats, and a change mini-game (the rest of the receveur's skill game in section 1) build on this.
+
+**Bus interiors are data.**
+
+- Each vehicle type has **interior data**: the walkable floor (polygons on the floor of the cabin, plus the step at the door), the doors, and the **passenger spots**: seats and standing places, each with a position and facing. The number of spots is the vehicle's capacity.
+- Riders take a free spot when they board (seats first, then standing places) and are drawn there, so the receveur can walk up to them and the driver sees a full bus.
+- The data is made with the **bus interior editor** (7.11) and validated by a schema in the vehicles module, like other content (rule 10). The server uses the same data to check the receveur's position and reach.
 
 ## 2. Platform and engine
 
@@ -586,7 +602,18 @@ Simulates hundreds of bot players connecting to a Colyseus server, with fake lag
 3. Texture library + city and building style editor.
 4. Bus livery editor.
 5. Asset budget checker (as soon as real assets exist) and load tester (before multiplayer scales up).
-6. The rest when their game systems are built.
+6. Bus interior editor (7.11), before the receveur gameplay needs real interiors.
+7. The rest when their game systems are built.
+
+### 7.11 Bus interior editor (decided 2026-12-11)
+
+A Studio tool with a 3D preview of a vehicle's model (the same renderer as the game):
+
+- **Draw the walkable floor** inside the cabin (and the door step) as polygons on the floor.
+- **Place the doors** (where the receveur and passengers get on and off).
+- **Place passenger spots:** seats and standing places, each with a position and a facing, numbered in the order riders fill them.
+- **Checks:** every spot sits on or next to the floor, the floor is reachable from a door, spots don't overlap.
+- Saves the vehicle's interior data (JSON, schema in the vehicles module), read by the game and the server (1.20). Needed before the receveur gameplay (M8) can use real interiors.
 
 ### BlenderGIS
 
@@ -595,7 +622,7 @@ Not the main pipeline: it's manual, not repeatable, OSM-only heights (mostly mis
 
 ## 8. Roadmap
 
-The full task list is in `docs/roadmap.md`, **grouped by module** (M1–M28) so each person can own a module and work without merge conflicts. Each task has a phase tag: P0 foundations, P1 MVP (1.4), P2 first real neighborhood and route editor, P3 core MMO systems, P4 progression and business, P5 later.
+The full task list is in `docs/roadmap.md`, **grouped by module** (M1–M29) so each person can own a module and work without merge conflicts. Each task has a phase tag: P0 foundations, P1 MVP (1.4), P2 first real neighborhood and route editor, P3 core MMO systems, P4 progression and business, P5 later.
 
 Module rules (decided 2026-12-09): one owner per module at a time; a module only edits its own folders (e.g. `shared/police/`, `server/police/`, `client/police/`); modules use each other only through their `index.ts`; config, translations, sounds and data are per-module files discovered automatically, so no central list is edited by several modules; Core (M2) is the only shared hotspot and changes there are agreed first.
 

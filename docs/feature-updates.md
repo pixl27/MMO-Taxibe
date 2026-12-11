@@ -25,6 +25,13 @@ Template:
 
 ## Log
 
+### 2026-12-11: Receveur in first person, and bus interiors as data (design)
+- **Type:** Modified
+- **Commit:** c32c665
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `docs/design-notes.md` (section 1 roles, new 1.20, new 7.11), `docs/roadmap.md` (M4, M7, M8, new M29), GDD 2.4 and 9.11, `CLAUDE.md`
+- **What changed:** The receveur plays in the world, not a UI screen: an outside camera and a first-person view, walking inside the moving bus and out at stops; fares are collected by pointing at a passenger (outlined) and clicking, or tapping on phones, checked by the server. Calling, choosing, packing and giving change move to later phases. Bus interiors (walkable floor, doors, seat and standing spots) become vehicle data made with a new Studio bus interior editor (new module M29).
+
 ### 2026-12-11: Player names above their vans
 - **Type:** Added
 - **Commit:** 8aeefe1
