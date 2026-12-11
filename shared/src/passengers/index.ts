@@ -10,8 +10,9 @@ export {
   passengerRefunded,
   passengerGaveUp,
   passengerStopRequested,
-  runAcceptRequested,
+  runAssigned,
   runChanged,
+  runFinished,
   type PassengerRef,
 } from './events.ts';
 export {

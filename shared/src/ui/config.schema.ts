@@ -2,6 +2,7 @@
 import { defineConfigSchema, z } from '../schema.ts';
 
 const pixels = z.number().int().min(0);
+const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'color like "#bfd1e6"');
 
 export const uiConfigSchema = z.strictObject({
   touch: z.strictObject({
@@ -11,11 +12,68 @@ export const uiConfigSchema = z.strictObject({
     smallButtonFactor: z.number().min(0.2).max(1).describe('Small button size, × big button.'),
     marginPx: pixels.describe('Gap between buttons and screen edges. Unit: CSS pixels.'),
   }),
-  garage: z.strictObject({
-    toggleKeys: z
-      .array(z.string().min(1))
+  dashboard: z.strictObject({
+    widthPx: pixels.describe('Width of the gauge cluster on a PC. Unit: CSS pixels.'),
+    touchWidthPx: pixels.describe('Width of the gauge cluster on phones. Unit: CSS pixels.'),
+    maxPixelRatio: z.number().min(1).max(3).describe('Sharpness cap on high-density screens.'),
+    speedStepKmh: z.number().int().min(5).describe('Speed between two numbers on the dial.'),
+    speedHeadroom: z
+      .number()
       .min(1)
-      .describe('Keyboard codes (KeyboardEvent.code) that open and close the garage.'),
+      .max(2)
+      .describe('Speed dial end, × the vehicle top speed (rounded up to a step).'),
+    rpmStep: z
+      .number()
+      .int()
+      .min(100)
+      .describe('Engine speed between two dial numbers. Unit: rpm.'),
+    needleResponse: z
+      .number()
+      .positive()
+      .describe('How fast the needles catch up (higher: stiffer). Unit: 1/s.'),
+    colors: z.strictObject({
+      face: color,
+      rim: color,
+      mark: color,
+      danger: color.describe('Red zone of the rev counter, past the redline.'),
+      needle: color,
+      hub: color,
+      hubRim: color,
+      text: color,
+      display: color.describe('Background of the gear and trip displays.'),
+    }),
+  }),
+  minimap: z.strictObject({
+    sizePx: pixels.describe('Side of the square minimap on a PC. Unit: CSS pixels.'),
+    touchSizePx: pixels.describe('Side of the minimap on phones. Unit: CSS pixels.'),
+    rangeMeters: z
+      .number()
+      .positive()
+      .describe('Distance from the centre to the edge of the minimap. Unit: meters.'),
+    pixelsPerMeter: z
+      .number()
+      .positive()
+      .max(4)
+      .describe('Resolution of the city drawn once for the minimap (memory: side² × this²).'),
+    maxPixelRatio: z.number().min(1).max(3).describe('Sharpness cap on high-density screens.'),
+    cornerRadiusPx: pixels.describe('Rounded corners. Unit: CSS pixels.'),
+    routeWidthPx: z.number().positive().describe('Mission route line width. Unit: CSS pixels.'),
+    iconSizePx: z.number().positive().describe('Place and objective icons. Unit: CSS pixels.'),
+    playerSizePx: z.number().positive().describe('Player arrow length. Unit: CSS pixels.'),
+    edgeInsetPx: z
+      .number()
+      .min(0)
+      .describe('An objective out of range sticks to the edge this far inside. Unit: CSS pixels.'),
+    colors: z.strictObject({
+      road: color,
+      block: color,
+      park: color,
+      building: color,
+      wall: color,
+      route: color.describe('Mission route.'),
+      objective: color,
+      player: color,
+    }),
   }),
   connect: z.strictObject({
     nameStorageKey: z

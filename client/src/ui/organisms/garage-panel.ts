@@ -1,31 +1,23 @@
-// Organism: the garage. A button (and keys) opens a panel listing the skins with their colors;
-// picking one asks the livery module to paint the vehicle. The panel only shows what the livery
+// Organism: the garage panel, open while the bus stands at the garage door (a city place),
+// listing the skins with their colors; picking one asks the livery module to paint the vehicle. The panel only shows what the livery
 // module offers and applies (skinsOffered, skinApplied).
 import {
-  garageOpened,
+  garageDoorChanged,
   skinApplied,
   skinSelectRequested,
   skinsOffered,
   type EventBus,
   type SkinSummary,
   type Translator,
-  type UiConfig,
 } from '@taxibe/shared';
 import { el } from '../atoms/element.ts';
 
 export interface GaragePanel {
-  /** The open button and the panel. */
-  readonly elements: readonly HTMLElement[];
+  readonly element: HTMLElement;
   dispose(): void;
 }
 
-export function createGaragePanel(
-  events: EventBus,
-  i18n: Translator,
-  cfg: UiConfig['garage'],
-): GaragePanel {
-  const open = el('button', 'garage-open', i18n.t('ui.garage.open'));
-  open.type = 'button';
+export function createGaragePanel(events: EventBus, i18n: Translator): GaragePanel {
   const panel = el('div', 'garage');
   panel.hidden = true;
   const title = el('div', 'garage__title', i18n.t('ui.garage.title'));
@@ -49,23 +41,12 @@ export function createGaragePanel(
     return button;
   };
 
-  let isOpen = false;
-  const setOpen = (value: boolean): void => {
-    isOpen = value;
-    panel.hidden = !value;
-    open.hidden = value;
-    if (!value) return;
+  const offDoor = events.on(garageDoorChanged, (inside) => {
+    panel.hidden = !inside;
     // The mouse may be captured for looking around: free it so the skins can be clicked
-    if (document.pointerLockElement) document.exitPointerLock();
-    events.emit(garageOpened, undefined);
-  };
-  open.addEventListener('click', () => setOpen(true));
-  close.addEventListener('click', () => setOpen(false));
-  const onKey = (event: KeyboardEvent): void => {
-    if (event.repeat || !cfg.toggleKeys.includes(event.code)) return;
-    setOpen(!isOpen);
-  };
-  window.addEventListener('keydown', onKey);
+    if (inside && document.pointerLockElement) document.exitPointerLock();
+  });
+  close.addEventListener('click', () => (panel.hidden = true));
 
   const offOffered = events.on(skinsOffered, ({ skins, selected }) => {
     list.replaceChildren();
@@ -80,9 +61,9 @@ export function createGaragePanel(
   const offApplied = events.on(skinApplied, ({ id }) => mark(id));
 
   return {
-    elements: [open, panel],
+    element: panel,
     dispose() {
-      window.removeEventListener('keydown', onKey);
+      offDoor();
       offOffered();
       offApplied();
     },

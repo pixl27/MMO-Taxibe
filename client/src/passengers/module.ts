@@ -1,5 +1,6 @@
 // Passengers (M7, client part): when a generated city opens, runs the bus route there: stop
-// signs, people waiting, getting on and off, and the free / working status of the bus. Also
+// signs, people waiting, getting on and off, and the free / working status of the bus, while a
+// route is assigned (runAssigned, from a cooperative mission; free roam otherwise). Also
 // reports the passengers the server syncs into the world room (passengersRendered).
 // Online, the people are the server's: drawn by the server crowd, and counted on board from the
 // room state; the run keeps the status, the guide arrow and the stop circles.
@@ -8,6 +9,7 @@ import {
   cityOpened,
   connectionStatusChanged,
   passengersConfig,
+  runAssigned,
   type CityLayout,
 } from '@taxibe/shared';
 import { defineClientModule, type ClientContext } from '../core/index.ts';
@@ -32,6 +34,7 @@ export default defineClientModule({
     let layout: CityLayout | undefined;
     /** This player's session while in a room: the id of their bus on the server. */
     let sessionId: string | undefined;
+    let assigned = false;
 
     const openRun = (ctx: ClientContext, city: CityLayout): void => {
       run?.dispose();
@@ -44,10 +47,14 @@ export default defineClientModule({
         roadY: 0, // generateGridCity puts the road surface at y = 0
         scene: renderWorld().scene,
         events: ctx.events,
+        assigned,
       });
     };
 
     offs.push(
+      context.events.on(runAssigned, (assignment) => {
+        assigned = assignment !== null;
+      }),
       context.events.on(cityOpened, ({ layout: city }) => {
         layout = city;
         crowd?.dispose();

@@ -60,6 +60,34 @@ Template:
 - **Area:** new `server/src/crew/` (M8) and `server/src/receveur/` (M30); `server/src/networking/` + `shared/src/networking/` (M5); `server/src/driving/van-movement.ts` (M4); `server/src/passengers/` + `shared/src/passengers/events.ts` (M7); `server/src/economy/` + `shared/src/economy/` (M9); config `server/crew.json`, `server/economy.json`
 - **What changed:** On the server, a bus is now separate from the players in it. A driver gets a bus of their own; a player who joins as receveur (the role the receveur module adds) has no vehicle, takes the free seat of a bus with `crew.takeSeat` and rides along with it; a taken seat or a missing bus is refused; when the driver leaves, the bus goes and the receveur picks another; without the receveur module that role is refused (drivers-only game). Networking: players have `hasVehicle` and `ridesWith`, join options carry a `crew` choice, and world features get join hooks (refuse, before placement) and their own client messages. Fares: a bus without a fare collector aboard collects on boarding (moved from the economy to crews), and Passengers reports each paid fare with its bus (`passengerPaid`). Money: buses have ledger accounts; fuel and the versement are charged per bus at night and the rest is split equally between its crew (`crewShare` rows), losses too. The client is unchanged: everyone still joins as a driver.
 
+### 2026-12-11: Gauge cluster replaces the speed text
+- **Type:** Modified
+- **Commit:** 750ad11
+- **Author:** NyAvoKevin (with Claude)
+- **Area:** `client/src/ui/` (new `dashboard.ts`, `atoms/gauge.ts`; removed `hud.ts`, `molecules/speedometer.ts`), config `ui.json` (`dashboard`), translations `ui`, `docs/credits.md`
+- **What changed:** The big speed number and the "max km/h" line at the top are gone. A car-style gauge cluster (rev counter and speedometer, ported from "HTML5 Canvas Car Speedometer", MIT) sits bottom right, top centre on phones. Its needles follow the engine rpm and the speed with a short lag, the rev counter is red past the vehicle's redline, and small displays show the gear (R in reverse) and the trip distance.
+
+### 2026-12-11: Minimap with the objective
+- **Type:** Added
+- **Commit:** 750ad11
+- **Author:** NyAvoKevin (with Claude)
+- **Area:** `client/src/ui/` (new `minimap.ts`, `atoms/minimap-math.ts`), `shared/src/ui/events.ts` (`objectiveChanged`), `client/src/passengers/` (sets the objective), `vehicleTelemetry` gets `yaw` (`client/src/driving/atoms/yaw.ts`), config `ui.json` (`minimap`)
+- **What changed:** A GTA-style minimap sits bottom left (bottom centre on phones) and turns with the bus. It shows the city, the cooperative house and garage, the mission route, and the objective (terminus or next stop), which sticks to the edge when far.
+
+### 2026-12-11: Garage is a building in the city
+- **Type:** Modified
+- **Commit:** 750ad11
+- **Author:** NyAvoKevin (with Claude)
+- **Area:** `shared/src/city/` (places: cooperative house and garage, `doors.ts`), config `city.json` (`places`, `doors`, `spawnBehind`), `client/src/livery/`, `client/src/ui/organisms/garage-panel.ts`, `client/src/coops/`, `client/src/driving/organisms/city-level.ts`, config `ui.json` and `coops.json`
+- **What changed:** The GARAGE button and the `G` key are removed. The garage is now a blue building in the test city, and stopping in the circle at its door opens the skin panel. The city now has places (cooperative house, garage), each with a door circle drawn by the city level, and one shared door check that both use.
+
+### 2026-12-11: Cooperative house, free roam and missions (M17)
+- **Type:** Added
+- **Commit:** 750ad11
+- **Author:** NyAvoKevin (with Claude)
+- **Area:** new module `shared/src/coops/` + `client/src/coops/` (M17), data `shared/data/coops/`, config `client/coops.json`, translations `coops` and `ui`; `shared/src/city/` (house block, spawn), `shared/src/passengers/` + `client/src/passengers/` (route assigned by a mission), `client/src/ui/` (house panel, mission card), design notes 1.21
+- **What changed:** The player now starts parked at a cooperative house and drives freely, with no arrow or run panel. Stopping in the yellow circle at the house door opens a panel to join a cooperative and take one of its missions; the mission text shows in a card, the arrow leads to the terminus, the run starts there by itself and each loop counts until the mission is done. The `E` key and the accept button are removed.
+
 ### 2026-12-11: Crews and receveur interfaces, bus interior data (M8 step 1)
 - **Type:** Added
 - **Commit:** e3a2d3d

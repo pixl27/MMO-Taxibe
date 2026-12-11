@@ -4,8 +4,16 @@ import { defineEvent } from '../core/events.ts';
 import type { RunView } from './run.ts';
 import type { AlightReason } from './simulation.ts';
 
-/** The crew asked to accept the route (button or key); applied only at the terminus. */
-export const runAcceptRequested = defineEvent('passengers.acceptRequested');
+/**
+ * The crew has a route to drive (a cooperative mission, M17), or none: free roam (null). While
+ * assigned, the guide shows the way and the run starts when the bus stops at the terminus.
+ */
+export const runAssigned = defineEvent<{ readonly variantId: string } | null>(
+  'passengers.runAssigned',
+);
+
+/** The bus finished a loop of its route, back at the terminus. */
+export const runFinished = defineEvent<{ readonly delivered: number }>('passengers.runFinished');
 
 /** The run changed: status, offer at the terminus, next stop, riders. */
 export const runChanged = defineEvent<RunView>('passengers.runChanged');

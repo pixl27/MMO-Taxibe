@@ -203,6 +203,7 @@ The receveur role, as a removable module: it registers its role with crews, and 
 
 - [ ] P1 · Sandbox: a page showing every UI screen with fake data, in both languages
 - [ ] P1 · UI framework: HTML/CSS overlays, touch-first, all text through translations
+- [x] P1 · Gauge cluster (rev counter, speedometer, gear, trip) and GTA-style minimap with objective (design notes, Driving HUD)
 - [ ] P1 · Main menu, role choice, HUD (speed, fuel, money, time, passengers)
 - [ ] P1 · Settings: quality preset, language, sound
 - [ ] P3 · Screens other modules need (shops, police stop, chat) built as components those modules plug in
@@ -240,6 +241,7 @@ The receveur role, as a removable module: it registers its role with crews, and 
 **Owns:** `shared/coops/`, `server/coops/`, `client/coops/` · **Needs to start:** M1, interfaces of M6, M9, M15 · **Needs to test in-game:** M6, M9, M13, M15 · **Owner:**
 
 - [ ] P3 · Sandbox: test cooperatives and players to try joining and line assignment
+- [x] P1 · Cooperative house in the test city: free roam, join a cooperative, take a mission (loops on a line), mission card (design notes 1.21)
 - [ ] P3 · Fictional cooperatives: joining, line assignment
 - [ ] P3 · Line capacity rules (cap or spread players)
 - [ ] P4 · Buying and owning buses, fleets

@@ -144,14 +144,13 @@ describe('bus run', () => {
   it('shows the next stop and who gets off there', () => {
     const state = started();
     dwell(state, stoppedAt(0));
-    const view = runView(state, route, driving, cfg);
+    const view = runView(state, route, cfg);
     expect(view.status).toBe('working');
     expect(view.nextStop).toBe(1);
     expect(view.gettingOff).toBe(state.riders.filter((p) => p.to === 1).length);
     expect(view.waitingThere).toBe(state.waiting.filter((p) => p.from === 1).length);
-    expect(runView(createRunState(), route, stoppedAt(0), cfg)).toMatchObject({
+    expect(runView(createRunState(), route, cfg)).toMatchObject({
       status: 'free',
-      canAccept: true,
       nextStop: null,
     });
   });

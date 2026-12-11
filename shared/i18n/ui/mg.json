@@ -1,15 +1,11 @@
 {
-  "speed": "{speed} km/h",
-  "vehicleLine": "{name} · {max} km/h farafahabetsany",
-  "keyboardHelp": "W/S: mandeha/frena · A/D: mivily · Space: frein à main · R: averina · C: fakantsary · E: ekena ny làlana · G: garazy · Totozy: mijery · Kodiarana: zoom · Esc: totozy malalaka",
+  "keyboardHelp": "W/S: mandeha/frena · A/D: mivily · Space: frein à main · R: averina · C: fakantsary · Totozy: mijery · Kodiarana: zoom · Esc: totozy malalaka",
   "clickToDrive": "Tsindrio ny efijery raha hitondra",
   "loading": "Andraso kely... {percent}%",
   "run": {
     "free": "Malalaka",
     "working": "Miasa",
-    "goToTerminus": "Mijanona eo amin'ny takelaka mena eo amin'ny terminus",
-    "offer": "Terminus · làlana misy fiantsonana {stops}",
-    "accept": "Ekena ny làlana",
+    "goToTerminus": "Mankanesa any amin'ny terminus (takelaka mena) ary mijanona mba hanombohana",
     "terminus": "Terminus",
     "stopName": "Fiantsonana {number}",
     "nextStop": "Fiantsonana manaraka: {stop}",
@@ -27,7 +23,6 @@
     "reset": "AVERINA"
   },
   "garage": {
-    "open": "GARAZY",
     "title": "Garazy · safidio ny loko",
     "close": "Hidio"
   },
@@ -44,5 +39,27 @@
     "empty": "Mbola tsy misy taxi-be manana toerana receveur malalaka. Andraso hisy mpamily ho tonga.",
     "refused": "Efa nisy naka io toerana io, misafidiana taxi-be hafa.",
     "leave": "HANOVA TAXI-BE"
+  },
+  "mission": {
+    "title": "Iraka: {title}",
+    "loops": "Fihodinana: {done}/{loops}",
+    "completed": "Vita ny iraka! Miverena any amin'ny kaoperativa raha hanao iraka hafa."
+  },
+  "coop": {
+    "title": "Kaoperativa",
+    "chooseCoop": "Midira ao amin'ny kaoperativa iray mba hahazoana iraka.",
+    "join": "Hiditra",
+    "missions": "Irak'ilay kaoperativa",
+    "loops": "Fihodinana {loops}",
+    "take": "Raisina",
+    "cancel": "Ajanona",
+    "leave": "Hiala amin'ny kaoperativa",
+    "close": "Hidio"
+  },
+  "dashboard": {
+    "speedUnit": "km/h",
+    "rpmUnit": "x1000 tr/min",
+    "trip": "{km} km",
+    "reverse": "R"
   }
 }

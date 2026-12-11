@@ -1,6 +1,14 @@
 // Public interface of city generation's shared part (M20): the generated test city and its config.
 export { cityConfig, type CityConfig } from './config.ts';
-export { generateGridCity, type CityBox, type CityLayout } from './grid-city.ts';
+export {
+  generateGridCity,
+  PLACE_IDS,
+  type CityBox,
+  type CityLayout,
+  type CityPlace,
+  type PlaceId,
+} from './grid-city.ts';
+export { createDoorWatch, type DoorChange, type DoorWatch } from './doors.ts';
 export type { CityRoute, CityStop, GroundPoint } from './route-loop.ts';
 export { cityOpened } from './events.ts';
 export { routeGuide, type RouteGuideOptions } from './route-guide.ts';

@@ -17,3 +17,4 @@ export * from './networking/index.ts';
 export * from './economy/index.ts';
 export * from './crew/index.ts';
 export * from './receveur/index.ts';
+export * from './coops/index.ts';
