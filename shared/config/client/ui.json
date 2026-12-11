@@ -6,8 +6,47 @@
     "smallButtonFactor": 0.6,
     "marginPx": 18
   },
-  "garage": {
-    "toggleKeys": ["KeyG"]
+  "dashboard": {
+    "widthPx": 340,
+    "touchWidthPx": 230,
+    "maxPixelRatio": 2,
+    "speedStepKmh": 20,
+    "speedHeadroom": 1.15,
+    "rpmStep": 1000,
+    "needleResponse": 12,
+    "colors": {
+      "face": "#000000",
+      "rim": "#8b8b8b",
+      "mark": "#ffffff",
+      "danger": "#c1272d",
+      "needle": "#ff2a1a",
+      "hub": "#0d0d0d",
+      "hubRim": "#2a2a2a",
+      "text": "#ffffff",
+      "display": "#2b2b2b"
+    }
+  },
+  "minimap": {
+    "sizePx": 180,
+    "touchSizePx": 128,
+    "rangeMeters": 110,
+    "pixelsPerMeter": 1.5,
+    "maxPixelRatio": 2,
+    "cornerRadiusPx": 22,
+    "routeWidthPx": 4,
+    "iconSizePx": 12,
+    "playerSizePx": 16,
+    "edgeInsetPx": 10,
+    "colors": {
+      "road": "#5b626d",
+      "block": "#262b33",
+      "park": "#2f4d32",
+      "building": "#323843",
+      "wall": "#121417",
+      "route": "#b45cff",
+      "objective": "#ffd24a",
+      "player": "#ffffff"
+    }
   },
   "connect": {
     "nameStorageKey": "taxibe.playerName"

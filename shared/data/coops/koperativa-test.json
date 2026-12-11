@@ -1,0 +1,20 @@
+{
+  "id": "koperativa-test",
+  "nameKey": "coops.names.koperativaTest",
+  "missions": [
+    {
+      "id": "test-morning-run",
+      "variantId": "0-mena",
+      "loops": 1,
+      "titleKey": "coops.missions.morningRun.title",
+      "textKey": "coops.missions.morningRun.text"
+    },
+    {
+      "id": "test-full-shift",
+      "variantId": "0-mena",
+      "loops": 3,
+      "titleKey": "coops.missions.fullShift.title",
+      "textKey": "coops.missions.fullShift.text"
+    }
+  ]
+}

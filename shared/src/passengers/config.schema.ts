@@ -28,10 +28,6 @@ export const passengersConfigSchema = z.strictObject({
       .tuple([z.number().int().min(0), z.number().int().min(0)])
       .refine(([min, max]) => min <= max, 'min must not exceed max')
       .describe('People waiting at each stop when a run starts: [min, max], both included.'),
-    acceptKeys: z
-      .array(z.string().min(1))
-      .min(1)
-      .describe('Keyboard codes (KeyboardEvent.code) that accept the route at the terminus.'),
   }),
   visuals: z.strictObject({
     personHeight: meters('Height of a waiting person.'),

@@ -33,6 +33,8 @@ export interface VehicleTelemetry {
   readonly offroad: boolean;
   /** Where the vehicle is, as drawn this frame: [x, y, z]. Unit: meters. */
   readonly position: readonly [number, number, number];
+  /** Direction the vehicle faces, seen from above (0 = +Z, toward +X is positive). Unit: radians. */
+  readonly yaw: number;
 }
 
 export const vehicleTelemetry = defineEvent<VehicleTelemetry>('vehicles.telemetry');

@@ -1,15 +1,11 @@
 {
-  "speed": "{speed} km/h",
-  "vehicleLine": "{name} · max {max} km/h",
-  "keyboardHelp": "W/S : gaz/frein · A/D : tourner · Espace : frein à main · R : replacer · C : caméra · E : accepter le trajet · G : garage · Souris : regarder · Molette : zoom · Échap : libérer la souris",
+  "keyboardHelp": "W/S : gaz/frein · A/D : tourner · Espace : frein à main · R : replacer · C : caméra · Souris : regarder · Molette : zoom · Échap : libérer la souris",
   "clickToDrive": "Cliquez sur l'écran pour conduire",
   "loading": "Chargement... {percent} %",
   "run": {
     "free": "Libre",
     "working": "En service",
-    "goToTerminus": "Arrêtez-vous au panneau rouge du terminus",
-    "offer": "Terminus · trajet de {stops} arrêts",
-    "accept": "Accepter le trajet",
+    "goToTerminus": "Allez au terminus (panneau rouge) et arrêtez-vous pour commencer",
     "terminus": "Terminus",
     "stopName": "Arrêt {number}",
     "nextStop": "Prochain arrêt : {stop}",
@@ -27,7 +23,6 @@
     "reset": "REPLACER"
   },
   "garage": {
-    "open": "GARAGE",
     "title": "Garage · choisir un habillage",
     "close": "Fermer"
   },
@@ -37,5 +32,27 @@
     "online": "Jouer en ligne",
     "offline": "Jouer hors ligne",
     "status": "En ligne : {status}"
+  },
+  "mission": {
+    "title": "Mission : {title}",
+    "loops": "Tours : {done}/{loops}",
+    "completed": "Mission terminée ! Retournez à la kaoperativa pour une autre."
+  },
+  "coop": {
+    "title": "Kaoperativa",
+    "chooseCoop": "Rejoignez une coopérative pour recevoir des missions.",
+    "join": "Rejoindre",
+    "missions": "Missions de la coopérative",
+    "loops": "{loops} tour(s) de ligne",
+    "take": "Prendre",
+    "cancel": "Abandonner",
+    "leave": "Quitter la coopérative",
+    "close": "Fermer"
+  },
+  "dashboard": {
+    "speedUnit": "km/h",
+    "rpmUnit": "x1000 tr/min",
+    "trip": "{km} km",
+    "reverse": "R"
   }
 }

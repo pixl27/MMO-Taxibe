@@ -1,5 +1,5 @@
 // Rules of a bus run (M7), pure and seeded so the server can run the same code later.
-// The bus is free until the crew accepts the route at the terminus (stop 0). Then it is working:
+// The bus is free until the run is accepted at the terminus (stop 0). Then it is working:
 // people wait at every stop, each with a stop further along the route where they get off. When
 // the bus stands still at a stop, riders for that stop get off one by one, then the people
 // waiting there get on while seats are left. Back at the terminus everyone gets off, the run
@@ -185,7 +185,6 @@ export function stepRun(
 /** What the crew sees: status, the next stop and who gets off there. */
 export interface RunView {
   readonly status: RunStatus;
-  readonly canAccept: boolean;
   readonly stops: number;
   /** Stop number of the next stop (0 = terminus); null while free. */
   readonly nextStop: number | null;
@@ -198,12 +197,11 @@ export interface RunView {
   readonly delivered: number;
 }
 
-export function runView(state: RunState, route: RunRoute, bus: BusSample, cfg: RunConfig): RunView {
+export function runView(state: RunState, route: RunRoute, cfg: RunConfig): RunView {
   const working = state.status === 'working';
   const visit = state.nextVisit;
   return {
     status: state.status,
-    canAccept: canAccept(state, route, bus, cfg),
     stops: route.stops.length,
     nextStop: working ? stopOfVisit(route, visit) : null,
     gettingOff: working ? state.riders.filter((p) => p.to <= visit).length : 0,

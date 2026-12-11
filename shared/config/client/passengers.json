@@ -6,8 +6,7 @@
     "stopSpeedKmh": 3,
     "boardSeconds": 0.8,
     "alightSeconds": 0.6,
-    "waitingPerStop": [1, 4],
-    "acceptKeys": ["KeyE"]
+    "waitingPerStop": [1, 4]
   },
   "visuals": {
     "personHeight": 1.7,

@@ -9,13 +9,13 @@ Both read `shared/config/client/passengers.json`: `run`, `visuals`, `guide` for 
 
 ## Bus run
 
-The rules of a **bus run**: the bus is free until the crew accepts the route at the terminus, then it is working; people wait at the stops, each knows the stop where they get off, they get on and off while the bus stands at a stop, and the run ends back at the terminus.
+The rules of a **bus run**: the bus is free until the run is accepted at the terminus (the client does it when a cooperative mission assigned the route and the bus stops there), then it is working; people wait at the stops, each knows the stop where they get off, they get on and off while the bus stands at a stop, and the run ends back at the terminus.
 
 ### Inputs and outputs
 
-- **In:** a `RunRoute` (stops in driving order, terminus first, as `[x, z]` points; the test city's `layout.route` fits), the bus position and speed (`BusSample`), and `run` from `shared/config/client/passengers.json` (seed, bus cap, stop radius and speed, seconds per person getting on or off, people per stop, accept keys).
-- **Out:** `RunState` and the `RunEvent`s of each step (`started`, `boarded`, `alighted`, `missed`, `finished`); `runView()` for the HUD (status, offer at the terminus, next stop, who gets off there, who waits, riders / cap).
-- **Events (`events.ts`):** `runAcceptRequested` (UI button or key asks to accept), `runChanged` (the `RunView`, sent when it changes).
+- **In:** a `RunRoute` (stops in driving order, terminus first, as `[x, z]` points; the test city's `layout.route` fits), the bus position and speed (`BusSample`), and `run` from `shared/config/client/passengers.json` (seed, bus cap, stop radius and speed, seconds per person getting on or off, people per stop).
+- **Out:** `RunState` and the `RunEvent`s of each step (`started`, `boarded`, `alighted`, `missed`, `finished`); `runView()` for the HUD (status, next stop, who gets off there, who waits, riders / cap).
+- **Events (`events.ts`):** `runAssigned` (a route to drive, from a cooperative mission, or `null`: free roam), `runChanged` (the `RunView`, sent when it changes), `runFinished` (a loop ended at the terminus).
 
 ### Rules (`run.ts`)
 

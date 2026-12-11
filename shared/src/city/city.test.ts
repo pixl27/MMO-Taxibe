@@ -2,7 +2,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { configId } from '../core/config-reader.ts';
 import { loadConfig } from '../core/node/config-files.ts';
 import type { CityConfig } from './config.schema.ts';
-import { generateGridCity, type CityBox } from './grid-city.ts';
+import { createDoorWatch } from './doors.ts';
+import { generateGridCity, PLACE_IDS, type CityBox } from './grid-city.ts';
 
 let cfg: CityConfig['testCity'];
 
@@ -53,6 +54,59 @@ describe('generated grid city', () => {
     const [west, east] = city.walls;
     expect(x).toBeGreaterThan(west!.x);
     expect(x).toBeLessThan(east!.x);
+  });
+
+  describe('places', () => {
+    it('fill their block with one building each, never a park', () => {
+      const city = generateGridCity({ ...cfg, parkChance: 1 });
+      for (const id of PLACE_IDS) {
+        const { building } = city.places[id];
+        expect(city.parks.some((p) => inside(building, p))).toBe(false);
+        expect(city.blocks.filter((b) => inside(building, b))).toHaveLength(1);
+        expect(city.buildings.filter((b) => inside(b, building))).toEqual([building]);
+        expect(building.color).toBe(cfg.places[id].color);
+      }
+    });
+
+    it('spawns the vehicle on the lane before the house door, facing it, on the street', () => {
+      const city = generateGridCity(cfg);
+      const { door, yaw } = city.places.coopHouse;
+      const [x, , z] = city.spawn.position;
+      expect(city.spawn.yaw).toBe(yaw);
+      const ahead = (door[0] - x) * Math.sin(yaw) + (door[1] - z) * Math.cos(yaw);
+      expect(ahead).toBeCloseTo(cfg.spawnBehind);
+      expect(Math.hypot(door[0] - x, door[1] - z)).toBeCloseTo(cfg.spawnBehind);
+      for (const id of PLACE_IDS) {
+        const [dx, dz] = city.places[id].door;
+        const point = { x: dx, z: dz, y: 0, width: 0, depth: 0, height: 0, color: '' };
+        expect([...city.blocks, ...city.parks].some((b) => inside(point, b))).toBe(false);
+      }
+    });
+
+    it('refuses a place outside the city, or two on one block', () => {
+      const outside = { ...cfg.places.garage, block: [cfg.blocksX, 0] as [number, number] };
+      expect(() =>
+        generateGridCity({ ...cfg, places: { ...cfg.places, garage: outside } }),
+      ).toThrow(/outside the city/);
+      const same = { ...cfg.places.garage, block: cfg.places.coopHouse.block };
+      expect(() => generateGridCity({ ...cfg, places: { ...cfg.places, garage: same } })).toThrow(
+        /Two places/,
+      );
+    });
+  });
+
+  describe('doors', () => {
+    const door = [10, 20] as const;
+    it('enters when stopped inside the radius, leaves when driving out of it', () => {
+      const watch = createDoorWatch(door, cfg.doors);
+      const r = cfg.doors.enterRadius;
+      expect(watch.update([10, 0, 20 + r / 2], cfg.doors.stopSpeedKmh + 10)).toBeNull(); // moving
+      expect(watch.update([10, 0, 20 + r / 2], 0)).toBe('entered');
+      expect(watch.inside).toBe(true);
+      expect(watch.update([10, 0, 20], 30)).toBeNull(); // still inside
+      expect(watch.update([10, 0, 20 + r * 2], 30)).toBe('left');
+      expect(watch.update([10, 0, 20 + r * 2], 0)).toBeNull(); // stopped outside
+    });
   });
 
   describe('route', () => {
@@ -118,20 +172,6 @@ describe('generated grid city', () => {
       const start = along(stops[0]!.position);
       const order = stops.map((s) => (along(s.position) - start + length) % length);
       expect(order).toEqual([...order].sort((a, b) => a - b));
-    });
-
-    it('spawns the vehicle on the lane before the terminus, facing it', () => {
-      const city = generateGridCity(cfg);
-      const terminus = city.route.stops[0]!;
-      const [x, , z] = city.spawn.position;
-      expect(city.spawn.yaw).toBe(terminus.yaw);
-      expect(Math.hypot(terminus.position[0] - x, terminus.position[1] - z)).toBeCloseTo(
-        cfg.route.spawnBehind,
-      );
-      const ahead =
-        (terminus.position[0] - x) * Math.sin(terminus.yaw) +
-        (terminus.position[1] - z) * Math.cos(terminus.yaw);
-      expect(ahead).toBeCloseTo(cfg.route.spawnBehind);
     });
 
     it('refuses more stops than block sides', () => {

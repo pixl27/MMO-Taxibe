@@ -1,5 +1,5 @@
-// Events of liveries: the garage (UI) asks for the skins and picks one; the livery module
-// answers and paints the vehicle.
+// Events of liveries: at the garage (a city place) the livery module offers the skins, the UI
+// picks one, and the livery module paints the vehicle.
 import { defineEvent } from '../core/events.ts';
 
 /** What the garage shows of a skin. */
@@ -11,8 +11,8 @@ export interface SkinSummary {
   readonly swatch: readonly [string, string];
 }
 
-/** The garage opened: send the skins. */
-export const garageOpened = defineEvent('livery.garageOpened');
+/** The bus stopped at the garage door (true: open the garage) or drove away (false). */
+export const garageDoorChanged = defineEvent<boolean>('livery.garageDoorChanged');
 
 /** The skins the player can pick, and the one on the vehicle. */
 export const skinsOffered = defineEvent<{ skins: readonly SkinSummary[]; selected: string }>(

@@ -11,6 +11,14 @@ const range = (text: string) =>
     .refine(([min, max]) => min <= max, 'min must not exceed max')
     .describe(`${text} [min, max], both included.`);
 
+const place = z.strictObject({
+  block: z
+    .tuple([z.number().int().min(0), z.number().int().min(0)])
+    .describe('Block [i along X, j along Z] it fills (never a park, one place per block).'),
+  floors: z.number().int().min(1).describe('Height in floors.'),
+  color: color.describe('Wall color, also the circle at its door and its minimap icon.'),
+});
+
 export const cityConfigSchema = z.strictObject({
   testCity: z.strictObject({
     seed: z.string().min(1).describe('Same seed, same city (rule 12).'),
@@ -46,7 +54,23 @@ export const cityConfigSchema = z.strictObject({
         .min(2)
         .describe('Stops on the loop, terminus included; at most one per block side.'),
       signInset: meters('Stop sign distance from the kerb, on the sidewalk.'),
-      spawnBehind: meters('The vehicle starts this far before the terminus, on its lane.'),
+    }),
+    places: z
+      .strictObject({ coopHouse: place, garage: place })
+      .describe('Buildings the bus drives up to: the cooperative house (M17), the garage.'),
+    spawnBehind: meters(
+      'The vehicle starts this far before the cooperative house door, on its lane.',
+    ),
+    doors: z.strictObject({
+      enterRadius: meters('The bus is at a door within this distance of it.'),
+      stopSpeedKmh: z
+        .number()
+        .min(0)
+        .describe('The bus must be at or below this speed to enter. Unit: km/h.'),
+      ringRadius: meters('Outer radius of the circle on the road at a door.'),
+      ringWidth: meters('Width of that circle line.'),
+      ringLift: meters('Height of the circle above the road (no flicker with the asphalt).'),
+      ringSegments: z.number().int().min(8).describe('Smoothness of the circle.'),
     }),
     colors: z.strictObject({
       road: color,
