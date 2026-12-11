@@ -127,7 +127,7 @@ const content = [
   new Paragraph({
     alignment: AlignmentType.CENTER,
     spacing: { before: 1200 },
-    children: [new TextRun({ text: 'Version 0.16 (draft)  ·  11 December 2026', size: 22 })],
+    children: [new TextRun({ text: 'Version 0.17 (draft)  ·  11 December 2026', size: 22 })],
   }),
   new Paragraph({
     alignment: AlignmentType.CENTER,
@@ -706,7 +706,7 @@ const content = [
     '**Colyseus 0.18**, minimal packages, pinned (below 1.0, minor versions can break the protocol). Adds about 75 KB gzipped to the game.',
     '**One origin:** the game reaches the server under `/net` on its own site. The HTTPS reverse proxy forwards it, so the page always talks WSS and the game server is never exposed directly.',
     '**Authoritative fixed step:** one two-byte input per step (throttle, steering), clamped by the server, which applies one per step.',
-    '**Prediction:** the own bus moves at once and is corrected smoothly from the server; other players are drawn 150 ms in the past, interpolated.',
+    '**Prediction:** the own bus moves at once and is corrected smoothly from the server; other players are drawn 150 ms in the past, interpolated, with their name above the roof.',
     '**Reconnection:** a dropped player keeps the seat 60 s and the client retries on its own; crew rules on top come from Crews.',
     '**Limits:** more than 120 messages per second or a message over 4 KB disconnects the client. Test login with a checked name until accounts exist.',
     '**World features:** modules that live inside the world room (passengers, later traffic and weather) add their own synced state and per-step logic without editing Networking.',
@@ -773,6 +773,37 @@ const content = [
     ],
   ),
   gap(),
+  h2('5.12 Code architecture and scale'),
+  p(
+    'The world will hold hundreds of thousands of objects on low-end phones. Decision: no single data-oriented entity system (ECS, like Unity DOTS) for the whole game. Feature modules that talk through events stay the overall structure, with the game rules as code shared by the server and the client. Every module that handles large populations stores and processes them in a data-oriented way.',
+  ),
+  table(
+    [2600, 2000, W - 4600],
+    [
+      ['Objects', 'How many', 'Answer'],
+      [
+        'Buildings and the city',
+        '100,000+',
+        'Static data, never updated one by one: merged or instanced meshes, levels of detail, loading in chunks',
+      ],
+      [
+        'Passengers and pedestrians',
+        'Thousands to tens of thousands',
+        'Simulated one by one only near players; counts per stop elsewhere',
+      ],
+      [
+        'NPC traffic',
+        'Hundreds to thousands',
+        'Packed arrays, a spatial grid, simpler simulation far away, instanced drawing',
+      ],
+      ['Players, crews, money', 'Up to a few hundred per area', 'Plain modules'],
+    ],
+  ),
+  gap(),
+  ...bl([
+    '**Network:** each player only receives what is near them, and the city is split into areas with players handed over between servers.',
+    '**Measure before choosing:** a benchmark on the reference phone (about 5,000 NPC cars, several storage methods, and how much the network can sync) decides how vehicles are stored before NPC traffic is built.',
+  ]),
 
   // ---------- 6 ----------
   h1('6. Visuals and art direction'),

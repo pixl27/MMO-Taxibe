@@ -1,10 +1,12 @@
 // Organism: the other players' vehicles, drawn where the server (smoothed by Networking) puts
 // them. Body model plus four still wheels at their resting place: no physics on this client.
-// shortcut: remote vans keep the model's stock look and show no name; add skins and name tags
-// when liveries are synced (M19) and the HUD gets world labels.
-import { Group, type Object3D, type Scene } from 'three';
-import type { PlayerView, VehicleSpec } from '@taxibe/shared';
+// Each shows its player's name above the roof (dimmed while they're disconnected, hidden when
+// far from the camera).
+// shortcut: remote vans keep the model's stock look; add skins when liveries are synced (M19).
+import { Group, type Camera, type Object3D, type Scene } from 'three';
+import type { DrivingConfig, PlayerView, VehicleSpec } from '@taxibe/shared';
 import { placeModel } from '../atoms/model.ts';
+import { createNameTag, type NameTag } from '../atoms/name-tag.ts';
 import type { VehicleModels } from './vehicle.ts';
 
 export interface RemoteVehicles {
@@ -13,13 +15,24 @@ export interface RemoteVehicles {
   dispose(): void;
 }
 
+interface RemoteVehicle {
+  readonly object: Object3D;
+  readonly name: string;
+  readonly tag: NameTag;
+}
+
 export function createRemoteVehicles(
   scene: Scene,
   spec: VehicleSpec,
   models: VehicleModels,
+  camera: Camera,
+  tags: DrivingConfig['nameTags'],
 ): RemoteVehicles {
-  const vehicles = new Map<string, Object3D>();
+  const vehicles = new Map<string, RemoteVehicle>();
   const seen = new Set<string>();
+  // Tags stay upright above the vehicle's position, whatever its rotation
+  const tagHeight = spec.body.collisionCenter[1] + spec.body.collisionSize[1] / 2 + tags.aboveRoof;
+  const maxDistanceSq = tags.maxDistance * tags.maxDistance;
   const w = spec.wheels;
   // Front left, front right, rear left, rear right (+X is the left side), like the physics body
   const mounts = [
@@ -29,7 +42,7 @@ export function createRemoteVehicles(
     { x: -w.trackHalfWidth, z: w.rearAxleZ, left: false },
   ];
 
-  const build = (): Object3D => {
+  const buildBody = (): Object3D => {
     const object = new Group();
     object.name = 'RemoteVehicle';
     const body = placeModel(models.body, { cast: true, receive: true });
@@ -46,10 +59,18 @@ export function createRemoteVehicles(
     return object;
   };
 
+  const build = (name: string): RemoteVehicle => {
+    const tag = createNameTag(name, tags);
+    scene.add(tag.sprite);
+    return { object: buildBody(), name, tag };
+  };
+
   const remove = (id: string): void => {
-    const object = vehicles.get(id);
-    if (!object) return;
-    scene.remove(object);
+    const vehicle = vehicles.get(id);
+    if (!vehicle) return;
+    scene.remove(vehicle.object);
+    scene.remove(vehicle.tag.sprite);
+    vehicle.tag.dispose();
     vehicles.delete(id);
   };
 
@@ -59,10 +80,17 @@ export function createRemoteVehicles(
       for (const player of players) {
         if (player.local) continue;
         seen.add(player.sessionId);
-        let object = vehicles.get(player.sessionId);
-        if (!object) vehicles.set(player.sessionId, (object = build()));
-        object.position.set(player.x, player.y, player.z);
-        object.quaternion.set(player.qx, player.qy, player.qz, player.qw);
+        let vehicle = vehicles.get(player.sessionId);
+        if (vehicle && vehicle.name !== player.name) remove(player.sessionId);
+        vehicle = vehicles.get(player.sessionId);
+        if (!vehicle) vehicles.set(player.sessionId, (vehicle = build(player.name)));
+        vehicle.object.position.set(player.x, player.y, player.z);
+        vehicle.object.quaternion.set(player.qx, player.qy, player.qz, player.qw);
+
+        const { sprite } = vehicle.tag;
+        sprite.position.set(player.x, player.y + tagHeight, player.z);
+        sprite.visible = sprite.position.distanceToSquared(camera.position) <= maxDistanceSq;
+        vehicle.tag.setConnected(player.connected);
       }
       for (const id of vehicles.keys()) if (!seen.has(id)) remove(id);
     },

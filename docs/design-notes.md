@@ -348,7 +348,7 @@ Initial defaults (to tune in playtests):
 - **Test login (until accounts, M15):** a player name of 2–16 characters, trimmed, without control characters or text-direction tricks, always shown as plain text.
 - **Modules never touch Colyseus:** they use events (connected, dropped, reconnected, left on the server; connect, leave, input, connection status and players to draw on the client) and register their own rooms in Core's room registry.
 - **Movement is pluggable:** Networking moves players with a registered world movement. Without one (tests, sandboxes) players are dots with a simple shared rule (12 m/s, 1.8 rad/s).
-- **Online driving (decided 2026-12-11):** the server runs the **real van physics** (Rapier, the same code as the client, `@taxibe/shared/physics`) in the generated test city, built from the same seed on both sides. The client only sends pedals and steering (throttle/brake axis, steering, handbrake, reset: 3 bytes). It predicts its own van by stepping the same physics with each input, and on each server answer restores the server's state (position, rotation, velocities, wheel angle) and replays the inputs not yet handled (Colyseus' `predict.sim`). Corrections blend in over 100 ms; one bigger than 6 m (respawn, reset) shows at once. Other players' vans are drawn 150 ms in the past. Players spawn at the city spawn, spread 8 m apart along the street. Known limits: Rapier's internal contact state is not rolled back, so small corrections happen after hits; the client does not predict hitting other players' vans (the server does, and corrects).
+- **Online driving (decided 2026-12-11):** the server runs the **real van physics** (Rapier, the same code as the client, `@taxibe/shared/physics`) in the generated test city, built from the same seed on both sides. The client only sends pedals and steering (throttle/brake axis, steering, handbrake, reset: 3 bytes). It predicts its own van by stepping the same physics with each input, and on each server answer restores the server's state (position, rotation, velocities, wheel angle) and replays the inputs not yet handled (Colyseus' `predict.sim`). Corrections blend in over 100 ms; one bigger than 6 m (respawn, reset) shows at once. Other players' vans are drawn 150 ms in the past, with the player's **name above the roof** (decided 2026-12-11): the same size on screen at any distance, hidden behind buildings and beyond 90 m, dimmed while the player is disconnected; never above your own van. The name is drawn as plain text into a small texture once per player (one draw call each). Players spawn at the city spawn, spread 8 m apart along the street. Known limits: Rapier's internal contact state is not rolled back, so small corrections happen after hits; the client does not predict hitting other players' vans (the server does, and corrects).
 - **Bandwidth:** a moving van costs about 50 bytes per state patch (position 12 bytes, rotation and velocities quantized to 16 bits), 10 patches per second: about 0.5 KB/s per moving player, about 10 KB/s with 20 players in view (about 35 MB per hour). Too much for a long session on mobile data: before the MVP, send velocities only to the player who owns the van and limit updates to nearby players (interest management).
 - **Start box:** the game asks for a name once the van is ready, with **Play online** and **Play offline**. Offline, everything runs in the browser as before.
 - **World features:** modules that live inside the world room (passengers now; traffic, weather later) add their own synced state fields and per-step logic through Networking's feature hook, without editing Networking. Two features claiming the same field stop the server at start.
@@ -383,6 +383,33 @@ No architecture is secure by itself; security comes from specific protections, k
 | **Admin and studio access** | Two-factor login, access only through a VPN or allowed addresses, a log of every admin action. |
 | **Supply chain** | Locked dependency versions (lockfile), automated vulnerability checks in CI, secrets only in `.env` files and the host's secret storage. |
 | **Unknown gaps** | An external security review or penetration test of login, payments and admin before the open beta. Monitoring and alerts: error spikes, login spikes, unusual money movements. |
+
+## 1.19 Code architecture and scale (decided 2026-12-11)
+
+The world will hold hundreds of thousands of objects (buildings, people, vehicles), on low-end phones. The question was whether to build the whole game as a data-oriented entity system (ECS, like Unity's DOTS). Decision: **no single ECS for the whole game; feature modules stay the overall structure, and every module that handles large populations stores and processes them in a data-oriented way.**
+
+**The overall structure stays:** feature modules (M1–M28) that talk through typed events and their `index.ts`, with game rules as pure shared code (the same on the server, in the client and in sandboxes) and a thin layer that connects them to the network, the renderer and the DOM. It is not GameObject-oriented: the Three.js scene graph only draws; what happens is decided by the simulations. This keeps modules independent for a team of several people and AIs (development rules 1, 8), and much of the game isn't entity-shaped anyway (money, crews, the day cycle, translations).
+
+**Where the numbers are, and what limits them:**
+
+| Objects | How many | First limit | Answer |
+|---|---|---|---|
+| Buildings, props, the city | 100,000+ | GPU draw calls, memory, download | Static data, never updated per object: merged, instanced or batched meshes, LOD and impostors, chunk streaming (4) |
+| Passengers and pedestrians | thousands to tens of thousands | Server CPU, network | Simulation LOD: one by one only near buses and players; counts per stop or per street elsewhere |
+| NPC traffic | hundreds to thousands | CPU per step, network | Data-oriented storage, spatial grid, simpler simulation far from players, instanced drawing |
+| Players, crews, police, money | ~20 to a few hundred per area | Game rules | Plain modules as now |
+
+**Rules for large populations** (a module with more than a few hundred of something):
+
+- **Data-oriented storage:** typed arrays per field (struct of arrays) or fixed pools, not one JavaScript object per thing; no allocation per object per step or frame (the garbage collector causes stutters on phones).
+- **Spatial lookups** through a grid, never "check everything against everything".
+- **Simulation level of detail:** full detail near players, cheap or statistical far away, nothing where nobody can see or be affected.
+- **Drawing:** instanced or batched meshes, one draw call per kind of thing, culled by distance and view.
+- **Network:** **interest management** before the city grows past the test circuit: each player gets only what is near them, and a vehicle's velocities only go to its owner (1.17, Networking). The city is split into areas, one room (or cluster) per area, with players handed over between them; Colyseus syncing one object per thing to the whole room does not scale.
+
+**Measure before choosing (rule 15):** before NPC traffic (M11) starts, a benchmark on the reference phone: about 5,000 NPC cars stepped as plain objects, as typed arrays and with a small ECS library (e.g. bitECS: tiny, typed arrays, MIT), drawn instanced; and how many synced entities per player Colyseus handles. Its result decides the **shared vehicle store**: vehicles are the one thing many modules act on (driving, traffic, police, collisions, upkeep), so they may get a small ECS or typed-array store of their own, owned by one module and used by the others through its interface. That store, if any, stays inside the world simulation; it does not become the architecture of the whole game.
+
+**Known rework:** the passenger simulation (M7) keeps one object per passenger and syncs every passenger to the whole room. Fine for one route; before the first real neighborhood it moves to simulation LOD, typed-array storage for the crowd and interest-managed sync.
 
 ## 2. Platform and engine
 
