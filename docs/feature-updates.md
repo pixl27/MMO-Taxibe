@@ -27,35 +27,35 @@ Template:
 
 ### 2026-12-12: Speed road
 - **Type:** Added
-- **Commit:** pending
+- **Commit:** 4acbe61
 - **Author:** NyAvoKevin (with Claude)
 - **Area:** `shared/src/city/` (M20: `speed-road.ts`, portals, config `client/city.json` `speedRoad`); `client/src/driving/` (M4: `travel.ts`, camera jump `camera.snapDistance`) + `server/src/driving/` (M4: `travel-feature.ts`); `client/src/ui/` (M13: `travel-door.ts`, shared `door-popup.ts`, minimap)
 - **What changed:** A red circle in the test city, two blocks past the garage on the same street, takes the bus to a straight road 4 km long to try its top speed (Enter or a tap, behind a black fade). Posts, arches and red posts before the ends show the speed and when to brake; a red circle near each end leads back. Works offline and online, with the fitted parts; the server checks the trip. The camera now jumps to the vehicle when it is moved far away instead of flying across.
 
 ### 2026-12-12: Top speed follows the upgrades, and speed is felt
 - **Type:** Modified
-- **Commit:** pending
+- **Commit:** 4acbe61
 - **Author:** NyAvoKevin (with Claude)
 - **Area:** `shared/data/upkeep/van.json` (M10); `client/src/driving/` (M4: `speed-feel.ts`, `chase-camera.ts`, config `client/driving.json` `camera.speedFeel`); `shared/src/networking/state.ts` (M5: synced speed range); `client/src/receveur/` (M30: releases the outside camera)
 - **What changed:** Every level of the engine parts now raises the top speed: 150 km/h stock, up to about 198 km/h fully tuned (the fairness limit went from 12% to 35% more top speed). Synced speeds are no longer cut at 180 km/h. The camera view widens a little with speed and shakes very slightly when really fast; off with reduced motion.
 
 ### 2026-12-12: Upgrade levels for every part, set per car
 - **Type:** Modified
-- **Commit:** pending
+- **Commit:** 4acbe61
 - **Author:** NyAvoKevin (with Claude)
 - **Area:** `shared/src/upkeep/`, `server/src/upkeep/`, `client/src/upkeep/` (M10), data `shared/data/upkeep/van.json` (replaces one file per category), translations `upkeep` and `ui`; `client/src/ui/` (M13: `garage-screen.ts`, `level-track.ts`, config `client/ui.json` `garage.keys.remove`)
 - **What changed:** Every part now has levels (Street, Pro, Ultra on the van), bought in order, each with its price and effect. The garage shows the levels of each part, sells the next one, and has a separate button (or Delete) to take a part off. Everything a car can get is in one JSON file per car: level names, number of levels, parts, prices and effects, so a new car (with seven levels, for example) needs no code. Brake and tyre parts were merged into one leveled part each (14 parts instead of 16).
 
 ### 2026-12-12: Walk-in garage: its own level and a full-screen shop
 - **Type:** Modified
-- **Commit:** pending
+- **Commit:** 4acbe61
 - **Author:** NyAvoKevin (with Claude)
 - **Area:** `client/src/upkeep/` + `shared/src/upkeep/` (M10: garage visit, interior, data `shared/data/garages/`); `client/src/ui/` (M13: `garage-door.ts`, `garage-screen.ts`, `carousel.ts`, `stat-bars.ts`, config `client/ui.json` `garage`); `client/src/render/` (M3: `setView`); `client/src/driving/` (M4: `driveInputBlocked`); `client/src/livery/` (M19: no longer watches the door)
 - **What changed:** The small garage panel is gone. Stopping at the garage shows a popup (Enter, or a tap); going in fades to black and loads the inside of the garage, with the van on display. A full-screen shop has a section bar, a carousel of parts or skins to scroll, bars before and after, and a camera that moves to the side of the van concerned and can be dragged around it. Escape goes back to the street.
 
 ### 2026-12-12: Parts shop at the garage (vehicle upgrades)
 - **Type:** Added
-- **Commit:** pending
+- **Commit:** 4acbe61
 - **Author:** NyAvoKevin (with Claude)
 - **Area:** new `shared/src/upkeep/`, `server/src/upkeep/`, `client/src/upkeep/` (M10), data `shared/data/upkeep/`, translations `upkeep` and `ui`; `client/src/ui/` (M13: gauge dial); `shared/src/physics/vehicle-body.ts` (`setSpec`), `server/src/driving/`, `client/src/driving/` (M4); `shared/src/economy/` + `server/src/economy/` (M9: `purchaseRequested`, `purchase` rows)
 - **What changed:** The garage sells parts: 16 parts in six sections that change how the van really drives (engine force, top speed, brakes, weight, grip, downforce), with the numbers before and after, parts needed first and parts that come off. Online, the server checks the place, the rules and the money, takes the price through the ledger and keeps the parts by player (in memory until accounts). Offline, parts are free to try and not kept. The van changes at once, on the client and the server, and the speedometer dial follows its top speed.
