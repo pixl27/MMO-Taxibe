@@ -1,5 +1,5 @@
 {
-  "keyboardHelp": "W/S : gaz/frein · A/D : tourner · Espace : frein à main · R : replacer · C : caméra · Souris : regarder · Molette : zoom · Échap : libérer la souris",
+  "keyboardHelp": "W/S : gaz/frein · A/D : tourner · Espace : frein à main · R : replacer · C : caméra · M : carte · Souris : regarder · Molette : zoom · Échap : libérer la souris",
   "clickToDrive": "Cliquez sur l'écran pour conduire",
   "loading": "Chargement... {percent} %",
   "run": {
@@ -74,6 +74,26 @@
       "failed": "Le paiement a échoué, rien n'a été pris."
     },
     "levelOf": "{part} niveau {tier}"
+  },
+  "map": {
+    "key": "M",
+    "open": "Carte",
+    "title": "Carte",
+    "close": "Fermer la carte",
+    "terminus": "T",
+    "areas": {
+      "city": "Carte de la ville",
+      "speedRoad": "Route de vitesse"
+    },
+    "legend": {
+      "you": "Vous",
+      "coopHouse": "Coopérative",
+      "garage": "Garage",
+      "speedRoad": "Vers la route de vitesse",
+      "city": "Retour en ville",
+      "objective": "Objectif",
+      "route": "Trajet de la mission"
+    }
   },
   "travel": {
     "speedRoad": "pour aller sur la route de vitesse",

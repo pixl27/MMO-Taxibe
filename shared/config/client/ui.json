@@ -48,6 +48,18 @@
       "player": "#ffffff"
     }
   },
+  "map": {
+    "marginPx": 8,
+    "iconSizePx": 18,
+    "playerSizePx": 24,
+    "stopSizePx": 20,
+    "routeWidthPx": 5,
+    "roadMinWidthPx": 10,
+    "keys": {
+      "toggle": "KeyM",
+      "close": "Escape"
+    }
+  },
   "garage": {
     "fadeMs": 350,
     "wheelStepMs": 120,

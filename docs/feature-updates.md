@@ -25,6 +25,13 @@ Template:
 
 ## Log
 
+### 2026-12-12: Big map
+- **Type:** Added
+- **Commit:** pending
+- **Author:** NyAvoKevin (with Claude)
+- **Area:** `client/src/ui/` (M13: `city-map.ts`, `map-drawing.ts` shared with the minimap, config `client/ui.json` `map`, translations `ui.map`)
+- **What changed:** A small "M Map" button on the minimap, or the `M` key, opens a large map of the whole city with a legend: places, the way to the speed road, the mission route and its stops, the objective and the bus, live. On the speed road it shows that road. `M`, Escape or the cross closes it.
+
 ### 2026-12-12: Speed road
 - **Type:** Added
 - **Commit:** 4acbe61
