@@ -1,0 +1,69 @@
+{
+  "tiers": {
+    "street": "Street",
+    "sport": "Sport",
+    "pro": "Pro",
+    "race": "Hazakazaka",
+    "ultra": "Ultra",
+    "elite": "Elite",
+    "legend": "Angano"
+  },
+  "parts": {
+    "intake": {
+      "name": "Fidiran'ny rivotra",
+      "text": "Miaina tsara kokoa ny maotera: mitombo kely ny heriny."
+    },
+    "exhaust": {
+      "name": "Fivoahan'ny setroka",
+      "text": "Mivoaka haingana kokoa ny setroka: mitombo kely ny heriny."
+    },
+    "engineMap": {
+      "name": "Fanitsiana maotera",
+      "text": "Averina alamina ny kajin'ny maotera: mitombo ny heriny, ary fototra ho an'ny manaraka."
+    },
+    "injection": {
+      "name": "Fampidirana solika",
+      "text": "Injektera sy paompy vaovao: manaraka ny hery ny gazoala."
+    },
+    "turbo": {
+      "name": "Turbo",
+      "text": "Hery be, indrindra rehefa haingana. Misolo ny kompresera."
+    },
+    "supercharger": {
+      "name": "Kompresera",
+      "text": "Tsara indrindra rehefa miainga, fa tsy manampy ny hafainganana ambony. Misolo ny turbo."
+    },
+    "pistons": {
+      "name": "Pistona matanjaka",
+      "text": "Mahazaka tsindry bebe kokoa avy amin'ny turbo ny maotera."
+    },
+    "cityGears": {
+      "name": "Vitesy an-tanàna",
+      "text": "Vitesy fohy: miainga haingana kokoa, fa ambany ny hafainganana ambony."
+    },
+    "highwayGears": {
+      "name": "Vitesy lalam-be",
+      "text": "Vitesy lava: ambony ny hafainganana, fa miadana kokoa ny fiaingana."
+    },
+    "lightSeats": {
+      "name": "Seza maivana",
+      "text": "Maivana kokoa: haingana kokoa ny fiaingana sy ny fijanonana."
+    },
+    "lightPanels": {
+      "name": "Takelaka maivana",
+      "text": "Vatana nohamaivanina: mihena be ny lanja."
+    },
+    "roofSpoiler": {
+      "name": "Elatra ambony tafo",
+      "text": "Manindry ny fiara amin'ny tany rehefa haingana, fa mihena kely ny hafainganana ambony."
+    },
+    "brakes": {
+      "name": "Frein",
+      "text": "Plakety, disika ary etrie: fohy kokoa ny fijanonana."
+    },
+    "tyres": {
+      "name": "Kodiarana",
+      "text": "Fingotra tsara kokoa: mifikitra rehefa miolaka."
+    }
+  }
+}

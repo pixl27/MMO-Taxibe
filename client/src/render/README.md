@@ -5,7 +5,7 @@ Draws the game: Three.js renderer (WebGPU, with WebGL 2 as fallback), one scene,
 ## Inputs and outputs
 
 - **In:** `shared/config/client/render.json` (pixel ratio cap, antialias, colors, fog, sun, shadows), the game root element.
-- **Out:** `renderWorld()` in `index.ts`: `scene`, `camera`, `canvas`, `onBeforeRender(hook)` (runs just before each frame is drawn, so modules place things without a frame of lag) and `setFocus(point)` (centers the sun and shadows). Modules that use it declare `dependsOn: ['render']`.
+- **Out:** `renderWorld()` in `index.ts`: `scene`, `camera`, `canvas`, `onBeforeRender(hook)` (runs just before each frame is drawn, so modules place things without a frame of lag) `setView(view)` (draws another scene, e.g. the garage, instead of the world; `undefined` goes back) and `setFocus(point)` (centers the sun and shadows). Modules that use it declare `dependsOn: ['render']`.
 
 ## Structure (Atomic Design)
 

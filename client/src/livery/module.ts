@@ -1,11 +1,7 @@
-// Liveries (M19, client part): paints the player's vehicle with the chosen skin and runs the
-// garage, a city place: stopping at its door offers the skins and opens the garage panel. The
-// choice is kept in the browser for now.
+// Liveries (M19, client part): paints the player's vehicle with the chosen skin, and offers the
+// skins when the player enters the garage (M10). The choice is kept in the browser for now.
 import {
-  cityConfig,
-  cityOpened,
-  createDoorWatch,
-  garageDoorChanged,
+  garageChanged,
   liveryConfig,
   renderConfig,
   skinApplied,
@@ -13,8 +9,6 @@ import {
   skinsOffered,
   skinSummary,
   vehicleSpawned,
-  vehicleTelemetry,
-  type DoorWatch,
 } from '@taxibe/shared';
 import { defineClientModule } from '../core/index.ts';
 import { playerVehicle } from '../driving/index.ts';
@@ -71,8 +65,6 @@ export default defineClientModule({
       context.events.emit(skinApplied, { id: selected });
     };
 
-    const doors = context.config.get(cityConfig).testCity.doors;
-    let door: DoorWatch | undefined;
     offs.push(
       context.events.on(vehicleSpawned, () => {
         const vehicle = playerVehicle();
@@ -90,16 +82,8 @@ export default defineClientModule({
         storeSkin(cfg.storageKey, id);
         apply();
       }),
-      context.events.on(cityOpened, ({ layout }) => {
-        door = createDoorWatch(layout.places.garage.door, doors);
-      }),
-      context.events.on(vehicleTelemetry, ({ position, speedKmh }) => {
-        const change = door?.update(position, speedKmh);
-        if (change === 'entered') {
-          context.events.emit(skinsOffered, { skins: SKINS.map(skinSummary), selected });
-          context.events.emit(garageDoorChanged, true);
-        }
-        if (change === 'left') context.events.emit(garageDoorChanged, false);
+      context.events.on(garageChanged, (inside) => {
+        if (inside) context.events.emit(skinsOffered, { skins: SKINS.map(skinSummary), selected });
       }),
     );
   },

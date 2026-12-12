@@ -6,6 +6,7 @@
 // The faces are drawn once per vehicle into an offscreen canvas; each frame copies them and
 // draws the needles and displays: one 2D canvas.
 import {
+  playerVehicleTuned,
   vehicleSpawned,
   vehicleTelemetry,
   type EventBus,
@@ -65,35 +66,43 @@ export function createDashboard(
   let tripMeters = 0;
   let last = 0;
 
+  const drawFaces = (maxSpeedKmh: number, redlineRpm: number): void => {
+    tach = {
+      x: 118,
+      y: 140,
+      radius: 100,
+      max: dialMax(redlineRpm, 1, c.rpmStep) + c.rpmStep,
+      step: c.rpmStep,
+      label: (value) => String(value / c.rpmStep),
+      dangerFrom: redlineRpm,
+      unit: i18n.t('ui.dashboard.rpmUnit'),
+    };
+    speedo = {
+      x: 296,
+      y: 125,
+      radius: 120,
+      max: dialMax(maxSpeedKmh, c.speedHeadroom, c.speedStepKmh),
+      step: c.speedStepKmh,
+      label: String,
+      unit: i18n.t('ui.dashboard.speedUnit'),
+    };
+    const f = faces.getContext('2d')!;
+    f.setTransform(ratio, 0, 0, ratio, 0, 0);
+    f.clearRect(0, 0, WIDTH, HEIGHT);
+    drawGaugeFace(f, tach, c.colors);
+    drawGaugeFace(f, speedo, c.colors);
+  };
+
   const offs = [
     events.on(vehicleSpawned, ({ maxSpeedKmh, redlineRpm }) => {
-      tach = {
-        x: 118,
-        y: 140,
-        radius: 100,
-        max: dialMax(redlineRpm, 1, c.rpmStep) + c.rpmStep,
-        step: c.rpmStep,
-        label: (value) => String(value / c.rpmStep),
-        dangerFrom: redlineRpm,
-        unit: i18n.t('ui.dashboard.rpmUnit'),
-      };
-      speedo = {
-        x: 296,
-        y: 125,
-        radius: 120,
-        max: dialMax(maxSpeedKmh, c.speedHeadroom, c.speedStepKmh),
-        step: c.speedStepKmh,
-        label: String,
-        unit: i18n.t('ui.dashboard.speedUnit'),
-      };
-      const f = faces.getContext('2d')!;
-      f.setTransform(ratio, 0, 0, ratio, 0, 0);
-      f.clearRect(0, 0, WIDTH, HEIGHT);
-      drawGaugeFace(f, tach, c.colors);
-      drawGaugeFace(f, speedo, c.colors);
+      drawFaces(maxSpeedKmh, redlineRpm);
       tripMeters = 0;
       element.hidden = false;
     }),
+    // Parts changed the top speed: the dial follows
+    events.on(playerVehicleTuned, ({ spec }) =>
+      drawFaces(spec.performance.maxSpeedKmh, spec.gearbox.redlineRpm),
+    ),
     events.on(vehicleTelemetry, (t) => {
       if (!tach || !speedo) return;
       const now = performance.now();

@@ -3,12 +3,14 @@
 import {
   cityConfig,
   createConfigReader,
+  createEventBus,
   createLogger,
   drivingConfig,
   generateGridCity,
   PlayerState,
   serverDrivingConfig,
   type MoveCommand,
+  vehicleTuned,
   type VehicleSpec,
 } from '@taxibe/shared';
 import { loadConfig, loadModuleData } from '@taxibe/shared/node';
@@ -19,16 +21,20 @@ import { slotOffset, vanMovement } from './van-movement.ts';
 
 const STEP = 1 / 30;
 let movement: WorldMovement;
+let van: VehicleSpec;
+const events = createEventBus();
 
 beforeAll(async () => {
   await initPhysics();
   const config = createConfigReader(await loadConfig());
   const city = config.get(cityConfig).testCity;
   const specs = [...(await loadModuleData('vehicles')).values()] as VehicleSpec[];
+  van = specs.find((s) => s.id === city.vehicleId)!;
   movement = vanMovement({
     drive: config.get(drivingConfig),
     server: config.get(serverDrivingConfig),
-    spec: specs.find((s) => s.id === city.vehicleId)!,
+    spec: van,
+    events,
     layout: generateGridCity(city),
     groundThickness: city.colliderThickness,
   }).create({
@@ -61,5 +67,22 @@ describe('server van movement', () => {
     expect(Math.hypot(player.x - start.x, player.z - start.z)).toBeGreaterThan(10);
     expect(Math.hypot(player.qx, player.qy, player.qz, player.qw)).toBeCloseTo(1);
     movement.leave('a');
+  });
+
+  it('drives a van as tuned, for its own room only', () => {
+    const go = { throttle: 1, steer: 0, handbrake: false, reset: false };
+    const distance = (roomId: string): number => {
+      const player = new PlayerState();
+      const players = new Map([['b', player]]);
+      movement.join('b', player, 0);
+      const spec = { ...van, performance: { ...van.performance, maxSpeedKmh: 20 } };
+      events.emit(vehicleTuned, { roomId, sessionId: 'b', spec });
+      drive(players, new Map(), 1);
+      const start = { x: player.x, z: player.z };
+      drive(players, new Map([['b', go]]), 4);
+      movement.leave('b');
+      return Math.hypot(player.x - start.x, player.z - start.z);
+    };
+    expect(distance('test')).toBeLessThan(distance('other') * 0.8);
   });
 });

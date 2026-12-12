@@ -42,6 +42,11 @@ export interface Economy {
   earnFare(bus: AccountId, amount: number, ref: string): Promise<void>;
   /** A fare a bus gives back now (it was emptied, design notes 1.6). Resolves once in the ledger. */
   refundFare(bus: AccountId, amount: number, ref: string): Promise<void>;
+  /**
+   * Takes `amount` from a player if their balance covers it. Resolves to false (nothing written)
+   * if it doesn't.
+   */
+  spend(account: AccountId, amount: number, ref: string): Promise<boolean>;
   /** Distance a bus drove now (already checked by the caller). Unit: meters. */
   addDistance(bus: AccountId, meters: number): void;
   /** Settles `day` for every bus active that day (night start). */
@@ -79,16 +84,21 @@ export function createEconomy(options: EconomyOptions): Economy {
     return entry;
   }
 
-  /** Queues a write; a player's cached balance changes only once the ledger has the entry. */
-  function write(input: LedgerEntryInput): Promise<void> {
-    const done = queue.then(async () => {
-      const entry = await ledger.append(input);
-      if (!buses.has(entry.account)) money(entry.account).balance += entry.amount;
-      events.emit(ledgerEntryAdded, entry);
-    });
+  /** Runs after everything queued before it. */
+  function enqueue<T>(job: () => Promise<T>): Promise<T> {
+    const done = queue.then(job);
     queue = done.catch((error: unknown) => logger.error('Ledger write failed', error));
     return done;
   }
+
+  /** A player's cached balance changes only once the ledger has the entry. */
+  async function append(input: LedgerEntryInput): Promise<void> {
+    const entry = await ledger.append(input);
+    if (!buses.has(entry.account)) money(entry.account).balance += entry.amount;
+    events.emit(ledgerEntryAdded, entry);
+  }
+
+  const write = (input: LedgerEntryInput): Promise<void> => enqueue(() => append(input));
 
   /** Queues a bus's whole night together, so no later fare lands between its rows. */
   function settleBus(bus: AccountId, today: BusDay, settledDay: number): Promise<void> {
@@ -165,6 +175,13 @@ export function createEconomy(options: EconomyOptions): Economy {
       today.earnedToday -= amount;
       await write({ account: bus, amount: -amount, kind: 'refund', day, ref });
     },
+    spend: (account, amount, ref) =>
+      enqueue(async () => {
+        if (!(amount > 0)) throw new Error(`Purchase "${ref}": the price must be above 0`);
+        if (money(account).balance < amount) return false;
+        await append({ account, amount: -amount, kind: 'purchase', day, ref });
+        return true;
+      }),
     addDistance(bus, meters) {
       if (meters > 0) busDay(bus).metersToday += meters;
     },

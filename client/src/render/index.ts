@@ -2,7 +2,7 @@
 // renderWorld() from their init.
 import type { RenderWorld } from './organisms/render-world.ts';
 
-export type { BeforeRender, RenderWorld } from './organisms/render-world.ts';
+export type { BeforeRender, RenderView, RenderWorld } from './organisms/render-world.ts';
 export type { GLTF } from './atoms/gltf-format.ts';
 
 let world: RenderWorld | undefined;

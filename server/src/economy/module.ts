@@ -1,6 +1,11 @@
 // Economy (M9), server part: the ledger (in memory until accounts, M15), fares, distance, and
 // the night settlement when the day cycle says night has started.
-import { dayPhaseChanged, economyConfig, type LedgerStore } from '@taxibe/shared';
+import {
+  dayPhaseChanged,
+  economyConfig,
+  purchaseRequested,
+  type LedgerStore,
+} from '@taxibe/shared';
 import { defineServerModule, type ServerModule } from '../core/index.ts';
 import { worldFeatureRegistered } from '../networking/index.ts';
 import { createEconomy, type Economy } from './economy.ts';
@@ -33,6 +38,12 @@ export function createEconomyModule(options: EconomyModuleOptions = {}): ServerM
       context.events.on(dayPhaseChanged, ({ day, phase }) => {
         if (phase === 'night') void created.settle(day);
         else created.startDay(day);
+      });
+      context.events.on(purchaseRequested, ({ account, amount, ref, done }) => {
+        void created.spend(account, amount, ref).then(
+          (paid) => done(paid ? 'paid' : 'noMoney'),
+          () => done('failed'), // already logged by the ledger queue
+        );
       });
       context.events.emit(
         worldFeatureRegistered,

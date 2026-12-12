@@ -2,6 +2,8 @@
 import { defineConfigSchema, z } from '../schema.ts';
 
 const pixels = z.number().int().min(0);
+const millis = z.number().int().min(0);
+const keyCode = z.string().min(1).describe('KeyboardEvent.code value, e.g. "Enter".');
 const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'color like "#bfd1e6"');
 
 export const uiConfigSchema = z.strictObject({
@@ -74,6 +76,27 @@ export const uiConfigSchema = z.strictObject({
       objective: color,
       player: color,
     }),
+  }),
+  garage: z.strictObject({
+    fadeMs: millis.describe('Going to black when entering or leaving. Unit: milliseconds.'),
+    wheelStepMs: millis.describe('Shortest time between two wheel steps. Unit: milliseconds.'),
+    swipeSettleMs: millis.describe(
+      'A swipe is over after this long without scrolling. Unit: milliseconds.',
+    ),
+    keys: z.strictObject({
+      enter: keyCode.describe('Goes in at the door; inside, buys or fits the chosen part.'),
+      remove: z.array(keyCode).describe('Takes the chosen part off.'),
+      leave: keyCode,
+      next: z.array(keyCode),
+      previous: z.array(keyCode),
+      nextSection: z.array(keyCode),
+      previousSection: z.array(keyCode),
+    }),
+  }),
+  travel: z.strictObject({
+    giveUpMs: millis.describe(
+      'The game shows again if the trip was refused or lost. Unit: milliseconds.',
+    ),
   }),
   connect: z.strictObject({
     nameStorageKey: z

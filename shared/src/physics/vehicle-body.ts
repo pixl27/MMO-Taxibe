@@ -52,6 +52,11 @@ export interface VehicleBody {
   readonly chassis: RAPIER.RigidBody;
   readonly controller: RAPIER.DynamicRayCastVehicleController;
   readonly spec: VehicleSpec;
+  /**
+   * Changes how the vehicle drives (mass, engine, brakes, grip, suspension) without moving it,
+   * e.g. after a part is fitted. Same vehicle: its dimensions must not change.
+   */
+  setSpec(spec: VehicleSpec): void;
   /** Current front wheel angle; positive turns left. Unit: radians. */
   readonly steerAngle: number;
   /** One physics substep: wheel forces, assists, suspension. Call before world.step(). */
@@ -67,6 +72,8 @@ export interface VehicleBody {
   snapshot(): VehicleSnapshot;
   /** Puts the vehicle in the given state (e.g. the server's). */
   restore(state: VehicleSnapshot): void;
+  /** Puts the vehicle somewhere else, standing still. */
+  place(pose: Pose): void;
   /** Puts the vehicle back on its wheels: at the spawn, or where it is but lifted. */
   reset(atSpawn: boolean): void;
   dispose(): void;
@@ -86,7 +93,7 @@ function boxInertia(mass: number, [w, h, d]: readonly [number, number, number]):
 
 export function createVehicleBody(
   world: RAPIER.World,
-  spec: VehicleSpec,
+  initialSpec: VehicleSpec,
   spawn: Pose,
   cfg: Pick<DrivingConfig, 'controls' | 'assists' | 'reset' | 'physics'>,
 ): VehicleBody {
@@ -97,24 +104,21 @@ export function createVehicleBody(
       .setCanSleep(false)
       .setCcdEnabled(true),
   );
+  let spec = initialSpec;
+  let w = spec.wheels;
   const { collisionSize: size, collisionCenter: center, centerOfMass: com } = spec.body;
-  world.createCollider(
-    RAPIER.ColliderDesc.cuboid(size[0] / 2, size[1] / 2, size[2] / 2)
-      .setTranslation(center[0], center[1], center[2])
-      .setMassProperties(
-        spec.performance.mass,
-        // The centre of mass is given in the body frame; the collider frame is offset by `center`
-        { x: com[0] - center[0], y: com[1] - center[1], z: com[2] - center[2] },
-        boxInertia(spec.performance.mass, size),
-        { x: 0, y: 0, z: 0, w: 1 },
-      ),
+  const collider = world.createCollider(
+    RAPIER.ColliderDesc.cuboid(size[0] / 2, size[1] / 2, size[2] / 2).setTranslation(
+      center[0],
+      center[1],
+      center[2],
+    ),
     chassis,
   );
 
   const controller = world.createVehicleController(chassis);
   controller.indexUpAxis = Y_AXIS;
   controller.setIndexForwardAxis = Z_AXIS;
-  const w = spec.wheels;
   // Front left, front right, rear left, rear right (+X is the left side when facing +Z)
   const mounts = [
     { x: w.trackHalfWidth, z: w.frontAxleZ },
@@ -132,12 +136,27 @@ export function createVehicleBody(
       w.radius,
     );
     controller.setWheelMaxSuspensionTravel(i, w.suspensionTravel);
-    controller.setWheelSuspensionStiffness(i, w.suspensionStiffness);
-    controller.setWheelSuspensionCompression(i, w.dampingCompression);
-    controller.setWheelSuspensionRelaxation(i, w.dampingRelaxation);
-    controller.setWheelMaxSuspensionForce(i, spec.performance.mass * w.maxSuspensionForcePerKg);
-    controller.setWheelFrictionSlip(i, w.grip);
   });
+  /** Gives the body and wheels the values of `spec` that can change while it drives. */
+  const applySpec = (): void => {
+    const { mass } = spec.performance;
+    collider.setMassProperties(
+      mass,
+      // The centre of mass is given in the body frame; the collider frame is offset by `center`
+      { x: com[0] - center[0], y: com[1] - center[1], z: com[2] - center[2] },
+      boxInertia(mass, size),
+      { x: 0, y: 0, z: 0, w: 1 },
+    );
+    chassis.recomputeMassPropertiesFromColliders();
+    mounts.forEach((_, i) => {
+      controller.setWheelSuspensionStiffness(i, w.suspensionStiffness);
+      controller.setWheelSuspensionCompression(i, w.dampingCompression);
+      controller.setWheelSuspensionRelaxation(i, w.dampingRelaxation);
+      controller.setWheelMaxSuspensionForce(i, mass * w.maxSuspensionForcePerKg);
+      controller.setWheelFrictionSlip(i, w.grip);
+    });
+  };
+  applySpec();
   const driven = spec.performance.drive === 'rear' ? REAR_WHEELS : FRONT_WHEELS;
 
   let steer = 0;
@@ -176,7 +195,14 @@ export function createVehicleBody(
   const body: VehicleBody = {
     chassis,
     controller,
-    spec,
+    get spec() {
+      return spec;
+    },
+    setSpec(next) {
+      spec = next;
+      w = next.wheels;
+      applySpec();
+    },
     get steerAngle() {
       return steer;
     },
@@ -239,20 +265,18 @@ export function createVehicleBody(
       applyAntiRoll(FRONT_WHEELS, w.antiRollFront, dt);
       applyAntiRoll(REAR_WHEELS, w.antiRollRear, dt);
     },
+    place(pose) {
+      body.restore({ ...pose, linearVelocity: STILL, angularVelocity: STILL, steer: 0 });
+    },
     reset(atSpawn) {
-      let position = spawn.position;
-      let quaternion = spawn.quaternion;
-      if (!atSpawn) {
-        const t = chassis.translation();
-        quaternion = yawQuat(yawOf(chassis.rotation()));
-        position = vec3(t.x, t.y + cfg.reset.liftHeight, t.z);
+      if (atSpawn) {
+        body.place(spawn);
+        return;
       }
-      body.restore({
-        position,
-        quaternion,
-        linearVelocity: STILL,
-        angularVelocity: STILL,
-        steer: 0,
+      const t = chassis.translation();
+      body.place({
+        position: vec3(t.x, t.y + cfg.reset.liftHeight, t.z),
+        quaternion: yawQuat(yawOf(chassis.rotation())),
       });
     },
     dispose() {

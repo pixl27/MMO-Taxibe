@@ -1,0 +1,422 @@
+{
+  "vehicle": "van",
+  "tiers": ["upkeep.tiers.street", "upkeep.tiers.pro", "upkeep.tiers.ultra"],
+  "parts": [
+    {
+      "id": "intake",
+      "category": "engine",
+      "nameKey": "upkeep.parts.intake.name",
+      "textKey": "upkeep.parts.intake.text",
+      "levels": [
+        {
+          "priceAriary": 15000,
+          "effects": {
+            "engineForce": 1.01,
+            "maxSpeedKmh": 1.01
+          }
+        },
+        {
+          "priceAriary": 35000,
+          "effects": {
+            "engineForce": 1.02,
+            "maxSpeedKmh": 1.02
+          }
+        },
+        {
+          "priceAriary": 80000,
+          "effects": {
+            "engineForce": 1.03,
+            "maxSpeedKmh": 1.03
+          }
+        }
+      ]
+    },
+    {
+      "id": "exhaust",
+      "category": "engine",
+      "nameKey": "upkeep.parts.exhaust.name",
+      "textKey": "upkeep.parts.exhaust.text",
+      "requires": {
+        "intake": 1
+      },
+      "levels": [
+        {
+          "priceAriary": 20000,
+          "effects": {
+            "engineForce": 1.01,
+            "maxSpeedKmh": 1.01
+          }
+        },
+        {
+          "priceAriary": 45000,
+          "effects": {
+            "engineForce": 1.02,
+            "maxSpeedKmh": 1.02
+          }
+        },
+        {
+          "priceAriary": 95000,
+          "effects": {
+            "engineForce": 1.03,
+            "maxSpeedKmh": 1.03
+          }
+        }
+      ]
+    },
+    {
+      "id": "engine-map",
+      "category": "engine",
+      "nameKey": "upkeep.parts.engineMap.name",
+      "textKey": "upkeep.parts.engineMap.text",
+      "requires": {
+        "exhaust": 1
+      },
+      "levels": [
+        {
+          "priceAriary": 35000,
+          "effects": {
+            "engineForce": 1.02,
+            "maxSpeedKmh": 1.015
+          }
+        },
+        {
+          "priceAriary": 70000,
+          "effects": {
+            "engineForce": 1.035,
+            "maxSpeedKmh": 1.03
+          }
+        },
+        {
+          "priceAriary": 140000,
+          "effects": {
+            "engineForce": 1.05,
+            "maxSpeedKmh": 1.045
+          }
+        }
+      ]
+    },
+    {
+      "id": "injection",
+      "category": "engine",
+      "nameKey": "upkeep.parts.injection.name",
+      "textKey": "upkeep.parts.injection.text",
+      "requires": {
+        "engine-map": 1
+      },
+      "levels": [
+        {
+          "priceAriary": 40000,
+          "effects": {
+            "engineForce": 1.01,
+            "maxSpeedKmh": 1.007
+          }
+        },
+        {
+          "priceAriary": 80000,
+          "effects": {
+            "engineForce": 1.02,
+            "maxSpeedKmh": 1.014
+          }
+        },
+        {
+          "priceAriary": 150000,
+          "effects": {
+            "engineForce": 1.03,
+            "maxSpeedKmh": 1.02
+          }
+        }
+      ]
+    },
+    {
+      "id": "turbo",
+      "category": "engine",
+      "nameKey": "upkeep.parts.turbo.name",
+      "textKey": "upkeep.parts.turbo.text",
+      "requires": {
+        "engine-map": 2
+      },
+      "conflicts": ["supercharger"],
+      "levels": [
+        {
+          "priceAriary": 100000,
+          "effects": {
+            "engineForce": 1.05,
+            "maxSpeedKmh": 1.03
+          }
+        },
+        {
+          "priceAriary": 180000,
+          "effects": {
+            "engineForce": 1.08,
+            "maxSpeedKmh": 1.05
+          }
+        },
+        {
+          "priceAriary": 320000,
+          "effects": {
+            "engineForce": 1.11,
+            "maxSpeedKmh": 1.07
+          }
+        }
+      ]
+    },
+    {
+      "id": "supercharger",
+      "category": "engine",
+      "nameKey": "upkeep.parts.supercharger.name",
+      "textKey": "upkeep.parts.supercharger.text",
+      "requires": {
+        "engine-map": 2
+      },
+      "conflicts": ["turbo"],
+      "levels": [
+        {
+          "priceAriary": 90000,
+          "effects": {
+            "engineForce": 1.06
+          }
+        },
+        {
+          "priceAriary": 170000,
+          "effects": {
+            "engineForce": 1.09
+          }
+        },
+        {
+          "priceAriary": 300000,
+          "effects": {
+            "engineForce": 1.12
+          }
+        }
+      ]
+    },
+    {
+      "id": "pistons",
+      "category": "engine",
+      "nameKey": "upkeep.parts.pistons.name",
+      "textKey": "upkeep.parts.pistons.text",
+      "requires": {
+        "turbo": 2
+      },
+      "levels": [
+        {
+          "priceAriary": 90000,
+          "effects": {
+            "engineForce": 1.02,
+            "maxSpeedKmh": 1.01
+          }
+        },
+        {
+          "priceAriary": 160000,
+          "effects": {
+            "engineForce": 1.03,
+            "maxSpeedKmh": 1.02
+          }
+        },
+        {
+          "priceAriary": 280000,
+          "effects": {
+            "engineForce": 1.04,
+            "maxSpeedKmh": 1.03
+          }
+        }
+      ]
+    },
+    {
+      "id": "brakes",
+      "category": "brakes",
+      "nameKey": "upkeep.parts.brakes.name",
+      "textKey": "upkeep.parts.brakes.text",
+      "levels": [
+        {
+          "priceAriary": 20000,
+          "effects": {
+            "brakeForce": 1.1
+          }
+        },
+        {
+          "priceAriary": 60000,
+          "effects": {
+            "brakeForce": 1.22
+          }
+        },
+        {
+          "priceAriary": 140000,
+          "effects": {
+            "brakeForce": 1.38
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyres",
+      "category": "tyres",
+      "nameKey": "upkeep.parts.tyres.name",
+      "textKey": "upkeep.parts.tyres.text",
+      "levels": [
+        {
+          "priceAriary": 25000,
+          "effects": {
+            "grip": 1.04
+          }
+        },
+        {
+          "priceAriary": 65000,
+          "effects": {
+            "grip": 1.08
+          }
+        },
+        {
+          "priceAriary": 150000,
+          "effects": {
+            "grip": 1.13
+          }
+        }
+      ]
+    },
+    {
+      "id": "city-gears",
+      "category": "gearing",
+      "nameKey": "upkeep.parts.cityGears.name",
+      "textKey": "upkeep.parts.cityGears.text",
+      "conflicts": ["highway-gears"],
+      "levels": [
+        {
+          "priceAriary": 40000,
+          "effects": {
+            "engineForce": 1.03,
+            "maxSpeedKmh": 0.97
+          }
+        },
+        {
+          "priceAriary": 80000,
+          "effects": {
+            "engineForce": 1.05,
+            "maxSpeedKmh": 0.95
+          }
+        },
+        {
+          "priceAriary": 150000,
+          "effects": {
+            "engineForce": 1.07,
+            "maxSpeedKmh": 0.92
+          }
+        }
+      ]
+    },
+    {
+      "id": "highway-gears",
+      "category": "gearing",
+      "nameKey": "upkeep.parts.highwayGears.name",
+      "textKey": "upkeep.parts.highwayGears.text",
+      "conflicts": ["city-gears"],
+      "levels": [
+        {
+          "priceAriary": 40000,
+          "effects": {
+            "engineForce": 0.98,
+            "maxSpeedKmh": 1.02
+          }
+        },
+        {
+          "priceAriary": 80000,
+          "effects": {
+            "engineForce": 0.97,
+            "maxSpeedKmh": 1.04
+          }
+        },
+        {
+          "priceAriary": 150000,
+          "effects": {
+            "engineForce": 0.95,
+            "maxSpeedKmh": 1.06
+          }
+        }
+      ]
+    },
+    {
+      "id": "light-seats",
+      "category": "weight",
+      "nameKey": "upkeep.parts.lightSeats.name",
+      "textKey": "upkeep.parts.lightSeats.text",
+      "levels": [
+        {
+          "priceAriary": 25000,
+          "effects": {
+            "mass": 0.99
+          }
+        },
+        {
+          "priceAriary": 50000,
+          "effects": {
+            "mass": 0.98
+          }
+        },
+        {
+          "priceAriary": 100000,
+          "effects": {
+            "mass": 0.97
+          }
+        }
+      ]
+    },
+    {
+      "id": "light-panels",
+      "category": "weight",
+      "nameKey": "upkeep.parts.lightPanels.name",
+      "textKey": "upkeep.parts.lightPanels.text",
+      "requires": {
+        "light-seats": 1
+      },
+      "levels": [
+        {
+          "priceAriary": 60000,
+          "effects": {
+            "mass": 0.98
+          }
+        },
+        {
+          "priceAriary": 110000,
+          "effects": {
+            "mass": 0.965
+          }
+        },
+        {
+          "priceAriary": 200000,
+          "effects": {
+            "mass": 0.95
+          }
+        }
+      ]
+    },
+    {
+      "id": "roof-spoiler",
+      "category": "aero",
+      "nameKey": "upkeep.parts.roofSpoiler.name",
+      "textKey": "upkeep.parts.roofSpoiler.text",
+      "levels": [
+        {
+          "priceAriary": 30000,
+          "effects": {
+            "downforce": 1.6,
+            "maxSpeedKmh": 0.995
+          }
+        },
+        {
+          "priceAriary": 60000,
+          "effects": {
+            "downforce": 2.3,
+            "maxSpeedKmh": 0.99
+          }
+        },
+        {
+          "priceAriary": 120000,
+          "effects": {
+            "downforce": 3,
+            "maxSpeedKmh": 0.98
+          }
+        }
+      ]
+    }
+  ]
+}

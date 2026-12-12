@@ -92,6 +92,16 @@
     "lookPitchLimit": 0.9,
     "pivotHeight": 1.5,
     "followRate": 6,
+    "snapDistance": 80,
+    "speedFeel": {
+      "startKmh": 30,
+      "fullKmh": 190,
+      "fovDegrees": 12,
+      "followRate": 9,
+      "shakeRadians": 0.0025,
+      "shakeHz": 9,
+      "easeRate": 3
+    },
     "recenterDelaySeconds": 1.5,
     "recenterRate": 1.5,
     "recenterMinSpeedKmh": 5,

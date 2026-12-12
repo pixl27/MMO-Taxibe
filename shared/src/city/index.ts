@@ -10,5 +10,6 @@ export {
 } from './grid-city.ts';
 export { createDoorWatch, type DoorChange, type DoorWatch } from './doors.ts';
 export type { CityRoute, CityStop, GroundPoint } from './route-loop.ts';
-export { cityOpened } from './events.ts';
+export { cityOpened, TRAVEL_MESSAGE, travelOffered, travelRequested } from './events.ts';
+export type { CityPortal, SpeedRoad } from './speed-road.ts';
 export { routeGuide, type RouteGuideOptions } from './route-guide.ts';

@@ -3,8 +3,15 @@
 // deleted, only corrected by new ones. This file holds the rules; stores (memory now, PostgreSQL
 // with accounts in M15) implement LedgerStore on the server.
 
-/** What a money change is for. New kinds (fine, bribe, repair, purchase) come with their modules. */
-export const LEDGER_KINDS = ['fare', 'refund', 'fuel', 'versement', 'crewShare'] as const;
+/** What a money change is for. New kinds (fine, bribe, repair) come with their modules. */
+export const LEDGER_KINDS = [
+  'fare',
+  'refund',
+  'fuel',
+  'versement',
+  'crewShare',
+  'purchase',
+] as const;
 export type LedgerKind = (typeof LEDGER_KINDS)[number];
 
 /**

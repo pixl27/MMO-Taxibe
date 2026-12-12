@@ -11,7 +11,8 @@ import {
 import { loadModuleData } from '@taxibe/shared/node';
 import { initPhysics } from '@taxibe/shared/physics';
 import { defineServerModule } from '../core/index.ts';
-import { worldMovementRegistered } from '../networking/index.ts';
+import { worldFeatureRegistered, worldMovementRegistered } from '../networking/index.ts';
+import { createTravelFeature } from './travel-feature.ts';
 import { vanMovement } from './van-movement.ts';
 
 export default defineServerModule({
@@ -23,15 +24,21 @@ export default defineServerModule({
     const spec = specs.find((s) => s.id === city.vehicleId);
     if (!spec) throw new Error(`city.json testCity.vehicleId "${city.vehicleId}" is not a vehicle`);
     await initPhysics();
+    const layout = generateGridCity(city);
     context.events.emit(
       worldMovementRegistered,
       vanMovement({
         drive: context.config.get(drivingConfig),
         server: context.config.get(serverDrivingConfig),
         spec,
-        layout: generateGridCity(city),
+        layout,
+        events: context.events,
         groundThickness: city.colliderThickness,
       }),
+    );
+    context.events.emit(
+      worldFeatureRegistered,
+      createTravelFeature({ events: context.events, portals: layout.portals, doors: city.doors }),
     );
     context.logger.info(`Players drive the "${spec.id}" in the test city`);
   },

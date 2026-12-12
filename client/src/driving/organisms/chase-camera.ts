@@ -1,8 +1,10 @@
 // Organism: the driving camera, three modes (C key): chase, cab (driver's seat) and far.
 // Mouse or finger look; in chase modes it swings back behind the vehicle after a moment, and it
-// is pulled in front of hills and walls instead of going through them.
+// is pulled in front of hills and walls instead of going through them. Speed widens the view and
+// shakes it a little (atoms/speed-feel.ts), unless the player asked the system for less motion.
 import { MathUtils, Vector3, type Object3D, type PerspectiveCamera } from 'three';
 import type { DrivingConfig } from '@taxibe/shared';
+import { ease, shakeAt, speedAmount } from '../atoms/speed-feel.ts';
 
 export const CAMERA_MODES = ['chase', 'cab', 'far'] as const;
 export type CameraMode = (typeof CAMERA_MODES)[number];
@@ -18,6 +20,8 @@ export interface ChaseCamera {
   nextMode(): void;
   /** Places the camera for this frame. */
   update(dt: number, target: Object3D, speedKmh: number): void;
+  /** Gives the camera back as it was, when something else is going to place it. */
+  release(): void;
 }
 
 const UP = new Vector3(0, 1, 0);
@@ -45,6 +49,9 @@ export function createChaseCamera(
   let pitch = 0;
   let idle = 0;
   let placed = false;
+  let speedFeel = 0;
+  let seconds = 0;
+  const calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   const cab = new Vector3(cabPosition[0], cabPosition[1], cabPosition[2]);
   const v = {
     right: new Vector3(),
@@ -55,6 +62,12 @@ export function createChaseCamera(
     aim: new Vector3(),
     pivot: new Vector3(),
     goal: new Vector3(),
+  };
+
+  const setFov = (fov: number): void => {
+    if (Math.abs(camera.fov - fov) < 0.01) return;
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
   };
 
   const placeCab = (target: Object3D): void => {
@@ -100,7 +113,10 @@ export function createChaseCamera(
         .addScaledVector(back, cfg.collisionPadding)
         .addScaledVector(UP, cfg.collisionLift);
     }
-    if (placed) camera.position.lerp(v.goal, Math.min(1, dt * cfg.followRate));
+    const follow = MathUtils.lerp(cfg.followRate, cfg.speedFeel.followRate, speedFeel);
+    // Taken somewhere else (respawn, speed road): go there at once instead of flying across
+    const near = camera.position.distanceTo(v.goal) < cfg.snapDistance;
+    if (placed && near) camera.position.lerp(v.goal, Math.min(1, dt * follow));
     else camera.position.copy(v.goal);
     camera.up.copy(UP);
     camera.lookAt(v.pivot);
@@ -135,10 +151,23 @@ export function createChaseCamera(
     update(dt, target, speedKmh) {
       idle += dt;
       target.updateMatrixWorld();
+      seconds += dt;
+      const wanted = calm?.matches ? 0 : speedAmount(speedKmh, cfg.speedFeel);
+      speedFeel = ease(speedFeel, wanted, cfg.speedFeel.easeRate, dt);
+      setFov(cfg.fovDegrees + cfg.speedFeel.fovDegrees * speedFeel);
       const mode = CAMERA_MODES[modeIndex];
       if (mode === 'cab') placeCab(target);
       else placeChase(dt, target, speedKmh, mode === 'far');
       placed = true;
+      // After lookAt, which starts from a straight view each frame: shakes can't add up
+      const shake = shakeAt(seconds, speedFeel, cfg.speedFeel);
+      camera.rotateX(shake.pitch);
+      camera.rotateZ(shake.roll);
+    },
+    release() {
+      speedFeel = 0;
+      placed = false;
+      setFov(cfg.fovDegrees);
     },
   };
 }

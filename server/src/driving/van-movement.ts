@@ -1,13 +1,16 @@
 // World movement with real vehicles: one Rapier world per room with the generated test city's
 // colliders and one van per player, run by the same shared physics the client predicts with.
 // The server is the authority (rule 16): clients only send pedals and steering.
-import type {
-  CityLayout,
-  DrivingConfig,
-  MoveCommand,
-  PlayerState,
-  ServerDrivingConfig,
-  VehicleSpec,
+import {
+  vehiclePlaced,
+  vehicleTuned,
+  type CityLayout,
+  type DrivingConfig,
+  type EventBus,
+  type MoveCommand,
+  type PlayerState,
+  type ServerDrivingConfig,
+  type VehicleSpec,
 } from '@taxibe/shared';
 import {
   addCityColliders,
@@ -21,6 +24,7 @@ import {
   writeStateFields,
   yawOf,
   type DrivenVehicle,
+  type Pose,
   type SelfReset,
   type VehicleBody,
   type VehicleControls,
@@ -32,6 +36,8 @@ export interface VanMovementOptions {
   readonly server: ServerDrivingConfig;
   readonly spec: VehicleSpec;
   readonly layout: CityLayout;
+  /** Follows vehicleTuned: parts fitted to a player's van (M10). */
+  readonly events: EventBus;
   /** Thickness of the ground collider. Unit: meters. */
   readonly groundThickness: number;
 }
@@ -57,7 +63,7 @@ export function vanMovement(o: VanMovementOptions): WorldMovementFactory {
 
   return {
     id: 'vans',
-    create(): WorldMovement {
+    create({ roomId }): WorldMovement {
       const world = createPhysicsWorld(drive.physics);
       const colliders = addCityColliders(world, layout, o.groundThickness);
       const vans = new Map<string, Van>();
@@ -68,6 +74,29 @@ export function vanMovement(o: VanMovementOptions): WorldMovementFactory {
         writeStateFields(player, snapshot);
         player.heading = yawOf(snapshot.quaternion);
       };
+
+      const offTuned = o.events.on(vehicleTuned, (tuned) => {
+        if (tuned.roomId === roomId) vans.get(tuned.sessionId)?.body.setSpec(tuned.spec);
+      });
+
+      const offPlaced = o.events.on(vehiclePlaced, (placed) => {
+        const van = placed.roomId === roomId ? vans.get(placed.sessionId) : undefined;
+        if (!van) return;
+        const arrival = spawnPose(placed.position, placed.yaw);
+        const free = (pose: Pose): boolean =>
+          driven.every((other) => {
+            const at = other.body.chassis.translation();
+            const gap = Math.hypot(at.x - pose.position.x, at.z - pose.position.z);
+            return other === van || gap >= server.spawnSpacingMeters;
+          });
+        // Someone already stands there: a place further ahead
+        let pose = arrival;
+        for (let slot = 1; slot < server.spawnSlots && !free(pose); slot++) {
+          pose = behind(arrival, placed.yaw, -slot * server.spawnSpacingMeters);
+        }
+        van.body.place(pose);
+        van.selfReset.clear();
+      });
 
       return {
         join(sessionId, player, slot) {
@@ -110,6 +139,8 @@ export function vanMovement(o: VanMovementOptions): WorldMovementFactory {
           van.body.dispose();
         },
         dispose() {
+          offTuned();
+          offPlaced();
           for (const van of vans.values()) van.body.dispose();
           vans.clear();
           driven.length = 0;
