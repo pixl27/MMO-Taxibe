@@ -1,0 +1,156 @@
+// The parts shop on the server: the place, the rules and the money are checked, a payment is
+// taken once, and the vehicle is tuned with what is fitted.
+import {
+  createEventBus,
+  createLogger,
+  createRng,
+  PARTS_STATE_FIELD,
+  partPrice,
+  playerAccount,
+  PlayerState,
+  purchaseRequested,
+  readParts,
+  UPKEEP_MESSAGES,
+  vehicleTuned,
+  type CarSetup,
+  type PartsState,
+  type VehicleSpec,
+} from '@taxibe/shared';
+import { loadModuleData } from '@taxibe/shared/node';
+import { MapSchema } from '@colyseus/schema';
+import { describe, expect, it } from 'vitest';
+import { createEconomy, createMemoryLedger } from '../economy/index.ts';
+import { createUpkeepFeature } from './world-feature.ts';
+
+const logger = createLogger({ scope: 'test', level: 'error', sink: () => {} });
+const carSetup = (await loadModuleData('upkeep')).get('van') as CarSetup;
+const van = (await loadModuleData('vehicles')).get('van') as VehicleSpec;
+const price = (id: string, level = 1): number => partPrice(carSetup, id, level)!;
+const rabe = playerAccount('Rabe');
+
+async function setup(money: number) {
+  const events = createEventBus();
+  const ledger = createMemoryLedger();
+  const economy = createEconomy({
+    config: {
+      versementAriary: 0,
+      fuel: { pricePerLiterAriary: 0, litersPer100Km: 0 },
+      maxCountedSpeedMetersPerSecond: 60,
+    },
+    ledger,
+    events,
+    logger,
+  });
+  // Money comes the real way: a day's share
+  economy.addCrew('bus:a', rabe);
+  if (money > 0) await economy.earnFare('bus:a', money, 'fares');
+  await economy.settle(1);
+  events.on(purchaseRequested, ({ account, amount, ref, done }) => {
+    void economy.spend(account, amount, ref).then((paid) => done(paid ? 'paid' : 'noMoney'));
+  });
+
+  const player = new PlayerState();
+  player.name = 'Rabe';
+  const refused: unknown[] = [];
+  const tuned: VehicleSpec[] = [];
+  events.on(vehicleTuned, ({ spec }) => tuned.push(spec));
+  const synced = new MapSchema<PartsState>();
+  const feature = createUpkeepFeature({
+    events,
+    setup: carSetup,
+    vehicle: van,
+    garage: { door: [0, 0], radius: 5 },
+  }).create({
+    roomId: 'room',
+    state: { [PARTS_STATE_FIELD]: synced },
+    players: new Map([['a', player]]),
+    rng: createRng('test'),
+    logger,
+    send: (_sessionId, _type, payload) => refused.push((payload as { reason: string }).reason),
+  });
+  const send = async (payload: unknown): Promise<void> => {
+    feature.messages![UPKEEP_MESSAGES.part]!('a', payload);
+    await economy.idle();
+    await Promise.resolve();
+    feature.step!(1 / 30);
+  };
+  feature.step!(1 / 30);
+  return {
+    player,
+    refused,
+    tuned,
+    send,
+    ledger,
+    feature,
+    economy,
+    parts: () => readParts(synced.get('a')!),
+  };
+}
+
+describe('parts shop on the server', () => {
+  it('takes the price, fits the part and tunes the vehicle', async () => {
+    const s = await setup(50_000);
+    await s.send({ action: 'buy', partId: 'intake', level: 1 });
+    expect(s.refused).toEqual([]);
+    expect(s.parts()).toEqual({ owned: { intake: 1 }, fitted: ['intake'] });
+    expect(await s.ledger.balance(rabe)).toBe(50_000 - price('intake'));
+    expect((await s.ledger.entries(rabe)).at(-1)).toMatchObject({
+      kind: 'purchase',
+      amount: -price('intake'),
+      ref: 'part van/intake:1',
+    });
+    expect(s.tuned.at(-1)!.performance.engineForce).toBeGreaterThan(van.performance.engineForce);
+    // Taking it off and putting it back is free
+    await s.send({ action: 'remove', partId: 'intake' });
+    expect(s.tuned.at(-1)).toEqual(van);
+    await s.send({ action: 'fit', partId: 'intake' });
+    expect(s.parts().fitted).toEqual(['intake']);
+    expect(await s.ledger.balance(rabe)).toBe(50_000 - price('intake'));
+  });
+
+  it('sells levels in order, each at its own price', async () => {
+    const s = await setup(200_000);
+    await s.send({ action: 'buy', partId: 'intake', level: 2 });
+    expect(s.refused).toEqual(['locked']);
+    await s.send({ action: 'buy', partId: 'intake', level: 1 });
+    const first = s.tuned.at(-1)!.performance.engineForce;
+    await s.send({ action: 'buy', partId: 'intake', level: 2 });
+    expect(s.parts()).toEqual({ owned: { intake: 2 }, fitted: ['intake'] });
+    expect(s.tuned.at(-1)!.performance.engineForce).toBeGreaterThan(first);
+    expect(await s.ledger.balance(rabe)).toBe(200_000 - price('intake') - price('intake', 2));
+  });
+
+  it('gives nothing without the money', async () => {
+    const s = await setup(price('intake') - 1);
+    await s.send({ action: 'buy', partId: 'intake', level: 1 });
+    expect(s.refused).toEqual(['noMoney']);
+    expect(s.parts().owned).toEqual({});
+    expect(await s.ledger.balance(rabe)).toBe(price('intake') - 1);
+  });
+
+  it('takes one payment for a double click', async () => {
+    const s = await setup(100_000);
+    const buy = { action: 'buy', partId: 'intake', level: 1 };
+    s.feature.messages![UPKEEP_MESSAGES.part]!('a', buy);
+    await s.send(buy);
+    expect(s.refused).toEqual(['busy']);
+    expect(await s.ledger.balance(rabe)).toBe(100_000 - price('intake'));
+  });
+
+  it('refuses away from the garage, locked parts, and ignores garbage and riders', async () => {
+    const s = await setup(1_000_000);
+    await s.send({ action: 'buy', partId: 'turbo', level: 1 });
+    s.player.x = 20;
+    await s.send({ action: 'buy', partId: 'intake', level: 1 });
+    expect(s.refused).toEqual(['locked', 'notAtGarage']);
+    s.player.x = 0;
+    await s.send({ action: 'buy' });
+    await s.send({ action: 'buy', partId: 'intake' });
+    await s.send('intake');
+    s.player.hasVehicle = false;
+    await s.send({ action: 'buy', partId: 'intake', level: 1 });
+    expect(s.refused).toHaveLength(2);
+    expect(s.parts().owned).toEqual({});
+    expect(await s.ledger.balance(rabe)).toBe(1_000_000);
+  });
+});

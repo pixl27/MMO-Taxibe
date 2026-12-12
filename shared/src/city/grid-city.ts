@@ -6,6 +6,7 @@
 import { createRng } from '../core/random.ts';
 import type { CityConfig } from './config.schema.ts';
 import { generateRouteLoop, type CityRoute, type GroundPoint } from './route-loop.ts';
+import { generateSpeedRoad, type CityPortal, type SpeedRoad } from './speed-road.ts';
 
 /** A box standing on `y`. x and z are its centre. Unit: meters. */
 export interface CityBox {
@@ -35,6 +36,10 @@ export interface CityLayout {
   readonly route: CityRoute;
   /** Buildings the bus drives up to: stopping at the door opens them. */
   readonly places: Readonly<Record<PlaceId, CityPlace>>;
+  /** The long road to try top speeds, away from the city. */
+  readonly speedRoad: SpeedRoad;
+  /** Circles on the road that take the vehicle somewhere else. */
+  readonly portals: readonly CityPortal[];
   /** On the right-hand lane, a little before the cooperative house door, facing it. */
   readonly spawn: { readonly position: [number, number, number]; readonly yaw: number };
 }
@@ -49,6 +54,9 @@ export interface CityPlace {
   /** Driving direction at the door (0 = +Z). Unit: radians. */
   readonly yaw: number;
 }
+
+/** Doors are on streets driven toward +X. Unit: radians. */
+const STREET_YAW = Math.PI / 2;
 
 export function generateGridCity(cfg: CityConfig['testCity']): CityLayout {
   const { blockSize, roadWidth, colors } = cfg;
@@ -136,6 +144,10 @@ export function generateGridCity(cfg: CityConfig['testCity']): CityLayout {
 
   // A place fills its block; its door faces the street on the -Z side, driven toward +X so the
   // building is on the right (Madagascar drives on the right)
+  const doorOf = ([i, j]: readonly [number, number]): GroundPoint => [
+    streetX(i) + pitch / 2,
+    streetZ(j) + roadWidth / 4,
+  ];
   const place = (id: PlaceId): CityPlace => {
     const { block, floors, color } = cfg.places[id];
     const building: CityBox = {
@@ -148,10 +160,18 @@ export function generateGridCity(cfg: CityConfig['testCity']): CityLayout {
       color,
     };
     buildings.push(building);
-    return { building, door: [building.x, streetZ(block[1]) + roadWidth / 4], yaw: Math.PI / 2 };
+    return { building, door: doorOf(block), yaw: STREET_YAW };
   };
   const places = { coopHouse: place('coopHouse'), garage: place('garage') };
   const { door, yaw: doorYaw } = places.coopHouse;
+
+  const { block: speedBlock } = cfg.speedRoad;
+  if (speedBlock[0] >= cfg.blocksX || speedBlock[1] >= cfg.blocksZ) {
+    throw new Error(`The speed road block (${speedBlock.join(', ')}) is outside the city`);
+  }
+  if (placeAt.has(speedBlock.join('/'))) {
+    throw new Error(`The speed road circle is at the door of a place (${speedBlock.join(', ')})`);
+  }
 
   const route = generateRouteLoop(
     cfg,
@@ -172,6 +192,7 @@ export function generateGridCity(cfg: CityConfig['testCity']): CityLayout {
     walls,
     route,
     places,
+    ...generateSpeedRoad(cfg, doorOf(speedBlock), STREET_YAW),
     spawn: {
       position: [
         door[0] - Math.sin(doorYaw) * back,

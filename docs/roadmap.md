@@ -175,7 +175,8 @@ The receveur role, as a removable module: it registers its role with crews, and 
 - [ ] P3 · Sandbox: a test bus that wears and breaks down on a fast clock, with a test shop
 - [ ] P3 · Fuel stations and refueling
 - [ ] P3 · Wear, breakdowns (stalling, flat tire, overheating), damage and repairs (1.8)
-- [ ] P3 · Garages and parts shops: replacement parts and fair upgrades, in-game money only
+- [x] P3 · Parts shop at the garage: fair upgrades with levels, in-game money only (one file per car in `shared/data/upkeep/`; kept in server memory until M15)
+- [ ] P3 · Replacement parts in the shop (with wear)
 - [ ] P3 · Who pays: owner upkeep vs renting crew damage and fuel
 
 ## M11. Traffic, collisions and police
@@ -268,6 +269,7 @@ The receveur role, as a removable module: it registers its role with crews, and 
 ## M20. City generation
 **Owns:** `tools/citygen/`, `data/city/`, `shared/city/` · **Needs to start:** M1, M2 interfaces · **Needs to test in-game:** M3 or M22 (to view the result) · **Owner:**
 
+- [x] P3 · Speed road: a 4 km straight reached by a circle in the test city, to try top speeds (`shared/src/city/speed-road.ts`)
 - [x] P1 · Generated test city (seeded street grid, blocks, buildings, parks) to test driving in streets (`shared/src/city/`, opened by M4)
 - [ ] P2 · Sandbox: generate a small test area and open it in a plain viewer
 - [ ] P2 · Import roads, terrain, footprints and heights for one neighborhood (e.g. Analakely)

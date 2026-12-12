@@ -1,4 +1,4 @@
-// Makes a generated city solid: the ground, blocks, parks, buildings and walls as simple box
+// Makes a generated city solid: the ground, blocks, parks, buildings, walls and speed road as box
 // colliders. Parks are off-road. The client and the server build the same colliders from the
 // same layout (generateGridCity is seeded), so they simulate the same streets.
 import type { CityBox, CityLayout } from '../city/index.ts';
@@ -36,6 +36,7 @@ export function addCityColliders(
     ground,
     ...parks,
     ...[...layout.blocks, ...layout.buildings, ...layout.walls].map(cuboid),
+    ...[layout.speedRoad.road, ...layout.speedRoad.barriers].map(cuboid),
   ];
   const offroad = new Set(parks.map((collider) => collider.handle));
   return {

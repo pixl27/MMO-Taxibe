@@ -1,9 +1,9 @@
 // Template: screen layout while driving. Gauge cluster bottom right (top centre on phones), mission card and bus run panel top
 // right, the cooperative house panel in the middle, the minimap bottom left (bottom centre on
-// phones, between the steering and pedal buttons), connection status, the leave-seat button and garage top left, touch controls on phones, keyboard help on PCs, the start box
+// phones, between the steering and pedal buttons), connection status, the leave-seat button top left, the garage popup at its door, the full-screen garage (it hides the rest), touch controls on phones, keyboard help on PCs, the start box
 // (name, role, online / offline) and the bus list in the middle, loading screen over everything until the vehicle is
 // ready.
-import type { EventBus, Translator, UiConfig } from '@taxibe/shared';
+import { garageChanged, type EventBus, type Translator, type UiConfig } from '@taxibe/shared';
 import type { AssetLoader } from '../../core/index.ts';
 import { el } from '../atoms/element.ts';
 import { createHelpBar } from '../molecules/help-bar.ts';
@@ -11,12 +11,14 @@ import { createBusList } from '../organisms/bus-list.ts';
 import { createConnectPanel } from '../organisms/connect-panel.ts';
 import { createCoopHousePanel } from '../organisms/coop-house.ts';
 import { createDashboard } from '../organisms/dashboard.ts';
-import { createGaragePanel } from '../organisms/garage-panel.ts';
+import { createGarageDoor } from '../organisms/garage-door.ts';
+import { createGarageScreen } from '../organisms/garage-screen.ts';
 import { createLoadingOverlay } from '../organisms/loading-overlay.ts';
 import { createMinimap } from '../organisms/minimap.ts';
 import { createMissionCard } from '../organisms/mission-card.ts';
 import { createRunPanel } from '../organisms/run-panel.ts';
 import { createTouchControls } from '../organisms/touch-controls.ts';
+import { createTravelDoor } from '../organisms/travel-door.ts';
 
 export interface DrivingHudOptions {
   readonly root: HTMLElement;
@@ -48,13 +50,25 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
     '--minimap-space',
     `${o.touch ? 0 : o.cfg.minimap.sizePx + o.cfg.touch.marginPx}px`,
   );
-  const garage = createGaragePanel(o.events, o.i18n);
+  const garageDoor = createGarageDoor(o.events, o.i18n, o.cfg.garage, o.touch);
+  const travelDoor = createTravelDoor(o.events, o.i18n, o.cfg.garage, o.cfg.travel, o.touch);
+  // Before the screen is told: it measures its cards when shown, with the rest already hidden
+  const offGarage = o.events.on(garageChanged, (inside) =>
+    layer.classList.toggle('is-in-garage', inside),
+  );
+  const garage = createGarageScreen({
+    events: o.events,
+    i18n: o.i18n,
+    cfg: o.cfg.garage,
+    touch: o.touch,
+    onLeave: () => garageDoor.leave(),
+  });
   const connect = createConnectPanel(o.events, o.i18n, o.cfg.connect);
   const [startBox, connectionStatus] = connect.elements;
   const busList = createBusList(o.events, o.i18n);
   const [leaveSeat, busPanel] = busList.elements;
   const topLeft = el('div', 'ui-top-left');
-  topLeft.append(connectionStatus!, leaveSeat!, garage.element);
+  topLeft.append(connectionStatus!, leaveSeat!);
   const topRight = el('div', 'ui-top-right');
   topRight.append(missionCard.element, runPanel.element);
   layer.append(
@@ -72,7 +86,7 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
     help = createHelpBar(o.i18n);
     topLeft.append(help.element);
   }
-  layer.append(loading.element);
+  layer.append(garage.element, ...garageDoor.elements, ...travelDoor.elements, loading.element);
   o.root.append(layer);
   return () => {
     dashboard.dispose();
@@ -80,7 +94,10 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
     missionCard.dispose();
     coopHouse.dispose();
     minimap.dispose();
+    offGarage();
     garage.dispose();
+    garageDoor.dispose();
+    travelDoor.dispose();
     connect.dispose();
     busList.dispose();
     loading.dispose();

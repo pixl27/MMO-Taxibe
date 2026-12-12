@@ -13,6 +13,22 @@ export const dayPhaseChanged = defineEvent<{ readonly day: number; readonly phas
 /** A ledger entry was written. */
 export const ledgerEntryAdded = defineEvent<LedgerEntry>('economy.ledgerEntryAdded');
 
+export type PurchaseResult = 'paid' | 'noMoney' | 'failed';
+
+/**
+ * A module (e.g. the parts shop, M10) asks to take money from an account for something bought.
+ * The economy checks the balance and writes the ledger row in one queued step, so two purchases
+ * at once can't spend the same money, then answers with `done` exactly once.
+ */
+export const purchaseRequested = defineEvent<{
+  readonly account: AccountId;
+  /** Price, positive. Unit: whole ariary. */
+  readonly amount: number;
+  /** What was bought, for audits. */
+  readonly ref: string;
+  readonly done: (result: PurchaseResult) => void;
+}>('economy.purchaseRequested');
+
 /** One crew member's share of a bus's day, settled at night. Amounts in whole ariary. */
 export const daySettled = defineEvent<{
   readonly account: AccountId;

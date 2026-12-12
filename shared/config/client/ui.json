@@ -48,7 +48,24 @@
       "player": "#ffffff"
     }
   },
+  "garage": {
+    "fadeMs": 350,
+    "wheelStepMs": 120,
+    "swipeSettleMs": 140,
+    "keys": {
+      "enter": "Enter",
+      "remove": ["Delete", "Backspace"],
+      "leave": "Escape",
+      "next": ["ArrowRight", "KeyD"],
+      "previous": ["ArrowLeft", "KeyA"],
+      "nextSection": ["ArrowDown", "KeyE"],
+      "previousSection": ["ArrowUp", "KeyQ"]
+    }
+  },
   "connect": {
     "nameStorageKey": "taxibe.playerName"
+  },
+  "travel": {
+    "giveUpMs": 2500
   }
 }

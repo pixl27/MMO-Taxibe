@@ -5,6 +5,7 @@ import type { VehicleSpec } from '@taxibe/shared';
 export interface PlayerVehicle {
   /** The visible vehicle: body and wheel models. */
   readonly object: Object3D;
+  /** The vehicle's data, without fitted parts (playerVehicleTuned has those). */
   readonly spec: VehicleSpec;
 }
 

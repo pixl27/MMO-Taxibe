@@ -23,8 +23,64 @@
     "reset": "REPLACER"
   },
   "garage": {
-    "title": "Garage · choisir un habillage",
-    "close": "Fermer"
+    "title": "Garage",
+    "enterKey": "Entrée",
+    "enter": "pour entrer au garage",
+    "enterTouch": "Entrer au garage",
+    "loading": "Garage...",
+    "leave": "Sortir",
+    "skinHint": "L'habillage choisi est posé tout de suite.",
+    "help": "← → ou molette : choisir · ↑ ↓ : rayon · Entrée : acheter ou monter · Suppr : démonter · Glisser : tourner · Échap : sortir",
+    "ariary": "{amount} Ar",
+    "trial": "Hors ligne : pièces gratuites à l'essai, non gardées",
+    "sections": {
+      "engine": "Moteur",
+      "brakes": "Freins",
+      "tyres": "Pneus",
+      "gearing": "Boîte",
+      "weight": "Poids",
+      "aero": "Aéro",
+      "skins": "Habillages"
+    },
+    "stats": {
+      "topSpeedKmh": "Vitesse max (km/h)",
+      "secondsTo100": "0 à 100 km/h (s)",
+      "brakingMeters": "Freinage 100 à 0 (m)",
+      "corneringG": "Tenue en virage (g)",
+      "massKg": "Poids (kg)"
+    },
+    "states": {
+      "owned": "Achetée",
+      "locked": "Bloquée",
+      "max": "Niveau max"
+    },
+    "actions": {
+      "buy": "Acheter {tier}",
+      "fit": "Monter",
+      "remove": "Démonter",
+      "removeWith": "Démonter (avec {parts})"
+    },
+    "missing": "À monter d'abord : {parts}",
+    "comesOff": "Sera démonté : {parts}",
+    "refused": {
+      "unknown": "Cette pièce n'existe pas.",
+      "locked": "Montez d'abord les pièces nécessaires.",
+      "owned": "Vous avez déjà cette pièce.",
+      "notOwned": "Achetez d'abord cette pièce.",
+      "notFitted": "Cette pièce n'est pas montée.",
+      "noMoney": "Pas assez d'argent.",
+      "notAtGarage": "Arrêtez-vous à la porte du garage.",
+      "busy": "Un paiement est en cours.",
+      "failed": "Le paiement a échoué, rien n'a été pris."
+    },
+    "levelOf": "{part} niveau {tier}"
+  },
+  "travel": {
+    "speedRoad": "pour aller sur la route de vitesse",
+    "speedRoadTouch": "Aller sur la route de vitesse",
+    "city": "pour rentrer en ville",
+    "cityTouch": "Rentrer en ville",
+    "loading": "En route..."
   },
   "connect": {
     "title": "MMO Taxi-be",

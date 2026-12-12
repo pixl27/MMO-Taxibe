@@ -24,6 +24,22 @@
       "coopHouse": { "block": [1, 1], "floors": 4, "color": "#e0a526" },
       "garage": { "block": [3, 1], "floors": 2, "color": "#3d7fc4" }
     },
+    "speedRoad": {
+      "block": [5, 1],
+      "color": "#d8483c",
+      "distance": 3000,
+      "length": 4000,
+      "width": 24,
+      "vergeWidth": 60,
+      "doorInset": 15,
+      "arrivalGap": 15,
+      "brakeZone": 400,
+      "barrier": { "height": 0.9, "thickness": 0.6 },
+      "dash": { "length": 6, "gap": 9, "width": 0.25 },
+      "post": { "every": 50, "size": 0.35, "height": 2.4 },
+      "arch": { "every": 500, "size": 0.8, "height": 7 },
+      "colors": { "post": "#f2f2f2", "brakeZone": "#d8483c", "arch": "#e0a526" }
+    },
     "spawnBehind": 15,
     "doors": {
       "enterRadius": 5,

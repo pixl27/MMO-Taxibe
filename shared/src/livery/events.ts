@@ -11,9 +11,6 @@ export interface SkinSummary {
   readonly swatch: readonly [string, string];
 }
 
-/** The bus stopped at the garage door (true: open the garage) or drove away (false). */
-export const garageDoorChanged = defineEvent<boolean>('livery.garageDoorChanged');
-
 /** The skins the player can pick, and the one on the vehicle. */
 export const skinsOffered = defineEvent<{ skins: readonly SkinSummary[]; selected: string }>(
   'livery.skinsOffered',

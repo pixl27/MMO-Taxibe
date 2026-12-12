@@ -1,7 +1,7 @@
 // Organism: a drivable generated city. Draws the layout in a few merged meshes and makes the
 // ground, blocks, parks, buildings and walls solid with the shared box colliders (the server
 // builds the same ones). Parks are off-road. A circle on the road marks each place's door
-// (cooperative house, garage), in the place's color.
+// (cooperative house, garage), in the place's color, and each way to the speed road and back.
 import {
   DoubleSide,
   Group,
@@ -46,17 +46,24 @@ export function createCityLevel(
   buildings.receiveShadow = true;
   const markings = boxMesh(layout.markings, 1);
   markings.receiveShadow = true;
-  const meshes = [ground, solid, buildings, markings];
+  // Apart from the city, so neither is drawn while the player is at the other
+  const { road, verges, barriers, decor } = layout.speedRoad;
+  const speedRoad = boxMesh([road, ...verges, ...barriers, ...decor], 1);
+  speedRoad.receiveShadow = true;
+  const meshes = [ground, solid, buildings, markings, speedRoad];
   const d = o.doors;
   const ringGeometry = new RingGeometry(d.ringRadius - d.ringWidth, d.ringRadius, d.ringSegments);
   ringGeometry.rotateX(-Math.PI / 2);
-  for (const id of PLACE_IDS) {
-    const place = layout.places[id];
-    const ring = new Mesh(
-      ringGeometry,
-      new MeshBasicMaterial({ color: place.building.color, side: DoubleSide }),
-    );
-    ring.position.set(place.door[0], d.ringLift, place.door[1]); // road surface at y = 0
+  const circles = [
+    ...PLACE_IDS.map((id) => layout.places[id]).map(({ door, building }) => ({
+      door,
+      color: building.color,
+    })),
+    ...layout.portals,
+  ];
+  for (const { door, color } of circles) {
+    const ring = new Mesh(ringGeometry, new MeshBasicMaterial({ color, side: DoubleSide }));
+    ring.position.set(door[0], d.ringLift, door[1]); // road surface at y = 0
     meshes.push(ring);
   }
   object.add(...meshes);

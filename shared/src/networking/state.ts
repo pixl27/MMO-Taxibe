@@ -22,8 +22,8 @@ export const MoveInput = schema(
 export type MoveInput = SchemaType<typeof MoveInput>;
 
 // Wire ranges of the vehicle motion. Beyond them a value is clamped: far above what a van does.
-/** Unit: m/s (180 km/h). */
-const MAX_SPEED = 50;
+/** Unit: m/s (252 km/h). */
+export const MAX_SPEED = 70;
 /** Unit: rad/s. */
 const MAX_SPIN = 20;
 /** Front wheel angle. Unit: radians. */

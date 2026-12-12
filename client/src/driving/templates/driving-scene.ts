@@ -11,9 +11,11 @@ import { Vector3, type Scene } from 'three';
 import {
   connectionStatusChanged,
   driveControl,
+  driveInputBlocked,
   localVehicleOffered,
   moveIntentChanged,
   playersRendered,
+  playerVehicleTuned,
   vehicleImpact,
   vehicleSpawned,
   vehicleTelemetry,
@@ -62,8 +64,12 @@ export interface DrivingSceneParts {
 export interface DrivingScene {
   /** One game step: input, then physics in `cfg.physics.substeps` substeps. */
   fixedUpdate(stepSeconds: number): void;
+  /** Puts the player's vehicle somewhere else; false if the server drives it or they ride. */
+  moveVehicle(pose: Pose): boolean;
   dispose(): void;
 }
+
+const PARKED: VehicleControls = { steer: 0, throttle: 0, brake: 0, handbrake: true };
 
 export function createDrivingScene(p: DrivingSceneParts): DrivingScene {
   const { render, world, events, cfg } = p;
@@ -84,6 +90,12 @@ export function createDrivingScene(p: DrivingSceneParts): DrivingScene {
   const offTouch = events.on(driveControl, ({ action, pressed }) =>
     input.set('touch', action, pressed),
   );
+
+  let blocked = false;
+  const offBlocked = events.on(driveInputBlocked, (value) => {
+    blocked = value;
+    input.clear(); // a key held when it changed must not stick
+  });
 
   const direction = new Vector3();
   const rayHit: RayHit = (from, to) => {
@@ -154,6 +166,7 @@ export function createDrivingScene(p: DrivingSceneParts): DrivingScene {
     if (riding === value) return;
     riding = value;
     vehicle.object.visible = !value;
+    if (value) camera.release();
     if (!value && !attached) remotes?.update([]);
   };
   const offPlayers = events.on(playersRendered, ({ players }) => {
@@ -163,6 +176,7 @@ export function createDrivingScene(p: DrivingSceneParts): DrivingScene {
     localPose = me;
     remotes?.update(players);
   });
+  const offTuned = events.on(playerVehicleTuned, ({ spec }) => vehicle.body.setSpec(spec));
   const offStatus = events.on(connectionStatusChanged, ({ status }) => {
     if (status === 'offline' || status === 'failed') setRiding(false);
   });
@@ -170,7 +184,7 @@ export function createDrivingScene(p: DrivingSceneParts): DrivingScene {
 
   const offRender = render.onBeforeRender((frameSeconds, alpha) => {
     // Presses while riding are dropped, not kept for later
-    if (input.consumePress('camera') && !riding) camera.nextMode();
+    if (input.consumePress('camera') && !riding && !blocked) camera.nextMode();
     if (riding) return;
     if (attached && localPose) vehicle.place(localPose);
     else vehicle.sync(alpha);
@@ -190,14 +204,16 @@ export function createDrivingScene(p: DrivingSceneParts): DrivingScene {
 
   return {
     fixedUpdate(stepSeconds) {
-      const reset = input.consumePress('reset');
+      const reset = input.consumePress('reset') && !blocked;
       if (riding) return;
-      const controls: VehicleControls = {
-        steer: input.steer(),
-        throttle: Number(input.held('forward')),
-        brake: Number(input.held('back')),
-        handbrake: input.held('handbrake'),
-      };
+      const controls: VehicleControls = blocked
+        ? PARKED
+        : {
+            steer: input.steer(),
+            throttle: Number(input.held('forward')),
+            brake: Number(input.held('back')),
+            handbrake: input.held('handbrake'),
+          };
       if (attached) {
         // Networking steps the vehicle with this input, in time with the server
         events.emit(moveIntentChanged, { ...commandFromControls(controls), reset });
@@ -209,9 +225,16 @@ export function createDrivingScene(p: DrivingSceneParts): DrivingScene {
       );
       vehicle.afterStep(controls, stepSeconds);
     },
+    moveVehicle(pose) {
+      if (attached || riding) return false;
+      vehicle.moveTo(pose);
+      return true;
+    },
     dispose() {
       if (p.online) events.emit(localVehicleOffered, { vehicle: undefined });
       offPlayers();
+      offTuned();
+      offBlocked();
       offStatus();
       remotes?.dispose();
       setPlayerVehicle(undefined);

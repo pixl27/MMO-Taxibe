@@ -142,6 +142,23 @@ describe('economy', () => {
     expect(settled).toHaveLength(2);
   });
 
+  it('spends only what a player has, even for two purchases at once', async () => {
+    const { ledger, economy } = setup();
+    economy.addCrew(bus, rabe);
+    for (let k = 0; k < 30; k++) await economy.earnFare(bus, 600, `p${k}`);
+    await economy.settle(1); // 18,000 - 10,000 versement = 8,000
+    const paid = await Promise.all([
+      economy.spend(rabe, 5_000, 'first'),
+      economy.spend(rabe, 5_000, 'second'),
+    ]);
+    expect(paid).toEqual([true, false]);
+    expect(await ledger.balance(rabe)).toBe(3_000);
+    expect(economy.player(rabe)?.balance).toBe(3_000);
+    expect((await ledger.entries(rabe)).at(-1)).toMatchObject({ kind: 'purchase', ref: 'first' });
+    await expect(economy.spend(rabe, -5, 'negative')).rejects.toThrow(/above 0/);
+    expect(await economy.spend(rabe, 3_000, 'after an error')).toBe(true);
+  });
+
   it('shares a losing day too, and charges no versement without fares (exactly 0, not -0)', async () => {
     const { events, economy } = setup();
     const settled: { share: number; versement: number }[] = [];

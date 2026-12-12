@@ -19,14 +19,16 @@ The rules themselves (steering, pedals, gearbox, assists, squeal) are pure funct
 
 | Level | Files | Job |
 |---|---|---|
-| atoms | `keyboard.ts`, `trimesh.ts`, `box-mesh.ts`, `vehicle-data.ts`, `model.ts`, `asset-url.ts`, `player-vehicle.ts`, `name-tag.ts` | One small job each |
+| atoms | `keyboard.ts`, `trimesh.ts`, `box-mesh.ts`, `vehicle-data.ts`, `model.ts`, `asset-url.ts`, `player-vehicle.ts`, `name-tag.ts`, `speed-feel.ts` (what speed does to the camera) | One small job each |
 | molecules | `drive-input.ts`, `keyboard-source.ts`, `look-input.ts`, `wheel-visual.ts` | Input merging, mouse and finger look, one wheel |
-| organisms | `level.ts`, `city-level.ts`, `vehicle.ts`, `remote-vehicles.ts`, `chase-camera.ts` | Drivable level (from a model, or from a city layout), full vehicle, other players' vehicles, camera |
+| organisms | `level.ts`, `city-level.ts`, `vehicle.ts`, `remote-vehicles.ts`, `chase-camera.ts`, `travel.ts` | Drivable level (from a model, or from a city layout), full vehicle, other players' vehicles, camera, circles to the speed road and back |
 | templates | `driving-scene.ts` | How a driving scene is assembled (no concrete content; the page passes a level builder) |
 | pages | `test-city.ts`, `test-track.ts`, `page-context.ts` | The template with real content: level, vehicle, spawn |
 
 ## Notes
 
+- **Speed road:** stopped in one of the city's portals, `travel.ts` emits `travelOffered`; on `travelRequested` it places the van (offline) or asks the server (online).
+- The camera's view widens and shakes slightly with speed (`camera.speedFeel`); off with the system's reduced motion setting. Call `release()` on a chase camera before placing the camera another way.
 - Physics runs `physics.substeps` (2) substeps per game step: at the 30 Hz loop that is 60 Hz, the rate the Godot values (brakes, suspension) were tuned for. Ray-cast vehicle brakes are impulses per step, so changing the rate changes brake strength.
 - The test city is drawn as four meshes (ground, blocks and walls, buildings, lane marks: a handful of draw calls) with one box collider per block, park, building and wall; parks count as off-road.
 - Every mesh of a model level gets an exact triangle collider. Meshes whose name starts with an `offroadMeshPrefixes` entry count as dirt (less squeal).

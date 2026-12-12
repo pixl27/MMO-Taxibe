@@ -23,9 +23,13 @@ export {
 } from './config.ts';
 export {
   driveControl,
+  driveInputBlocked,
+  playerVehicleTuned,
   vehicleImpact,
   vehicleSpawned,
   vehicleTelemetry,
+  vehiclePlaced,
+  vehicleTuned,
   type VehicleTelemetry,
 } from './events.ts';
 export { arcadeAssists, isFlipped, type AssistOutput, type ChassisState } from './assists.ts';

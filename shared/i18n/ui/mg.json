@@ -23,8 +23,64 @@
     "reset": "AVERINA"
   },
   "garage": {
-    "title": "Garazy · safidio ny loko",
-    "close": "Hidio"
+    "title": "Garazy",
+    "enterKey": "Entrée",
+    "enter": "raha hiditra ao amin'ny garazy",
+    "enterTouch": "Hiditra ao amin'ny garazy",
+    "loading": "Garazy...",
+    "leave": "Hivoaka",
+    "skinHint": "Apetraka avy hatrany ny loko safidinao.",
+    "help": "← → na molette: misafidy · ↑ ↓: sokajy · Entrée: mividy na mametraka · Suppr: manala · Tariho: mihodina · Échap: mivoaka",
+    "ariary": "{amount} Ar",
+    "trial": "Tsy misy tambajotra: andrana maimaim-poana ny piesy, tsy voatahiry",
+    "sections": {
+      "engine": "Maotera",
+      "brakes": "Frein",
+      "tyres": "Kodiarana",
+      "gearing": "Vitesy",
+      "weight": "Lanja",
+      "aero": "Rivotra",
+      "skins": "Loko"
+    },
+    "stats": {
+      "topSpeedKmh": "Hafainganana ambony (km/h)",
+      "secondsTo100": "0 hatramin'ny 100 km/h (s)",
+      "brakingMeters": "Fijanonana 100 ka 0 (m)",
+      "corneringG": "Fifikirana rehefa miolaka (g)",
+      "massKg": "Lanja (kg)"
+    },
+    "states": {
+      "owned": "Efa novidina",
+      "locked": "Mihidy",
+      "max": "Ambony indrindra"
+    },
+    "actions": {
+      "buy": "Vidio {tier}",
+      "fit": "Apetraho",
+      "remove": "Esory",
+      "removeWith": "Esory (miaraka amin'ny {parts})"
+    },
+    "missing": "Apetraho aloha: {parts}",
+    "comesOff": "Ho esorina: {parts}",
+    "refused": {
+      "unknown": "Tsy misy io piesy io.",
+      "locked": "Apetraho aloha ny piesy ilaina.",
+      "owned": "Efa anananao io piesy io.",
+      "notOwned": "Vidio aloha io piesy io.",
+      "notFitted": "Tsy voapetraka io piesy io.",
+      "noMoney": "Tsy ampy ny vola.",
+      "notAtGarage": "Mijanona eo amin'ny varavaran'ny garazy.",
+      "busy": "Misy fandoavana mandeha.",
+      "failed": "Tsy nety ny fandoavana, tsy nisy vola nalaina."
+    },
+    "levelOf": "{part} ambaratonga {tier}"
+  },
+  "travel": {
+    "speedRoad": "raha hankany amin'ny lalan'ny hafainganana",
+    "speedRoadTouch": "Hankany amin'ny lalan'ny hafainganana",
+    "city": "raha hiverina an-tanàna",
+    "cityTouch": "Hiverina an-tanàna",
+    "loading": "An-dalana..."
   },
   "connect": {
     "title": "MMO Taxi-be",

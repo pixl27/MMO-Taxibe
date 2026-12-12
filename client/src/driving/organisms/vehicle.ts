@@ -48,6 +48,8 @@ export interface Vehicle {
   place(pose: PoseFields): void;
   telemetry(): VehicleTelemetry;
   reset(atSpawn: boolean): void;
+  /** Puts it somewhere else, standing still. */
+  moveTo(pose: Pose): void;
   dispose(): void;
 }
 
@@ -138,7 +140,7 @@ export function createVehicle(o: VehicleOptions): Vehicle {
         gearbox,
         { speedKmh, throttle: reversing ? controls.brake : controls.throttle },
         dt,
-        spec,
+        body.spec, // not `spec`: fitted parts change it
         cfg.gearbox,
       );
       offroad = false;
@@ -183,6 +185,11 @@ export function createVehicle(o: VehicleOptions): Vehicle {
     }),
     reset(atSpawn) {
       body.reset(atSpawn);
+      selfReset.clear();
+      snap();
+    },
+    moveTo(pose) {
+      body.place(pose);
       selfReset.clear();
       snap();
     },

@@ -127,6 +127,21 @@ export const drivingConfigSchema = z.strictObject({
     lookPitchLimit: positive.describe('Largest up/down look offset. Unit: radians.'),
     pivotHeight: z.number().describe('Point the camera looks at, above the vehicle. Unit: meters.'),
     followRate: positive.describe('How fast the camera catches up. Unit: 1/second.'),
+    snapDistance: positive.describe('Farther behind than this, it jumps there. Unit: meters.'),
+    speedFeel: z
+      .strictObject({
+        startKmh: z.number().min(0).describe('No effect below this speed. Unit: km/h.'),
+        fullKmh: positive.describe('Full effect from this speed. Unit: km/h.'),
+        fovDegrees: z.number().min(0).max(30).describe('View widened by this. Unit: degrees.'),
+        followRate: positive.describe(
+          'Replaces followRate, so the vehicle does not shrink away. Unit: 1/second.',
+        ),
+        shakeRadians: z.number().min(0).max(0.02).describe('Largest shake. Unit: radians.'),
+        shakeHz: positive.describe('Shakes per second.'),
+        easeRate: positive.describe('How fast the effect follows the speed. Unit: 1/second.'),
+      })
+      .refine((feel) => feel.fullKmh > feel.startKmh, 'fullKmh must be above startKmh')
+      .describe('What speed does to the camera.'),
     recenterDelaySeconds: positive.describe('Idle look time before recentring. Unit: seconds.'),
     recenterRate: positive.describe('How fast it swings back behind. Unit: 1/second.'),
     recenterMinSpeedKmh: positive.describe('Recentres only above this speed. Unit: km/h.'),

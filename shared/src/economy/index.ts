@@ -6,7 +6,9 @@ export {
   daySettled,
   gameClockChanged,
   ledgerEntryAdded,
+  purchaseRequested,
   walletChanged,
+  type PurchaseResult,
   type WalletView,
 } from './events.ts';
 export {

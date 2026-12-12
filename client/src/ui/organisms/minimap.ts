@@ -101,6 +101,9 @@ export function createMinimap(events: EventBus, c: UiConfig['minimap'], touch: b
     g.scale(scale, scale);
     g.translate(-bus[0], -bus[1]);
     g.drawImage(city.canvas, city.x, city.z, city.width, city.depth);
+    const { road } = layout.speedRoad;
+    g.fillStyle = c.colors.road;
+    g.fillRect(road.x - road.width / 2, road.z - road.depth / 2, road.width, road.depth);
     if (showRoute) {
       g.strokeStyle = c.colors.route;
       g.lineWidth = c.routeWidthPx / scale;
@@ -115,13 +118,12 @@ export function createMinimap(events: EventBus, c: UiConfig['minimap'], touch: b
     // Screen layer: icons stay upright
     g.save();
     g.translate(half, half);
-    for (const id of PLACE_IDS) {
-      const place = layout.places[id];
-      const p = toMinimap(place.door, bus, yaw, scale);
-      if (Math.max(Math.abs(p[0]), Math.abs(p[1])) < half) {
-        icon(p, place.building.color, c.iconSizePx);
-      }
-    }
+    const doorIcon = (door: GroundPoint, color: string): void => {
+      const p = toMinimap(door, bus, yaw, scale);
+      if (Math.max(Math.abs(p[0]), Math.abs(p[1])) < half) icon(p, color, c.iconSizePx);
+    };
+    for (const id of PLACE_IDS) doorIcon(layout.places[id].door, layout.places[id].building.color);
+    for (const portal of layout.portals) doorIcon(portal.door, portal.color);
     if (objective) {
       const { point } = clampToSquare(toMinimap(objective, bus, yaw, scale), half - c.edgeInsetPx);
       g.fillStyle = c.colors.objective;

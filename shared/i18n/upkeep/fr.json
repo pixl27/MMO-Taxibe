@@ -1,0 +1,69 @@
+{
+  "tiers": {
+    "street": "Street",
+    "sport": "Sport",
+    "pro": "Pro",
+    "race": "Course",
+    "ultra": "Ultra",
+    "elite": "Élite",
+    "legend": "Légende"
+  },
+  "parts": {
+    "intake": {
+      "name": "Admission d'air",
+      "text": "Le moteur respire mieux : un peu plus de puissance."
+    },
+    "exhaust": {
+      "name": "Échappement",
+      "text": "Les gaz sortent plus vite : un peu plus de puissance."
+    },
+    "engineMap": {
+      "name": "Réglage moteur",
+      "text": "Calculateur reprogrammé : plus de puissance, et la base pour aller plus loin."
+    },
+    "injection": {
+      "name": "Injection",
+      "text": "Nouveaux injecteurs et pompe : le gazole suit la puissance."
+    },
+    "turbo": {
+      "name": "Turbo",
+      "text": "Beaucoup de puissance, surtout à haute vitesse. Remplace le compresseur."
+    },
+    "supercharger": {
+      "name": "Compresseur",
+      "text": "Le meilleur départ arrêté, sans vitesse de pointe en plus. Remplace le turbo."
+    },
+    "pistons": {
+      "name": "Pistons renforcés",
+      "text": "Le moteur encaisse plus de pression du turbo."
+    },
+    "cityGears": {
+      "name": "Boîte ville",
+      "text": "Rapports courts : reprises plus vives, vitesse de pointe plus basse."
+    },
+    "highwayGears": {
+      "name": "Boîte route",
+      "text": "Rapports longs : vitesse de pointe plus haute, reprises plus molles."
+    },
+    "lightSeats": {
+      "name": "Sièges légers",
+      "text": "Moins de poids : le bus accélère et freine mieux."
+    },
+    "lightPanels": {
+      "name": "Panneaux légers",
+      "text": "Carrosserie allégée : nettement moins de poids."
+    },
+    "roofSpoiler": {
+      "name": "Aileron de toit",
+      "text": "Plaque le bus au sol à haute vitesse, pour un peu de vitesse de pointe en moins."
+    },
+    "brakes": {
+      "name": "Freins",
+      "text": "Plaquettes, disques et étriers : le bus s'arrête plus court."
+    },
+    "tyres": {
+      "name": "Pneus",
+      "text": "Une meilleure gomme : le bus tient mieux en virage."
+    }
+  }
+}

@@ -6,6 +6,7 @@ import { publicUrl } from '../atoms/asset-url.ts';
 import { createPhysicsWorld, initPhysics, spawnPose } from '@taxibe/shared/physics';
 import { vehicleSpec } from '../atoms/vehicle-data.ts';
 import { createCityLevel } from '../organisms/city-level.ts';
+import { createTravel } from '../organisms/travel.ts';
 import { createDrivingScene, type DrivingScene } from '../templates/driving-scene.ts';
 import type { PageContext } from './page-context.ts';
 
@@ -39,6 +40,18 @@ export async function openTestCity(context: PageContext): Promise<DrivingScene> 
     // The server runs the same seeded city (server/src/driving)
     online: true,
   });
+  const stopTravel = createTravel({
+    events: context.events,
+    portals: layout.portals,
+    doors: city.doors,
+    place: ({ position, yaw }) => scene.moveVehicle(spawnPose(position, yaw)),
+  });
   context.events.emit(cityOpened, { layout });
-  return scene;
+  return {
+    ...scene,
+    dispose() {
+      stopTravel();
+      scene.dispose();
+    },
+  };
 }

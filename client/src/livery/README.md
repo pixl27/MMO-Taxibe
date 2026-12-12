@@ -1,6 +1,6 @@
 # Liveries (M19, client part)
 
-Paints the player's vehicle with the chosen skin (`shared/src/livery/`) and answers the garage panel (UI).
+Paints the player's vehicle with the chosen skin (`shared/src/livery/`) and answers the garage screen (UI).
 
 ## How it works
 
@@ -26,4 +26,4 @@ corepack pnpm --filter @taxibe/client exec vitest run src/livery
 corepack pnpm dev:client
 ```
 
-`livery.test.ts` runs the painter on plain meshes (slots, outlines, restore, units) and builds every slot of every skin. In the game: press `G` (or the GARAZY button top left), pick a skin; the van changes at once and keeps the skin after a reload. No separate sandbox page yet.
+`livery.test.ts` runs the painter on plain meshes (slots, outlines, restore, units) and builds every slot of every skin. In the game: stop at the blue garage, press Enter, open the skins section, pick a skin; the van changes at once and keeps the skin after a reload. No separate sandbox page yet.

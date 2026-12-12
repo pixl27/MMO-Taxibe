@@ -58,6 +58,38 @@ export const cityConfigSchema = z.strictObject({
     places: z
       .strictObject({ coopHouse: place, garage: place })
       .describe('Buildings the bus drives up to: the cooperative house (M17), the garage.'),
+    speedRoad: z
+      .strictObject({
+        block: z
+          .tuple([z.number().int().min(0), z.number().int().min(0)])
+          .describe('The circle that leads there is on the street in front of this block.'),
+        color: color.describe('Circles that lead there and back, and their minimap icons.'),
+        distance: meters('From the city centre to the road, along X: far out of sight.'),
+        length: meters('Along Z.'),
+        width: meters('Asphalt width, both directions.'),
+        vergeWidth: meters('Grass on each side, behind the barrier.'),
+        doorInset: meters('Circles back to the city: distance from each end of the road.'),
+        arrivalGap: meters('A vehicle arrives this far past the circle (both ways).'),
+        brakeZone: meters('Posts change color this far from each end: time to brake.'),
+        barrier: z.strictObject({ height: meters('Height.'), thickness: meters('Thickness.') }),
+        dash: z.strictObject({
+          length: meters('Centre-line dash.'),
+          gap: meters('Between dashes.'),
+          width: meters('Dash width.'),
+        }),
+        post: z.strictObject({
+          every: meters('Between two posts.'),
+          size: meters('Side.'),
+          height: meters('Height.'),
+        }),
+        arch: z.strictObject({
+          every: meters('Between two arches across the road.'),
+          size: meters('Thickness of its legs and beam.'),
+          height: meters('Free height under it.'),
+        }),
+        colors: z.strictObject({ post: color, brakeZone: color, arch: color }),
+      })
+      .describe('A very long straight road away from the city, to try top speeds.'),
     spawnBehind: meters(
       'The vehicle starts this far before the cooperative house door, on its lane.',
     ),

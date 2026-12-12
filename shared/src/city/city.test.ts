@@ -95,6 +95,57 @@ describe('generated grid city', () => {
     });
   });
 
+  describe('speed road', () => {
+    const point = ([x, z]: readonly [number, number]): CityBox => ({
+      x,
+      z,
+      y: 0,
+      width: 0,
+      depth: 0,
+      height: 0,
+      color: '',
+    });
+
+    it('has its circle in a free street: away from blocks, stops and other doors', () => {
+      const city = generateGridCity(cfg);
+      const out = city.portals.find(({ to }) => to === 'speedRoad')!;
+      const spots = [out.door, [out.arrival.position[0], out.arrival.position[2]] as const];
+      expect([...city.blocks, ...city.parks].some((b) => inside(point(out.door), b))).toBe(false);
+      const others = [
+        ...city.route.stops.map((stop) => stop.position),
+        ...PLACE_IDS.map((id) => city.places[id].door),
+      ];
+      for (const [x, z] of others) {
+        const gap = Math.hypot(x - out.door[0], z - out.door[1]);
+        expect(gap).toBeGreaterThan(2 * cfg.doors.enterRadius);
+      }
+      expect(inside(point(spots[1]!), city.speedRoad.road)).toBe(true);
+    });
+
+    it('leads back to the city from both ends, out of the circles', () => {
+      const city = generateGridCity(cfg);
+      const back = city.portals.filter(({ to }) => to === 'city');
+      expect(back).toHaveLength(2);
+      for (const { door, arrival } of back) {
+        expect(inside(point(door), city.speedRoad.road)).toBe(true);
+        const [x, , z] = arrival.position;
+        const solid = [...city.blocks, ...city.parks];
+        expect(solid.some((b) => inside(point([x, z]), b))).toBe(false);
+        for (const portal of city.portals) {
+          const gap = Math.hypot(x - portal.door[0], z - portal.door[1]);
+          expect(gap).toBeGreaterThan(cfg.doors.enterRadius);
+        }
+      }
+    });
+
+    it('refuses a circle outside the city or at the door of a place', () => {
+      const at = (block: [number, number]) => () =>
+        generateGridCity({ ...cfg, speedRoad: { ...cfg.speedRoad, block } });
+      expect(at([cfg.blocksX, 0])).toThrow(/outside the city/);
+      expect(at(cfg.places.garage.block)).toThrow(/door of a place/);
+    });
+  });
+
   describe('doors', () => {
     const door = [10, 20] as const;
     it('enters when stopped inside the radius, leaves when driving out of it', () => {

@@ -309,6 +309,7 @@ export function createReceveurPlay(p: ReceveurPlayParts): { dispose(): void } {
       }
       if (cameraPressed) {
         firstPerson = !firstPerson;
+        if (firstPerson) chase.release();
         sendView();
       }
       if (firstPerson) {
