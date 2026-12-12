@@ -8,6 +8,7 @@ import type { AssetLoader } from '../../core/index.ts';
 import { el } from '../atoms/element.ts';
 import { createHelpBar } from '../molecules/help-bar.ts';
 import { createBusList } from '../organisms/bus-list.ts';
+import { createCityMap } from '../organisms/city-map.ts';
 import { createConnectPanel } from '../organisms/connect-panel.ts';
 import { createCoopHousePanel } from '../organisms/coop-house.ts';
 import { createDashboard } from '../organisms/dashboard.ts';
@@ -46,6 +47,8 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
   const missionCard = createMissionCard(o.events, o.i18n);
   const coopHouse = createCoopHousePanel(o.events, o.i18n);
   const minimap = createMinimap(o.events, o.cfg.minimap, o.touch);
+  const cityMap = createCityMap(o.events, o.i18n, o.cfg.map, o.cfg.minimap, o.touch);
+  minimap.element.append(cityMap.button);
   layer.style.setProperty(
     '--minimap-space',
     `${o.touch ? 0 : o.cfg.minimap.sizePx + o.cfg.touch.marginPx}px`,
@@ -86,7 +89,13 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
     help = createHelpBar(o.i18n);
     topLeft.append(help.element);
   }
-  layer.append(garage.element, ...garageDoor.elements, ...travelDoor.elements, loading.element);
+  layer.append(
+    cityMap.element,
+    garage.element,
+    ...garageDoor.elements,
+    ...travelDoor.elements,
+    loading.element,
+  );
   o.root.append(layer);
   return () => {
     dashboard.dispose();
@@ -94,6 +103,7 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
     missionCard.dispose();
     coopHouse.dispose();
     minimap.dispose();
+    cityMap.dispose();
     offGarage();
     garage.dispose();
     garageDoor.dispose();

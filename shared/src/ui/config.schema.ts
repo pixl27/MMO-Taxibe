@@ -77,6 +77,19 @@ export const uiConfigSchema = z.strictObject({
       player: color,
     }),
   }),
+  map: z
+    .strictObject({
+      marginPx: pixels.describe('Empty border around the map. Unit: CSS pixels.'),
+      iconSizePx: pixels.describe('Place and objective icons. Unit: CSS pixels.'),
+      playerSizePx: pixels.describe('Player arrow length. Unit: CSS pixels.'),
+      stopSizePx: pixels.describe('Stop circles on the mission route. Unit: CSS pixels.'),
+      routeWidthPx: z.number().positive().describe('Mission route line. Unit: CSS pixels.'),
+      roadMinWidthPx: pixels.describe(
+        'The speed road is drawn at least this wide. Unit: CSS pixels.',
+      ),
+      keys: z.strictObject({ toggle: keyCode.describe('Opens and closes it.'), close: keyCode }),
+    })
+    .describe('The big map. It uses the colors of the minimap.'),
   garage: z.strictObject({
     fadeMs: millis.describe('Going to black when entering or leaving. Unit: milliseconds.'),
     wheelStepMs: millis.describe('Shortest time between two wheel steps. Unit: milliseconds.'),

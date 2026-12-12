@@ -479,6 +479,163 @@
   display: none;
 }
 
+.minimap__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+/* Opens the big map, on the bottom edge of the minimap */
+.minimap__open {
+  position: absolute;
+  bottom: 0.4rem;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border: 0;
+  border-radius: 1rem;
+  background: rgb(20 20 24 / 0.85);
+  color: #fff;
+  font:
+    700 0.75rem system-ui,
+    sans-serif;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.minimap--touch .minimap__open {
+  min-height: 2.2rem;
+  padding-inline: 0.9rem;
+}
+
+.minimap__key {
+  padding: 0 0.35rem;
+  border-radius: 0.2rem;
+  background: #fff;
+  color: #14161a;
+  font: inherit;
+  text-shadow: none;
+}
+
+/* The big map */
+.city-map {
+  --map-size: min(78vh, calc(100vw - 2 * var(--ui-margin) - 1.5rem));
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem 0.75rem;
+  max-height: 100%;
+  padding: 0.75rem;
+  overflow: auto;
+  border-radius: 0.6rem;
+  background: rgb(20 20 24 / 0.94);
+  box-shadow: 0 6px 30px rgb(0 0 0 / 0.6);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+
+.city-map[hidden] {
+  display: none;
+}
+
+.city-map__title {
+  align-self: center;
+  color: #ffd24a;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.city-map__close {
+  justify-self: end;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.city-map__view {
+  position: relative;
+  width: var(--map-size);
+  height: var(--map-size);
+}
+
+.city-map__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0.4rem;
+}
+
+.city-map__legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 11rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.9rem;
+  list-style: none;
+}
+
+.city-map__item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.city-map__mark {
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  background: var(--mark);
+}
+
+.city-map__mark--door {
+  border-radius: 0.25rem;
+}
+
+.city-map__mark--diamond {
+  transform: rotate(45deg) scale(0.8);
+}
+
+.city-map__mark--arrow {
+  clip-path: polygon(50% 0, 90% 100%, 50% 75%, 10% 100%);
+}
+
+.city-map__mark--line {
+  height: 0.3rem;
+}
+
+/* Upright screens: the legend goes under the map */
+@media (max-aspect-ratio: 5 / 4) {
+  .city-map__view,
+  .city-map__legend {
+    grid-column: 1 / -1;
+  }
+
+  .city-map {
+    --map-size: min(66vh, calc(100vw - 2 * var(--ui-margin) - 1.5rem));
+  }
+
+  .city-map__legend {
+    flex-flow: row wrap;
+    width: auto;
+    max-width: var(--map-size);
+  }
+}
+
 /* Top-right column: mission card, then bus run panel */
 .ui-top-right {
   position: absolute;

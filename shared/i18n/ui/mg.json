@@ -1,5 +1,5 @@
 {
-  "keyboardHelp": "W/S: mandeha/frena · A/D: mivily · Space: frein à main · R: averina · C: fakantsary · Totozy: mijery · Kodiarana: zoom · Esc: totozy malalaka",
+  "keyboardHelp": "W/S: mandeha/frena · A/D: mivily · Space: frein à main · R: averina · C: fakantsary · M: sarintany · Totozy: mijery · Kodiarana: zoom · Esc: totozy malalaka",
   "clickToDrive": "Tsindrio ny efijery raha hitondra",
   "loading": "Andraso kely... {percent}%",
   "run": {
@@ -74,6 +74,26 @@
       "failed": "Tsy nety ny fandoavana, tsy nisy vola nalaina."
     },
     "levelOf": "{part} ambaratonga {tier}"
+  },
+  "map": {
+    "key": "M",
+    "open": "Sarintany",
+    "title": "Sarintany",
+    "close": "Hidio ny sarintany",
+    "terminus": "T",
+    "areas": {
+      "city": "Sarintanin'ny tanàna",
+      "speedRoad": "Lalan'ny hafainganana"
+    },
+    "legend": {
+      "you": "Ianao",
+      "coopHouse": "Kaoperativa",
+      "garage": "Garazy",
+      "speedRoad": "Mankany amin'ny lalan'ny hafainganana",
+      "city": "Miverina an-tanàna",
+      "objective": "Tanjona",
+      "route": "Lalan'ny iraka"
+    }
   },
   "travel": {
     "speedRoad": "raha hankany amin'ny lalan'ny hafainganana",
