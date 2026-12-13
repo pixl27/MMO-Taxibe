@@ -51,7 +51,7 @@ A vehicle without a file drives as it is, and its garage only has skins.
 ## Inputs and outputs
 
 - **In:** vehicle data, part data, `driving.json`.
-- **Out:** the events `partsShopChanged`, `partRequested`, `partRefused` (client), the messages `upkeep.part` and `upkeep.partRefused`, the room state field `vehicleParts` (`PartsState`, by the driver's session id).
+- **Out:** the events `partsShopChanged`, `partRequested`, `partRefused`, `garageWatched` (client: the player's driver is inside the garage), the messages `upkeep.part`, `upkeep.partRefused` and `upkeep.garage` (`{ inside }`, read with `parseGarageVisit`), the room state field `vehicleParts` (`PartsState`, by the driver's session id: parts, and `inGarage`).
 
 ## Test
 

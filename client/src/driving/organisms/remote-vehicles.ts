@@ -1,11 +1,11 @@
 // Organism: the other players' vehicles, drawn where the server (smoothed by Networking) puts
 // them. Body model plus four still wheels at their resting place: no physics on this client.
 // Each shows its player's name above the roof (dimmed while they're disconnected, hidden when
-// far from the camera).
-// shortcut: remote vans keep the model's stock look; add skins when liveries are synced (M19).
+// far from the camera). Each is listed with otherVehicle() so liveries can paint it.
 import { Group, type Camera, type Object3D, type Scene } from 'three';
 import type { DrivingConfig, PlayerView, VehicleSpec } from '@taxibe/shared';
 import { placeModel } from '../atoms/model.ts';
+import { setOtherVehicle } from '../atoms/other-vehicles.ts';
 import { createNameTag, type NameTag } from '../atoms/name-tag.ts';
 import type { VehicleModels } from './vehicle.ts';
 
@@ -70,6 +70,7 @@ export function createRemoteVehicles(
     if (!vehicle) return;
     scene.remove(vehicle.object);
     scene.remove(vehicle.tag.sprite);
+    setOtherVehicle(id, undefined);
     vehicle.tag.dispose();
     vehicles.delete(id);
   };
@@ -84,7 +85,10 @@ export function createRemoteVehicles(
         let vehicle = vehicles.get(player.sessionId);
         if (vehicle && vehicle.name !== player.name) remove(player.sessionId);
         vehicle = vehicles.get(player.sessionId);
-        if (!vehicle) vehicles.set(player.sessionId, (vehicle = build(player.name)));
+        if (!vehicle) {
+          vehicles.set(player.sessionId, (vehicle = build(player.name)));
+          setOtherVehicle(player.sessionId, vehicle.object);
+        }
         vehicle.object.position.set(player.x, player.y, player.z);
         vehicle.object.quaternion.set(player.qx, player.qy, player.qz, player.qw);
 

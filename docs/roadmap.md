@@ -205,7 +205,7 @@ The receveur role, as a removable module: it registers its role with crews, and 
 - [ ] P1 · Sandbox: a page showing every UI screen with fake data, in both languages
 - [ ] P1 · UI framework: HTML/CSS overlays, touch-first, all text through translations
 - [x] P1 · Gauge cluster (rev counter, speedometer, gear, trip) and GTA-style minimap with objective (design notes, Driving HUD)
-- [ ] P1 · Main menu, role choice, HUD (speed, fuel, money, time, passengers)
+- [ ] P1 · Main menu, role choice, HUD (speed, fuel, money, time, passengers) (speed, money and time done; riders see no gauges)
 - [ ] P1 · Settings: quality preset, language, sound
 - [ ] P3 · Screens other modules need (shops, police stop, chat) built as components those modules plug in
 
@@ -258,9 +258,10 @@ The receveur role, as a removable module: it registers its role with crews, and 
 - [ ] P4 · Cosmetics store and earnable cosmetics
 
 ## M19. Liveries
-**Owns:** `shared/livery/`, `client/livery/`, `tools/studio/livery/` · **Needs to start:** M1, interfaces of M4, M6 · **Needs to test in-game:** M3, M4, M6 · **Owner:**
+**Owns:** `shared/livery/`, `server/livery/`, `client/livery/`, `tools/studio/livery/` · **Needs to start:** M1, interfaces of M4, M6 · **Needs to test in-game:** M3, M4, M6 · **Owner:**
 
 - [x] P1 · Skins per livery slot (PBR and toon, data in `shared/data/livery/`), any vehicle fits through slot names or `materialSlots`; garage panel to pick one (`client/src/livery/`, UI in M13)
+- [x] P1 · Skins synced online: every player sees each bus in its driver's skin (`server/src/livery/`)
 - [ ] P4 · Sandbox: a bus preview page that stacks livery layers
 - [ ] P4 · Layered livery recipes, combined into one texture on the phone (7.2)
 - [ ] P4 · Signboard layer generated from line data

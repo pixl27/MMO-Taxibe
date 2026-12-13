@@ -25,6 +25,13 @@ Template:
 
 ## Log
 
+### 2026-12-13: The receveur sees the bus's garage visits, skins, map and money
+- **Type:** Modified
+- **Commit:** pending
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `client/src/ui/` (M13: `wallet-panel.ts`, `garage-watch.ts`, gauges and maps), `client/src/driving/` (M4: `playerLocated`, `ridingChanged`, `otherVehicle()`, `attachLook` exported), `client/src/receveur/` (M30: outside camera), `shared/src/livery/` + `server/src/livery/` (new) + `client/src/livery/` (M19: synced skins), `shared/src/upkeep/` + `server/src/upkeep/` + `client/src/upkeep/` (M10: `upkeep.garage`, `garage-sync.ts`)
+- **What changed:** A receveur no longer sees the driver's gauges; their minimap and big map follow the bus; outside the bus the mouse turns the camera and the wheel zooms. Skins are synced, so every player (the receveur included) sees each bus in its driver's skin. When the driver goes into the garage, the receveur sees the garage with the bus (no shop). A new panel top right shows the game clock, the player's balance and the bus's takings today (shared by the crew at night).
+
 ### 2026-12-12: Big map
 - **Type:** Added
 - **Commit:** 57ff1f8

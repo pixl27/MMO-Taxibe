@@ -4,11 +4,12 @@ The parts shop at the garage. The server decides everything (rule 16): `world-fe
 
 - **Money:** a purchase emits `purchaseRequested`; the economy checks the balance and writes the `purchase` row in one queued step. While a payment is under way the player's other requests are refused (`busy`), so a double click pays once.
 - **What can be bought** comes from the car's file, `shared/data/upkeep/<vehicle id>.json`. A vehicle without one has no parts shop.
+- **Garage visits:** an `upkeep.garage` message (`{ inside }`) from a driver sets `inGarage` in their `vehicleParts` entry, only at the door. Each step a driver who dropped or left the door is taken out. Their crew's clients show the garage meanwhile.
 - **Effect:** each step, a vehicle whose parts changed gets its new spec through `vehicleTuned` (the van movement applies it) and its `vehicleParts` state entry.
 
 ## Inputs and outputs
 
-- **In:** `upkeep.part` messages, part and vehicle data, the garage door and radius from `city.json`.
+- **In:** `upkeep.part` and `upkeep.garage` messages, part and vehicle data, the garage door and radius from `city.json`.
 - **Out:** `purchaseRequested`, `vehicleTuned`, the `vehicleParts` room state, `upkeep.partRefused` messages.
 
 ## Limits

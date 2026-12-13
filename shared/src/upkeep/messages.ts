@@ -1,4 +1,5 @@
-// What a player sends about their parts (M10), with the validator the server uses (rule 16).
+// What a player sends about their parts and garage visits (M10), with the validators the server
+// uses (rule 16).
 import { PART_ACTIONS, PART_REFUSALS, type PartRefusal, type PartRequest } from './parts.ts';
 
 export const UPKEEP_MESSAGES = {
@@ -6,6 +7,8 @@ export const UPKEEP_MESSAGES = {
   part: 'upkeep.part',
   /** Server → client: the request was refused ({ reason }). */
   partRefused: 'upkeep.partRefused',
+  /** The driver went into the garage or came out ({ inside }), so their crew sees it too. */
+  garage: 'upkeep.garage',
 } as const;
 
 const ID_MAX_LENGTH = 64;
@@ -21,6 +24,13 @@ export function parsePartRequest(raw: unknown): PartRequest | undefined {
   if (known !== 'buy') return { action: known, partId };
   if (typeof level !== 'number' || !Number.isSafeInteger(level) || level < 1) return undefined;
   return { action: known, partId, level };
+}
+
+/** Whether the driver says they are inside, or undefined if the message is malformed. */
+export function parseGarageVisit(raw: unknown): boolean | undefined {
+  if (!isRecord(raw)) return undefined;
+  const { inside } = raw;
+  return typeof inside === 'boolean' ? inside : undefined;
 }
 
 export function parsePartRefusal(raw: unknown): PartRefusal | undefined {

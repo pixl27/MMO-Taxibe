@@ -73,7 +73,8 @@
       "busy": "Misy fandoavana mandeha.",
       "failed": "Tsy nety ny fandoavana, tsy nisy vola nalaina."
     },
-    "levelOf": "{part} ambaratonga {tier}"
+    "levelOf": "{part} ambaratonga {tier}",
+    "watching": "Any amin'ny garazy ny mpamily"
   },
   "map": {
     "key": "M",
@@ -137,5 +138,12 @@
     "rpmUnit": "x1000 tr/min",
     "trip": "{km} km",
     "reverse": "R"
+  },
+  "wallet": {
+    "day": "Andro {day} · {time}",
+    "night": "Alina {day} · {time}",
+    "balance": "Volanao : {amount} Ar",
+    "today": "Vola azon'ny fiara : {amount} Ar ({fares} mpandeha), zaraina amin'ny alina",
+    "settled": "Alina {day} : versement {versement} Ar, solika {fuel} Ar, anjaranao {share} Ar"
   }
 }

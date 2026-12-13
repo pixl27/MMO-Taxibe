@@ -1,5 +1,6 @@
 // Events of liveries: at the garage (a city place) the livery module offers the skins, the UI
-// picks one, and the livery module paints the vehicle.
+// picks one, and the livery module paints the vehicle. Other players' vehicles are painted in the
+// skin the server syncs for them.
 import { defineEvent } from '../core/events.ts';
 
 /** What the garage shows of a skin. */
@@ -21,3 +22,8 @@ export const skinSelectRequested = defineEvent<{ id: string }>('livery.skinSelec
 
 /** A skin is now on the vehicle. */
 export const skinApplied = defineEvent<{ id: string }>('livery.skinApplied');
+
+/** Another player's vehicle (by its driver's session id) now wears this skin. */
+export const otherSkinApplied = defineEvent<{ sessionId: string; id: string }>(
+  'livery.otherSkinApplied',
+);

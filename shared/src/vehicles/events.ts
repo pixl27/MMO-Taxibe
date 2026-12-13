@@ -70,5 +70,25 @@ export interface VehicleTelemetry {
 
 export const vehicleTelemetry = defineEvent<VehicleTelemetry>('vehicles.telemetry');
 
+/**
+ * Where the local player is, once per rendered frame: their own vehicle, or the vehicle they ride
+ * in (a receveur). For maps; vehicleTelemetry is only about a vehicle the player drives.
+ */
+export const playerLocated = defineEvent<{
+  /** As drawn this frame: [x, y, z]. Unit: meters. */
+  readonly position: readonly [number, number, number];
+  /** 0 = +Z, toward +X is positive. Unit: radians. */
+  readonly yaw: number;
+}>('vehicles.playerLocated');
+
+/**
+ * Online: the local player now rides in another player's vehicle (busId: that driver's session
+ * id, '' until they are seated), or drives their own again (null). Riders see no gauges and
+ * don't drive.
+ */
+export const ridingChanged = defineEvent<{ readonly busId: string } | null>(
+  'vehicles.ridingChanged',
+);
+
 /** The vehicle hit something. `strength` is 0 to 1. */
 export const vehicleImpact = defineEvent<{ strength: number }>('vehicles.impact');

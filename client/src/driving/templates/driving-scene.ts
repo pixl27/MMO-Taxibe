@@ -6,7 +6,8 @@
 // (moveIntentChanged), draws the predicted pose and the other players' vehicles.
 // Riding (online, the local player has no vehicle of their own, e.g. a receveur in someone's
 // bus): the scene hides its vehicle, stops stepping it and leaves the camera to the module of the
-// player's role; it still draws every player's vehicle, the bus they ride in included.
+// player's role; it still draws every player's vehicle, the bus they ride in included, says so
+// (ridingChanged) and reports where that bus is for the maps (playerLocated).
 import { Vector3, type Scene } from 'three';
 import {
   connectionStatusChanged,
@@ -14,8 +15,10 @@ import {
   driveInputBlocked,
   localVehicleOffered,
   moveIntentChanged,
+  playerLocated,
   playersRendered,
   playerVehicleTuned,
+  ridingChanged,
   vehicleImpact,
   vehicleSpawned,
   vehicleTelemetry,
@@ -36,6 +39,7 @@ import {
   type VehicleControls,
 } from '@taxibe/shared/physics';
 import { setPlayerVehicle } from '../atoms/player-vehicle.ts';
+import { yawOf } from '../atoms/yaw.ts';
 import { createDriveInput } from '../molecules/drive-input.ts';
 import { attachKeyboard } from '../molecules/keyboard-source.ts';
 import { attachLook } from '../molecules/look-input.ts';
@@ -121,8 +125,13 @@ export function createDrivingScene(p: DrivingSceneParts): DrivingScene {
     rayHit,
   );
   const detachLook = attachLook(render.canvas, cfg.camera, {
-    look: (dYaw, dPitch) => camera.look(dYaw, dPitch),
-    zoom: (dir) => camera.zoom(dir),
+    // While riding, the camera belongs to the player's role
+    look: (dYaw, dPitch) => {
+      if (!riding) camera.look(dYaw, dPitch);
+    },
+    zoom: (dir) => {
+      if (!riding) camera.zoom(dir);
+    },
     recenter: () => camera.recenter(),
   });
 
@@ -162,19 +171,35 @@ export function createDrivingScene(p: DrivingSceneParts): DrivingScene {
       return { x: t.x, y: t.y, z: t.z, qx: r.x, qy: r.y, qz: r.z, qw: r.w };
     },
   };
-  const setRiding = (value: boolean): void => {
-    if (riding === value) return;
-    riding = value;
-    vehicle.object.visible = !value;
-    if (value) camera.release();
-    if (!value && !attached) remotes?.update([]);
+  /** The driver's session id of the vehicle ridden in ('' while not riding or not seated yet). */
+  let ridingBus = '';
+  const located = { position: [0, 0, 0] as [number, number, number], yaw: 0 };
+  const setRiding = (value: boolean, busId = ''): void => {
+    if (riding === value && ridingBus === busId) return;
+    if (riding !== value) {
+      riding = value;
+      vehicle.object.visible = !value;
+      if (value) camera.release();
+      if (!value && !attached) remotes?.update([]);
+    }
+    ridingBus = busId;
+    events.emit(ridingChanged, value ? { busId } : null);
   };
   const offPlayers = events.on(playersRendered, ({ players }) => {
     const me = players.find((player) => player.local);
-    setRiding(me !== undefined && !me.hasVehicle);
+    if (me && !me.hasVehicle) setRiding(true, me.ridesWith);
+    else setRiding(false);
     if (!attached && !riding) return;
     localPose = me;
     remotes?.update(players);
+    const bus = ridingBus !== '' && players.find((player) => player.sessionId === ridingBus);
+    if (bus) {
+      located.position[0] = bus.x;
+      located.position[1] = bus.y;
+      located.position[2] = bus.z;
+      located.yaw = yawOf({ x: bus.qx, y: bus.qy, z: bus.qz, w: bus.qw });
+      events.emit(playerLocated, located);
+    }
   });
   const offTuned = events.on(playerVehicleTuned, ({ spec }) => vehicle.body.setSpec(spec));
   const offStatus = events.on(connectionStatusChanged, ({ status }) => {
@@ -192,6 +217,7 @@ export function createDrivingScene(p: DrivingSceneParts): DrivingScene {
     camera.update(frameSeconds, vehicle.object, telemetry.speedKmh);
     render.setFocus(vehicle.object.position);
     events.emit(vehicleTelemetry, telemetry);
+    events.emit(playerLocated, telemetry);
   });
 
   setPlayerVehicle({ object: vehicle.object, spec: p.vehicle.spec });

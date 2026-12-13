@@ -4,9 +4,11 @@
 // road speed on a dial sized to the vehicle; the needles follow with a little lag, like real ones.
 // The gear (R when reversing) and the trip distance sit in small displays under the hubs.
 // The faces are drawn once per vehicle into an offscreen canvas; each frame copies them and
-// draws the needles and displays: one 2D canvas.
+// draws the needles and displays: one 2D canvas. Hidden while the player rides in someone else's
+// bus (a receveur): those gauges aren't theirs.
 import {
   playerVehicleTuned,
+  ridingChanged,
   vehicleSpawned,
   vehicleTelemetry,
   type EventBus,
@@ -61,6 +63,12 @@ export function createDashboard(
     g.fillText(text, x, y + 1);
   };
 
+  let spawned = false;
+  let riding = false;
+  const show = (): void => {
+    element.hidden = !spawned || riding;
+  };
+
   let rpm = 0;
   let speed = 0;
   let tripMeters = 0;
@@ -97,7 +105,12 @@ export function createDashboard(
     events.on(vehicleSpawned, ({ maxSpeedKmh, redlineRpm }) => {
       drawFaces(maxSpeedKmh, redlineRpm);
       tripMeters = 0;
-      element.hidden = false;
+      spawned = true;
+      show();
+    }),
+    events.on(ridingChanged, (ride) => {
+      riding = ride !== null;
+      show();
     }),
     // Parts changed the top speed: the dial follows
     events.on(playerVehicleTuned, ({ spec }) =>

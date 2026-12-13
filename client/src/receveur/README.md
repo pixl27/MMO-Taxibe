@@ -6,7 +6,7 @@ Plays the receveur once seated in a bus (design notes 1.20): first person inside
 
 - **In:** `localCrewChanged` (seated as receveur), `roomJoined` (synced `buses` and `receveurs`), `playersRendered` (each bus's pose is its driver's), `connectionStatusChanged`; keys and touch buttons of driving (`driving.json` keyboard, `driveControl`: forward / back walk, left / right step sideways, camera switches the view); mouse while the pointer is captured, finger drag on phones (driving camera sensitivities); `receveur.json` (walking speed, eye height, pitch limit, pose sends per second, stand-in figure); interiors `shared/data/vehicle-interiors/` and vehicle data (ground height under the body).
 - **In (collection):** the synced `passengers` (bus, place, paid), `messageFromServer` `receveur.collectRefused`.
-- **Out:** the camera while seated (driving leaves it while the player rides); `messageToServer` `receveur.pose` (only while it changes, `poseSendsPerSecond` at most; sent at once before a collection), `receveur.view` and `receveur.collectFare`; `fareCollectRefused`; the figures in the scene.
+- **Out:** the camera while seated (outside, `attachLook` from driving turns and zooms it) (driving leaves it while the player rides); `messageToServer` `receveur.pose` (only while it changes, `poseSendsPerSecond` at most; sent at once before a collection), `receveur.view` and `receveur.collectFare`; `fareCollectRefused`; the figures in the scene.
 
 ## Structure (Atomic Design)
 
