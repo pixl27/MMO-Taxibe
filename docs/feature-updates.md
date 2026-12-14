@@ -25,6 +25,13 @@ Template:
 
 ## Log
 
+### 2026-12-14: New van interior made with the bus interior editor
+- **Type:** Modified
+- **Commit:** pending
+- **Author:** MiradoRalafi
+- **Area:** `shared/data/vehicle-interiors/van.json` (M29 data, read by M30 and M7); `server/src/receveur/` (`createReceveurModule`, test fixture)
+- **What changed:** The van now has a center aisle and a back door. The receveur starts at the back, and the van carries 28 riders (22 seats, 6 standing places). The receveur server tests now use a fixed copy of the old van, so later interior edits don't break them.
+
 ### 2026-12-14: Bus interior editor, the first Taxi-be Studio tool
 - **Type:** Added
 - **Commit:** pending

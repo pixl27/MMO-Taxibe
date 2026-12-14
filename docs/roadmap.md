@@ -349,7 +349,7 @@ The receveur role, as a removable module: it registers its role with crews, and 
 
 - [x] P1 · Bus interior editor: 3D preview of a vehicle model; draw the walkable floor, place doors, seats and standing spots (facing, fill order); save the vehicle's interior data (7.11; `pnpm studio`)
 - [x] P1 · Checks before saving: spots on the floor, floor reachable from a door, no overlapping spots (plus seats within the receveur's reach, floor in one piece)
-- [ ] P1 · Interior data for the van (the first vehicle)
+- [x] P1 · Interior data for the van (the first vehicle): made with the editor 2026-12-14 (center aisle, back door, 22 seats and 6 standing places); adjust it to the real cabin once the van has interior art (M30)
 
 ## M28. Taxi-brousse (later)
 **Owns:** to define · **Needs to start:** M1, interfaces of M4, M20 · **Needs to test in-game:** M4, M20 · **Owner:**

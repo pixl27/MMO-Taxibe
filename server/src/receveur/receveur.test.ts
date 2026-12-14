@@ -1,6 +1,8 @@
 // Runs the real server (networking, crews, receveur) with SDK clients: a seated receveur appears
 // in the bus at the interior's start, in first person; their pose is kept on the floor and to
-// walking speed; only the bus's receveur moves it; leaving the seat removes them.
+// walking speed; only the bus's receveur moves it; leaving the seat removes them. The van's
+// interior is a fixed copy (fixtures/van-interior.json), so the rules are tested apart from the
+// real data, which changes with the bus interior editor.
 import { Client, type Room } from '@colyseus/sdk';
 import {
   configId,
@@ -15,15 +17,17 @@ import {
   type ReceveurState,
   type VehicleInterior,
 } from '@taxibe/shared';
-import { loadConfig, loadModuleData } from '@taxibe/shared/node';
+import { loadConfig } from '@taxibe/shared/node';
 import { createConfigReader } from '@taxibe/shared';
 import { afterEach, describe, expect, it } from 'vitest';
 import { startServer, type RunningServer } from '../core/index.ts';
 import crewModule from '../crew/module.ts';
 import { createNetworkingModule } from '../networking/index.ts';
 import passengersModule from '../passengers/module.ts';
-import receveurModule from './module.ts';
+import vanFile from './fixtures/van-interior.json' with { type: 'json' };
+import { createReceveurModule } from './module.ts';
 
+const van = vanFile as VehicleInterior;
 const quietLogger = createLogger({ scope: 'test', level: 'error', sink: () => {} });
 const TEST_TIMEOUT_MS = 15_000;
 
@@ -75,7 +79,7 @@ async function start(options: { passengers?: boolean } = {}) {
     modules: [
       createNetworkingModule({ port: 0, onListening: (p) => (port = p) }),
       crewModule,
-      receveurModule,
+      createReceveurModule({ interiors: [van] }),
       ...(options.passengers ? [passengersModule] : []),
     ],
     env: { LOG_LEVEL: 'error' },
@@ -95,7 +99,6 @@ describe('receveur server', () => {
   it(
     'places a seated receveur in the bus and checks where they walk',
     async () => {
-      const van = (await loadModuleData('vehicle-interiors')).get('van') as VehicleInterior;
       const join = await start();
       const driver = await join('Rabe');
       const receveur = await join('Koto', { role: 'receveur' });
