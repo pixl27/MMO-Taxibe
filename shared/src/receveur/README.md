@@ -11,7 +11,7 @@ The receveur role: a crew member who walks inside the bus in first person and co
 | `collect.ts` | `collectRefusal()`: the rule for a valid collection (first person, same bus, not paid, within reach, plus lag slack on the server; `tooFast` for the rate limit); `riderReach()`: distance on the floor plan from the receveur to a rider's place |
 | `state.ts` | `ReceveurState`, synced in the world room's `receveurs` map by bus id: who, first person or not, position and facing in the bus frame |
 | `events.ts` | Server `fareCollected`, client `fareCollectRefused` |
-| `config.schema.ts`, `config.ts` | `client/receveur.json`: walking speed, eye height, reach and its lag slack, collection rate limit, pose send rate, pitch limit, stand-in figures for receveurs and riders, outline, tap limits |
+| `config.schema.ts`, `config.ts` | `client/receveur.json`: walking speed, eye height, reach and its lag slack, collection rate limit, pose send rate, pitch limit, stand-in figure for receveurs, outline, tap limits |
 
 ## Removing the receveur
 

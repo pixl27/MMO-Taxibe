@@ -33,6 +33,13 @@
     "ringLift": 0.03,
     "ringSegments": 40
   },
+  "riders": {
+    "standingHeightMeters": 1.6,
+    "seatedHeightMeters": 0.85,
+    "radiusMeters": 0.2,
+    "unpaidColor": "#5a7fb0",
+    "paidColor": "#7a9a6a"
+  },
   "npcs": {
     "spawnEverySeconds": 4,
     "maxWaitingPerVariant": 12,

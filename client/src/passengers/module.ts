@@ -3,7 +3,8 @@
 // route is assigned (runAssigned, from a cooperative mission; free roam otherwise). Also
 // reports the passengers the server syncs into the world room (passengersRendered).
 // Online, the people are the server's: drawn by the server crowd, and counted on board from the
-// room state; the run keeps the status, the guide arrow and the stop circles.
+// room state; the run keeps the status, the guide arrow and the stop circles. Riders are drawn
+// inside every bus on their seat or standing place (synced-riders.ts), for every player.
 import {
   cityConfig,
   cityOpened,
@@ -18,10 +19,12 @@ import { passengersRendered } from './events.ts';
 import { createBusRun, type BusRun } from './organisms/bus-run.ts';
 import { createServerCrowd, type ServerCrowd } from './organisms/server-crowd.ts';
 import { createSyncedPassengers, type SyncedPassengers } from './organisms/synced-passengers.ts';
+import { createSyncedRiders, type SyncedRiders } from './organisms/synced-riders.ts';
 
 let run: BusRun | undefined;
 let crowd: ServerCrowd | undefined;
 let synced: SyncedPassengers | undefined;
+let riders: SyncedRiders | undefined;
 const offs: (() => void)[] = [];
 
 export default defineClientModule({
@@ -30,6 +33,7 @@ export default defineClientModule({
   init(context) {
     synced = createSyncedPassengers(context.events);
     const cfg = context.config.get(passengersConfig);
+    riders = createSyncedRiders(renderWorld().scene, context.events, cfg.riders);
     const groundY = context.config.get(cityConfig).testCity.sidewalkHeight;
     let layout: CityLayout | undefined;
     /** This player's session while in a room: the id of their bus on the server. */
@@ -86,11 +90,14 @@ export default defineClientModule({
   frame(frameSeconds) {
     run?.frame(frameSeconds);
     synced?.frame();
+    riders?.frame();
   },
   dispose() {
     for (const off of offs.splice(0)) off();
     synced?.dispose();
     synced = undefined;
+    riders?.dispose();
+    riders = undefined;
     crowd?.dispose();
     crowd = undefined;
     run?.dispose();

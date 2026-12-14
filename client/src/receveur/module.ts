@@ -11,7 +11,7 @@ let play: { dispose(): void } | undefined;
 
 export default defineClientModule({
   id: 'receveur',
-  dependsOn: ['crew', 'render', 'networking'],
+  dependsOn: ['crew', 'render', 'networking', 'passengers'],
   init(context) {
     context.events.emit(crewRoleRegistered, RECEVEUR);
     play = createReceveurPlay({

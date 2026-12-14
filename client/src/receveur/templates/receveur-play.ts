@@ -4,9 +4,10 @@
 // where they stand (`receveur.pose`, a few times a second while it changes) and the view switch
 // (`receveur.view`). Every receveur in the room is drawn standing in their bus, except the local
 // one in first person. Outside, the mouse (or a finger) turns the camera around the bus and the
-// wheel zooms, like the driver's. In first person the riders of their bus are drawn on their places; the
-// one under the aim (centre of the view while the mouse is captured, else the cursor) is outlined (white: collectable, red: not), and a click (PC) or a tap
-// (phone) collects their fare (`receveur.collectFare`, checked again by the server).
+// wheel zooms, like the driver's. Riders are drawn in every bus by the passengers module; in first
+// person the rider of their bus under the aim (centre of the view while the mouse is captured,
+// else the cursor) is outlined (white: collectable, red: not), and a click (PC) or a tap (phone)
+// collects their fare (`receveur.collectFare`, checked again by the server).
 import { Object3D, Raycaster, Vector2, type PerspectiveCamera } from 'three';
 import {
   collectRefusal,
@@ -14,7 +15,6 @@ import {
   fareCollectRefused,
   messageFromServer,
   PHASE_CODES,
-  placeSpot,
   riderReach,
   type CollectRefusal,
   localCrewChanged,
@@ -30,16 +30,15 @@ import {
   type VehicleInterior,
 } from '@taxibe/shared';
 import { attachLook, createChaseCamera } from '../../driving/index.ts';
+import { outlineRider, pickRider, vehicleGround, vehicleInterior } from '../../passengers/index.ts';
 import type { RenderWorld } from '../../render/index.ts';
 import { createCrosshair } from '../atoms/crosshair.ts';
-import { vehicleGround, vehicleInterior } from '../atoms/interiors.ts';
 import { attachCollectPointer } from '../molecules/collect-input.ts';
 import { attachFirstPersonLook } from '../molecules/look-input.ts';
 import { attachWalkControls } from '../molecules/walk-input.ts';
 import { look, walk, type WalkPose } from '../molecules/walk.ts';
 import { createFirstPersonCamera } from '../organisms/first-person-camera.ts';
 import { createReceveurFigures, type FigurePlace } from '../organisms/receveur-figures.ts';
-import { createRiders, type RiderPlace } from '../organisms/riders.ts';
 
 const KMH_PER_MPS = 3.6;
 
@@ -53,17 +52,14 @@ export interface ReceveurPlayParts {
 /** The parts of the room state this reads. */
 interface ReceveurRoomState {
   readonly passengers?: {
-    forEach(
-      callback: (
-        rider: {
+    get(passengerId: string):
+      | {
           readonly phase: number;
           readonly busId: string;
           readonly place: number;
           readonly paid: boolean;
-        },
-        passengerId: string,
-      ) => void,
-    ): void;
+        }
+      | undefined;
   };
   readonly buses?: { get(busId: string): { readonly vehicleId: string } | undefined };
   readonly receveurs?: {
@@ -117,20 +113,16 @@ export function createReceveurPlay(p: ReceveurPlayParts): { dispose(): void } {
   });
   const busObject = new Object3D();
   const figures = createReceveurFigures(render.scene, receveur.figure);
-  const riders = createRiders(render.scene, receveur.riders, receveur.outline);
   const crosshair = createCrosshair(render.canvas, receveur.crosshair);
-  const riderPlaces: { -readonly [K in keyof RiderPlace]: RiderPlace[K] }[] = [];
-  let riderCount = 0;
   const ray = new Raycaster();
   const pointer = new Vector2();
   /** A refused rider shows a red outline for a moment. */
   const flash = { passengerId: '', seconds: 0 };
   const collector = attachCollectPointer(render.canvas, receveur.tap, (ndcX, ndcY) => {
-    const index = pickRider(ndcX, ndcY);
-    const rider = riderPlaces[index];
-    if (!rider || index >= riderCount) return;
-    if (refusalFor(rider)) {
-      flashRefused(rider.passengerId);
+    const passengerId = riderAt(ndcX, ndcY);
+    if (passengerId === undefined) return;
+    if (refusalFor(passengerId)) {
+      flashRefused(passengerId);
       return;
     }
     // The server checks reach from where it has us: tell it first
@@ -138,7 +130,7 @@ export function createReceveurPlay(p: ReceveurPlayParts): { dispose(): void } {
     sendPose(0);
     events.emit(messageToServer, {
       type: RECEVEUR_MESSAGES.collectFare,
-      payload: { passengerId: rider.passengerId },
+      payload: { passengerId },
     });
   });
 
@@ -158,51 +150,26 @@ export function createReceveurPlay(p: ReceveurPlayParts): { dispose(): void } {
   };
 
   /** Why this rider can't be collected now (the same rule the server applies, without slack). */
-  const refusalFor = (rider: RiderPlace): CollectRefusal | undefined =>
-    seat
-      ? collectRefusal(
-          {
-            firstPerson,
-            sameBus: true,
-            alreadyPaid: rider.paid,
-            distance: riderReach(
-              seat.interior,
-              riderPlaceOf.get(rider.passengerId) ?? -1,
-              me.x,
-              me.z,
-            ),
-          },
-          receveur,
-        )
-      : 'otherBus';
-  const riderPlaceOf = new Map<string, number>();
-
-  const pickRider = (ndcX: number, ndcY: number): number => {
-    ray.setFromCamera(pointer.set(ndcX, ndcY), camera);
-    return riders.pick(ray);
+  const refusalFor = (passengerId: string): CollectRefusal | undefined => {
+    const rider = room?.state.passengers?.get(passengerId);
+    if (!seat || !rider || rider.phase !== PHASE_CODES.riding || rider.busId !== seat.busId)
+      return 'otherBus';
+    return collectRefusal(
+      {
+        firstPerson,
+        sameBus: true,
+        alreadyPaid: rider.paid,
+        distance: riderReach(seat.interior, rider.place, me.x, me.z),
+      },
+      receveur,
+    );
   };
 
-  /** Fills riderPlaces with this bus's riders on their places. */
-  const placeRiders = (bus: PoseFields, current: Seat): void => {
-    riderCount = 0;
-    riderPlaceOf.clear();
-    const ground = current.floorY - current.interior.floorY;
-    room?.state.passengers?.forEach((rider, passengerId) => {
-      if (rider.phase !== PHASE_CODES.riding || rider.busId !== current.busId) return;
-      const spot = placeSpot(current.interior, rider.place);
-      if (!spot) return;
-      const place = (riderPlaces[riderCount] ??= {} as (typeof riderPlaces)[number]);
-      place.passengerId = passengerId;
-      place.bus = bus;
-      place.x = spot.position[0];
-      place.y = ground + spot.position[1];
-      place.z = spot.position[2];
-      place.yaw = spot.yaw;
-      place.seated = spot.kind === 'seat';
-      place.paid = rider.paid;
-      riderPlaceOf.set(passengerId, rider.place);
-      riderCount++;
-    });
+  /** The rider of our bus at this point of the view (normalized device coordinates), if any. */
+  const riderAt = (ndcX: number, ndcY: number): string | undefined => {
+    if (!seat) return undefined;
+    ray.setFromCamera(pointer.set(ndcX, ndcY), camera);
+    return pickRider(ray, seat.busId);
   };
 
   const sendView = (): void =>
@@ -217,7 +184,7 @@ export function createReceveurPlay(p: ReceveurPlayParts): { dispose(): void } {
       room = undefined;
       seat = undefined;
       figures.update([]);
-      riders.update(riderPlaces, 0);
+      outlineRider(undefined, '', 0);
     }),
     events.on(localCrewChanged, (place) => {
       seat = undefined;
@@ -307,7 +274,7 @@ export function createReceveurPlay(p: ReceveurPlayParts): { dispose(): void } {
   const offRender = render.onBeforeRender((frameSeconds) => {
     const cameraPressed = controls.consumeCameraPress();
     const bus = seat && poses.get(seat.busId);
-    if (!bus || !firstPerson) riders.update(riderPlaces, 0);
+    if (!bus || !firstPerson) outlineRider(undefined, '', 0);
     crosshair.show(Boolean(bus) && firstPerson && collector.captured());
     if (seat && bus) {
       if (!seat.started) {
@@ -328,23 +295,17 @@ export function createReceveurPlay(p: ReceveurPlayParts): { dispose(): void } {
       if (firstPerson) {
         walk(me, controls.input(), frameSeconds, receveur.walkSpeedMetersPerSecond, seat.interior);
         firstPersonCamera.place(bus, me, seat.floorY + receveur.eyeHeight);
-        placeRiders(bus, seat);
-        riders.update(riderPlaces, riderCount);
         flash.seconds = Math.max(0, flash.seconds - frameSeconds);
         // PC: outline the rider under the aim (the centre while captured, else the cursor)
-        const flashed =
-          flash.seconds > 0
-            ? riderPlaces.findIndex((r, i) => i < riderCount && r.passengerId === flash.passengerId)
-            : -1;
+        const flashed = flash.seconds > 0 ? flash.passengerId : undefined;
         const aim = collector.aim();
-        const aimed = aim ? pickRider(aim.x, aim.y) : -1;
-        const shown = flashed >= 0 ? flashed : aimed;
-        const target = riderPlaces[shown];
-        riders.outline(
+        const shown = flashed ?? (aim ? riderAt(aim.x, aim.y) : undefined);
+        outlineRider(
           shown,
-          flashed >= 0 || (target && refusalFor(target))
+          flashed !== undefined || (shown !== undefined && refusalFor(shown))
             ? receveur.outline.refusedColor
             : receveur.outline.collectableColor,
+          receveur.outline.thicknessMeters,
         );
       } else {
         busObject.position.set(bus.x, bus.y, bus.z);
@@ -366,7 +327,7 @@ export function createReceveurPlay(p: ReceveurPlayParts): { dispose(): void } {
       offRender();
       for (const off of offs) off();
       figures.dispose();
-      riders.dispose();
+      outlineRider(undefined, '', 0);
       crosshair.dispose();
       collector.dispose();
       detachLook();
