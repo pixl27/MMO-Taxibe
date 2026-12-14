@@ -287,6 +287,28 @@ importers:
         specifier: ^9.16.2
         version: 9.16.2
 
+  tools/studio:
+    dependencies:
+      '@taxibe/shared':
+        specifier: workspace:*
+        version: link:../../shared
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
+      '@types/three':
+        specifier: ^0.187.0
+        version: 0.187.0
+      prettier:
+        specifier: ^3.10.2
+        version: 3.10.2
+      vite:
+        specifier: ^8.4.2
+        version: 8.4.2(@types/node@26.6.11)
+
 packages:
 
   '@better-auth/utils@0.5.3':

@@ -1,0 +1,21 @@
+{
+  "name": "@taxibe/tool-studio",
+  "private": true,
+  "description": "Taxi-be Studio: internal web app whose tools save game data (bus interior editor first)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@taxibe/shared": "workspace:*",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/three": "^0.187.0",
+    "prettier": "^3.10.2",
+    "vite": "^8.4.2"
+  }
+}

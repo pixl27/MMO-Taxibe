@@ -1,0 +1,46 @@
+{
+  "snapSteps": [0, 0.05, 0.1, 0.25],
+  "defaultSnap": 0.05,
+  "decimals": 4,
+  "seatHeightAboveFloor": 0.33,
+  "rotateStepDegrees": 15,
+  "duplicateOffset": [0, -0.8],
+  "doorMaxDistanceFromFloor": 0.1,
+  "minSpotGap": 0.3,
+  "sameLevelHeight": 0.5,
+  "newFloorY": 0.6,
+  "newFloor": [
+    [-0.5, -1],
+    [0.5, -1],
+    [0.5, 1],
+    [-0.5, 1]
+  ],
+  "markers": {
+    "spotRadius": 0.16,
+    "seatHeight": 0.12,
+    "standHeight": 1.6,
+    "vertexRadius": 0.05,
+    "arrowLength": 0.35,
+    "labelSize": 0.22,
+    "selectedScale": 1.3
+  },
+  "colors": {
+    "floor": "#3fae6a",
+    "floorSelected": "#6fe09a",
+    "vertex": "#ffffff",
+    "door": "#e0c040",
+    "seat": "#4a8be0",
+    "stand": "#e08a3a",
+    "receveurStart": "#e0a040",
+    "driverSeat": "#909090",
+    "selected": "#ff4fd8",
+    "draft": "#ffffff",
+    "background": "#1d2228",
+    "grid": "#3a434d"
+  },
+  "camera": {
+    "fov": 50,
+    "distance": 7,
+    "topHeight": 9
+  }
+}

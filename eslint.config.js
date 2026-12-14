@@ -54,6 +54,13 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
 
+  // Taxi-be Studio runs in the browser, except its Vite config and node/ folders
+  {
+    files: ['tools/studio/**/*.ts'],
+    ignores: ['tools/studio/*.config.ts', 'tools/studio/**/node/**'],
+    languageOptions: { globals: globals.browser },
+  },
+
   // The GDD generator is a CommonJS script
   {
     files: ['tools/gdd/**/*.js'],

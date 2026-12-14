@@ -1154,6 +1154,9 @@ const content = [
   p(
     "A Studio tool with a 3D preview of a vehicle's model: draw the walkable floor inside the cabin, place the doors, and place seat and standing spots with their facing and fill order. It checks that spots sit on the floor and the floor is reachable from a door, then saves the vehicle's interior data, read by the game and the server.",
   ),
+  p(
+    "**Built first (2026-12-14):** run locally with `pnpm studio`. It shows the vehicle's body model see-through, in a top view or an orbit view. Spots are numbered in fill order (seats first). Saving is blocked until the checks pass: the floor is in one piece, doors are on its edge, standing places are on it, seats are within the receveur's reach, and spots don't overlap. The file is validated with the same schema as the build before it is written.",
+  ),
 
   // ---------- 10 ----------
   h1('10. Development roadmap'),

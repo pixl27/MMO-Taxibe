@@ -6,6 +6,12 @@
       "runtimeExecutable": "corepack",
       "runtimeArgs": ["pnpm", "dev:client"],
       "port": 5173
+    },
+    {
+      "name": "studio",
+      "runtimeExecutable": "corepack",
+      "runtimeArgs": ["pnpm", "studio"],
+      "port": 5174
     }
   ]
 }
