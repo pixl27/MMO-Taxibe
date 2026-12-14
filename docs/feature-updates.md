@@ -27,7 +27,7 @@ Template:
 
 ### 2026-12-14: Bus capacity comes from the vehicle's interior
 - **Type:** Modified
-- **Commit:** pending
+- **Commit:** 25c2300
 - **Author:** MiradoRalafi (with Claude)
 - **Area:** `server/src/passengers/` (M7: `capacity.ts`, `world-feature.ts`, `module.ts`), `client/src/passengers/module.ts` (run panel), `shared/src/passengers/config.schema.ts` (`standInBus.capacity` is now only a fallback)
 - **What changed:** The server boarded at most 18 riders per bus, whatever the vehicle. Now a bus carries as many riders as its vehicle's interior has places (the van: 28), so the bus interior editor alone decides it. The run panel shows the same number. `standInBus.capacity` only applies to a vehicle without an interior.
