@@ -132,7 +132,9 @@ export const passengersConfigSchema = z.strictObject({
             .int()
             .min(1)
             .max(100)
-            .describe('Passengers a stand-in bus can carry.'),
+            .describe(
+              "Passengers a bus carries when its vehicle has no interior data (otherwise: the interior's number of places).",
+            ),
           testCityRoute: z
             .boolean()
             .describe(

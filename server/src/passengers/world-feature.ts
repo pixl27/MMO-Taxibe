@@ -1,8 +1,10 @@
 // Passengers in the world room: runs the shared simulation each server step with the room's
 // players as stand-in buses (until driving and crews add real buses), mirrors passengers into
-// the synced state, and turns what happened into server events.
+// the synced state, and turns what happened into server events. A bus carries as many riders as
+// its vehicle's interior has places (the vehicle comes from the crews' synced buses).
 import { MapSchema, t } from '@colyseus/schema';
 import {
+  BUSES_STATE_FIELD,
   busEmptied,
   createPassengerSimulation,
   passengerAlighted,
@@ -30,6 +32,11 @@ export interface PassengersFeatureDependencies {
   readonly variantId: string;
   /** The line's flat fare on that route. Unit: whole ariary. */
   readonly fare: number;
+  /**
+   * How many riders a bus of this vehicle type carries (its interior's places). Called with
+   * undefined when the bus's vehicle isn't known (no crews module).
+   */
+  readonly capacityOf: (vehicleId: string | undefined) => number;
   /** False at night (design notes 1.5): nobody waits or boards. */
   readonly serviceOpen: () => boolean;
   readonly events: EventBus;
@@ -38,9 +45,11 @@ export interface PassengersFeatureDependencies {
 /** Stand-in buses: every player, serving the configured variant. Speed from the last step. */
 function createStandInBuses(
   context: WorldFeatureContext,
-  config: PassengerNpcConfig,
+  capacityOf: PassengersFeatureDependencies['capacityOf'],
   variantId: string,
 ) {
+  const crewBuses = context.state[BUSES_STATE_FIELD] as
+    { get(busId: string): { readonly vehicleId: string } | undefined } | undefined;
   const last = new Map<string, { x: number; z: number }>();
   const buses: SimBus[] = [];
   return {
@@ -57,7 +66,7 @@ function createStandInBuses(
           x: player.x,
           z: player.z,
           speedMetersPerSecond: dtSeconds > 0 ? moved / dtSeconds : 0,
-          capacity: config.standInBus.capacity,
+          capacity: capacityOf(crewBuses?.get(id)?.vehicleId),
           // A bus whose driver dropped is stopped, waiting for them: nobody boards it
           boarding: player.connected,
         });
@@ -78,7 +87,7 @@ export function createPassengersFeature(deps: PassengersFeatureDependencies): Wo
     create(context) {
       const simulation = createPassengerSimulation({ config, routes, rng: context.rng });
       const synced = context.state[PASSENGERS_STATE_FIELD] as MapSchema<PassengerState>;
-      const buses = createStandInBuses(context, config, deps.variantId);
+      const buses = createStandInBuses(context, deps.capacityOf, deps.variantId);
       const { roomId } = context;
 
       function emit(event: PassengerEvent): void {
