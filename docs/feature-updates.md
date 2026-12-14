@@ -32,6 +32,13 @@ Template:
 - **Area:** `shared/data/vehicle-interiors/van.json` (M29 data, read by M30 and M7); `server/src/receveur/` (`createReceveurModule`, test fixture)
 - **What changed:** The van now has a center aisle and a back door. The receveur starts at the back, and the van carries 28 riders (22 seats, 6 standing places). The receveur server tests now use a fixed copy of the old van, so later interior edits don't break them.
 
+### 2026-12-14: Windows launchers for the game and the bus editor
+- **Type:** Added
+- **Commit:** pending
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `launch-game.bat`, `launch-bus-editor.bat` (repo root), `README.md`
+- **What changed:** Double-clicking `launch-game.bat` starts the game server and the client in their own windows and opens the game in the browser. `launch-bus-editor.bat` does the same for the Studio's bus interior editor. Both install the dependencies on the first run and only open the browser when the servers are already running.
+
 ### 2026-12-14: Bus interior editor, the first Taxi-be Studio tool
 - **Type:** Added
 - **Commit:** pending

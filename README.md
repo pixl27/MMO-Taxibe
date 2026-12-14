@@ -49,6 +49,15 @@ Then install the dependencies:
 pnpm install
 ```
 
+## Quick launch on Windows
+
+Double-click a file at the repo root. Each one installs the dependencies on the first run, starts its servers in their own windows and opens the browser once they answer. If they are already running, it only opens the browser. Close the windows to stop.
+
+| File | Opens |
+|---|---|
+| `launch-game.bat` | The game server and the client, at http://localhost:5173 (open a second tab for the other role) |
+| `launch-bus-editor.bat` | Taxi-be Studio's bus interior editor, at http://localhost:5174 |
+
 ## Commands
 
 Run from the repo root:
