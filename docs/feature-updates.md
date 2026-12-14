@@ -25,6 +25,13 @@ Template:
 
 ## Log
 
+### 2026-12-14: Bus interior editor, the first Taxi-be Studio tool
+- **Type:** Added
+- **Commit:** pending
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** new package `tools/studio/` (Studio app, `pnpm studio`) with `tools/studio/vehicles/` (M29); root `package.json`, `vitest.config.ts`, `eslint.config.js`; design notes 7.10–7.11, GDD 9.11
+- **What changed:** A local web app to edit a vehicle's interior over its 3D model. You draw the walkable floor, place doors, seats and standing places (facing, fill order), the receveur's start and the driver's seat, with snapping, undo and a top or 3D view. Saving is blocked until the checks pass (floor in one piece, doors on its edge, standing places on it, seats within the receveur's reach, no overlaps). The file is validated with the shared schema before `shared/data/vehicle-interiors/<id>.json` is written.
+
 ### 2026-12-13: The receveur sees the bus's garage visits, skins, map and money
 - **Type:** Modified
 - **Commit:** b6d6620

@@ -345,10 +345,10 @@ The receveur role, as a removable module: it registers its role with crews, and 
 - [ ] P4 · Open beta
 
 ## M29. Studio: vehicle tools
-**Owns:** `tools/studio/vehicles/` · **Needs to start:** M1, M4 interfaces (vehicle and interior data schemas) · **Needs to test in-game:** M4, M7, M8, M30 · **Owner:**
+**Owns:** `tools/studio/` (the Studio app shell, until another Studio tool exists) and `tools/studio/vehicles/` · **Needs to start:** M1, M4 interfaces (vehicle and interior data schemas) · **Needs to test in-game:** M4, M7, M8, M30 · **Owner:** MiradoRalafi
 
-- [ ] P1 · Bus interior editor: 3D preview of a vehicle model; draw the walkable floor, place doors, seats and standing spots (facing, fill order); save the vehicle's interior data (7.11)
-- [ ] P1 · Checks before saving: spots on the floor, floor reachable from a door, no overlapping spots
+- [x] P1 · Bus interior editor: 3D preview of a vehicle model; draw the walkable floor, place doors, seats and standing spots (facing, fill order); save the vehicle's interior data (7.11; `pnpm studio`)
+- [x] P1 · Checks before saving: spots on the floor, floor reachable from a door, no overlapping spots (plus seats within the receveur's reach, floor in one piece)
 - [ ] P1 · Interior data for the van (the first vehicle)
 
 ## M28. Taxi-brousse (later)

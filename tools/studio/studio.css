@@ -1,0 +1,125 @@
+/* Taxi-be Studio: plain, dense desktop styling for internal tools. */
+:root {
+  color-scheme: dark;
+  font:
+    13px/1.4 system-ui,
+    sans-serif;
+  --bg: #15191e;
+  --panel: #20262d;
+  --line: #333c46;
+  --text: #dde3ea;
+  --muted: #8a96a3;
+  --accent: #ff4fd8;
+  --ok: #6fe09a;
+  --error: #ff7070;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+.interior-editor {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  height: 100vh;
+}
+.interior-editor .view {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+.interior-editor .view canvas {
+  display: block;
+}
+.panel {
+  overflow-y: auto;
+  padding: 10px 12px 24px;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+}
+.panel h1 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.panel h2 {
+  margin: 14px 0 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.panel h3 {
+  margin: 8px 0 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.panel button {
+  margin: 2px 4px 2px 0;
+  padding: 4px 8px;
+  background: #2c343d;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.panel button:hover {
+  border-color: var(--muted);
+}
+.panel button.active {
+  border-color: var(--accent);
+  color: #fff;
+}
+.panel button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.panel .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.panel .tools button {
+  width: calc(50% - 6px);
+}
+.panel .field {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  align-items: center;
+  margin: 3px 0;
+}
+.panel input,
+.panel select {
+  background: #15191e;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 3px 5px;
+}
+.panel .list button {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+.panel .hint {
+  color: var(--muted);
+  margin: 6px 0;
+}
+.panel .status[data-kind='ok'] {
+  color: var(--ok);
+}
+.panel .status[data-kind='error'] {
+  color: var(--error);
+}
+.panel .problems {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--error);
+}
+.panel .problems .ok {
+  color: var(--ok);
+}
+.panel .problems .link {
+  cursor: pointer;
+  text-decoration: underline dotted;
+}

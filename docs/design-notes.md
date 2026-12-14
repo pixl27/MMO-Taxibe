@@ -650,7 +650,7 @@ Simulates hundreds of bot players connecting to a Colyseus server, with fake lag
 3. Texture library + city and building style editor.
 4. Bus livery editor.
 5. Asset budget checker (as soon as real assets exist) and load tester (before multiplayer scales up).
-6. Bus interior editor (7.11), before the receveur gameplay needs real interiors.
+6. Bus interior editor (7.11), before the receveur gameplay needs real interiors. (Built first, 2026-12-14.)
 7. The rest when their game systems are built.
 
 ### 7.11 Bus interior editor (decided 2026-12-11)
@@ -662,6 +662,21 @@ A Studio tool with a 3D preview of a vehicle's model (the same renderer as the g
 - **Place passenger spots:** seats and standing places, each with a position and a facing, numbered in the order riders fill them.
 - **Checks:** every spot sits on or next to the floor, the floor is reachable from a door, spots don't overlap.
 - Saves the vehicle's interior data (JSON, schema in the vehicles module), read by the game and the server (1.20). Needed before the receveur gameplay (M30) can use real interiors.
+
+**Built (2026-12-14):** the first Studio tool, `tools/studio/vehicles/`, run with `pnpm studio` (http://localhost:5174).
+
+- It is a local web app: its dev server reads `shared/data/vehicles/` and `shared/data/vehicle-interiors/` and writes the interior file back. Before writing, the server validates the file with the same schema and checks as `pnpm validate`, and formats it with Prettier. The login and hosted Studio come later, with the tools that need them.
+- **Preview:** the vehicle's body model as the game downloads it (see-through on demand), with a top view and an orbit view. It draws with Three.js's WebGL renderer, not the game's WebGPU setup, since only desktop machines run it.
+- **Tools:** draw floor, door, seat, standing place, receveur start, driver seat. In the select tool, dragging moves points, whole floors and markers on a snap grid. Q/E turn the selection, Delete removes it, undo and redo work, and number fields set exact values.
+- **Fill order:** spots are numbered in fill order (seats first) and can be moved earlier or later.
+- **Checks before saving** (saving is blocked until they pass):
+  - the floor is in one piece;
+  - every door is on the edge of the floor;
+  - standing places are on the floor;
+  - seats are within the receveur's reach of the floor (`reachMeters` in `client/receveur.json`, the same value the game uses);
+  - spots don't overlap;
+  - the shared shape checks pass.
+- Editor tunables (snap steps, check thresholds, marker sizes and colors) are in `tools/studio/vehicles/editor.json`.
 
 ### BlenderGIS
 
