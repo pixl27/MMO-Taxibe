@@ -83,7 +83,7 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 **Owns:** `shared/vehicles/`, `server/driving/`, `client/driving/` · **Needs to start:** M1, M2 interfaces · **Needs to test in-game:** M2, M3 (on screen), M5 (online) · **Owner:**
 
 - [ ] P1 · Sandbox: flat ground, a box bus and a debug camera to tune driving without the real scene
-- [ ] P1 · Vehicle definitions as data (dimensions, mass, engine, capacity) (done except capacity: `shared/data/vehicles/`)
+- [x] P1 · Vehicle definitions as data (dimensions, mass, engine, capacity) (`shared/data/vehicles/`; capacity is the interior's number of places, used by the server's passengers since 2026-12-14)
 - [x] P1 · Placeholder bus model (minibus from the Godot prototype)
 - [x] P1 · Arcade driving with Rapier, shared by server (authoritative) and client (prediction) (`@taxibe/shared/physics`; the server runs the vans in the test city, `server/src/driving/`)
 - [x] P1 · Touch and keyboard controls

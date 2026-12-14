@@ -58,7 +58,7 @@ The rules are pure and run the same on the server (authoritative), in the browse
 - **Boarding:** a bus of their variant, stopped (at most `stoppedSpeedMetersPerSecond`) within `boardRadiusMeters`, with room, for `boardSeconds`.
 - **Getting off:** within `requestStopMeters` of the destination the rider asks to stop. They get off when the bus stops within `alightRadiusMeters` for `alightSeconds`. If the bus drives on past the destination, they get off at the next stop it makes (`missedStop`).
 - **Leaving:** a waiting passenger gives up after `maxWaitSeconds`; riders of a bus that leaves the game are dropped (`busGone`). When Crews empty a bus (`busEmptied` command, design notes 1.6), every rider gets off (`busEmptied`) and those who paid are refunded (`passengerRefunded`).
-- **Stand-in buses:** until crews (M8) put real buses on the server, every player (their van, moved by `server/src/driving/`) counts as a bus with `npcs.standInBus.capacity` seats, serving the test city's bus loop when `npcs.standInBus.testCityRoute` is on (the game), otherwise line variant `npcs.standInBus.variantId` (tests, 2D sandbox).
+- **Stand-in buses:** until crews (M8) put real buses on the server, every player (their van, moved by `server/src/driving/`) counts as a bus that carries as many riders as its vehicle's interior has places (`shared/data/vehicle-interiors/`; `npcs.standInBus.capacity` only for a vehicle without an interior), serving the test city's bus loop when `npcs.standInBus.testCityRoute` is on (the game), otherwise line variant `npcs.standInBus.variantId` (tests, 2D sandbox).
 
 Game positions are meters around `client/lines.json` `worldOrigin` (x east, z north), converted from map coordinates with `toLocalMeters` (lines module).
 

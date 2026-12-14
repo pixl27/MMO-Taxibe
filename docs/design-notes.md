@@ -460,7 +460,7 @@ The world will hold hundreds of thousands of objects (buildings, people, vehicle
 
 **Bus interiors are data.**
 
-- Each vehicle type has **interior data**: the walkable floor (polygons on the floor of the cabin, plus the step at the door), the doors, and the **passenger spots**: seats and standing places, each with a position and facing. The number of spots is the vehicle's capacity.
+- Each vehicle type has **interior data**: the walkable floor (polygons on the floor of the cabin, plus the step at the door), the doors, and the **passenger spots**: seats and standing places, each with a position and facing. The number of spots is the vehicle's capacity: the server boards riders up to it (the bus's vehicle comes from its crew), so the bus interior editor alone decides how many a bus carries.
 - Riders take a free spot when they board (seats first, then standing places) and are drawn there for every player (seen through the windows), so the receveur can walk up to them and the driver and passers-by see a full bus.
 - The data is made with the **bus interior editor** (7.11) and validated by a schema in the vehicles module, like other content (rule 10). The server uses the same data to check the receveur's position and reach.
 

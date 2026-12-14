@@ -9,12 +9,14 @@ import {
   cityConfig,
   cityOpened,
   connectionStatusChanged,
+  interiorCapacity,
   passengersConfig,
   runAssigned,
   type CityLayout,
 } from '@taxibe/shared';
 import { defineClientModule, type ClientContext } from '../core/index.ts';
 import { renderWorld } from '../render/index.ts';
+import { vehicleInterior } from './atoms/interiors.ts';
 import { passengersRendered } from './events.ts';
 import { createBusRun, type BusRun } from './organisms/bus-run.ts';
 import { createServerCrowd, type ServerCrowd } from './organisms/server-crowd.ts';
@@ -34,7 +36,11 @@ export default defineClientModule({
     synced = createSyncedPassengers(context.events);
     const cfg = context.config.get(passengersConfig);
     riders = createSyncedRiders(renderWorld().scene, context.events, cfg.riders);
-    const groundY = context.config.get(cityConfig).testCity.sidewalkHeight;
+    const testCity = context.config.get(cityConfig).testCity;
+    const groundY = testCity.sidewalkHeight;
+    // Online, the server fills a bus up to its interior's places (the van everyone drives)
+    const driven = vehicleInterior(testCity.vehicleId);
+    const busCap = driven ? interiorCapacity(driven) : cfg.npcs.standInBus.capacity;
     let layout: CityLayout | undefined;
     /** This player's session while in a room: the id of their bus on the server. */
     let sessionId: string | undefined;
@@ -79,7 +85,7 @@ export default defineClientModule({
         crowd?.update(waiting);
         run?.setServerLoad({
           riders: buses.get(sessionId)?.riders ?? 0,
-          busCap: cfg.npcs.standInBus.capacity,
+          busCap,
         });
       }),
     );
