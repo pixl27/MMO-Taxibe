@@ -148,7 +148,7 @@ Buses separate from players: the driver, and roles registered by other modules (
 The receveur role, as a removable module: it registers its role with crews, and nothing depends on it (1.20).
 
 - [x] P1 · Interface: role, messages with validators, collection rule, synced state, events (`shared/src/receveur/`)
-- [ ] P1 · Sandbox: a bus interior with test riders to walk around and collect fares without a server
+- [x] P1 · Sandbox: a bus interior with test riders to walk around and collect fares without a server (`client/src/receveur/sandbox/`)
 - [x] P1 · Cameras: outside (chase) and first person, like the driver (1.20; `client/src/receveur/`)
 - [x] P1 · First-person movement on the bus's walkable floor while it drives (kept relative to the bus; position checked by the server: own bus only, on the floor, no faster than walking) (1.20)
 - [x] P1 · Receveurs drawn standing in their bus (stand-in capsule, one instanced mesh)

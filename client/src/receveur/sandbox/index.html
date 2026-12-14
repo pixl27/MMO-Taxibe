@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Receveur sandbox</title>
+    <style>
+      #sandbox-panel {
+        position: fixed;
+        z-index: 10;
+        bottom: 12px;
+        left: 12px;
+        max-width: 360px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: rgba(20, 24, 28, 0.85);
+        color: #eee;
+        font:
+          13px/1.45 system-ui,
+          sans-serif;
+      }
+      #sandbox-panel h1 {
+        margin: 0 0 4px;
+        font-size: 15px;
+      }
+      #sandbox-panel p {
+        margin: 4px 0;
+      }
+      #sandbox-panel button,
+      #sandbox-panel select {
+        margin: 2px 4px 2px 0;
+      }
+      #sandbox-status {
+        font:
+          12px/1.4 ui-monospace,
+          monospace;
+        white-space: pre;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="sandbox-panel">
+      <h1>Receveur sandbox (M30)</h1>
+      <p>
+        One bus with riders on its places, no server: you are its receveur in first person. W/A/S/D
+        walk, mouse looks (click the view to capture it), C switches to the outside view. Aim at a
+        rider (white outline: collectable, red: not) and click to collect. Developer page, not part
+        of the game.
+      </p>
+      <p>
+        <button id="board">Board 1 rider</button><button id="fill">Fill the bus</button
+        ><button id="empty">Empty the bus</button><button id="unpay">Everyone unpaid</button>
+      </p>
+      <p>
+        Bus:
+        <select id="speed">
+          <option value="0">parked</option>
+          <option value="3">driving slowly</option>
+          <option value="8">driving</option>
+        </select>
+      </p>
+      <div id="sandbox-status"></div>
+    </div>
+    <script type="module" src="./sandbox.ts"></script>
+  </body>
+</html>
