@@ -25,6 +25,13 @@ Template:
 
 ## Log
 
+### 2026-12-14: Receveur sandbox: walk and collect fares without a server
+- **Type:** Added
+- **Commit:** pending
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `client/src/receveur/sandbox/` (M30: `index.html`, `sandbox.ts`, `fake-bus.ts`), `launch-receveur-sandbox.bat`, `README.md`
+- **What changed:** A developer page (`/src/receveur/sandbox/index.html` on the client dev server) runs the real render, passengers and receveur modules with a fake server and crew. One van with riders on their places, parked or driving in a circle; you are its receveur in first person. Walk, aim and collect fares; board, fill or empty the bus from a panel. No game server or second tab needed. `launch-receveur-sandbox.bat` at the repo root starts the client and opens the page.
+
 ### 2026-12-14: Bus capacity comes from the vehicle's interior
 - **Type:** Modified
 - **Commit:** 25c2300
