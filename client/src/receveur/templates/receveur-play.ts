@@ -3,7 +3,8 @@
 // stand, walking on the bus's floor, or the chase camera outside the bus (camera key). It sends
 // where they stand (`receveur.pose`, a few times a second while it changes) and the view switch
 // (`receveur.view`). Every receveur in the room is drawn standing in their bus, except the local
-// one in first person. In first person the riders of their bus are drawn on their places; the
+// one in first person. Outside, the mouse (or a finger) turns the camera around the bus and the
+// wheel zooms, like the driver's. In first person the riders of their bus are drawn on their places; the
 // one under the aim (centre of the view while the mouse is captured, else the cursor) is outlined (white: collectable, red: not), and a click (PC) or a tap
 // (phone) collects their fare (`receveur.collectFare`, checked again by the server).
 import { Object3D, Raycaster, Vector2, type PerspectiveCamera } from 'three';
@@ -28,7 +29,7 @@ import {
   type ReceveurConfig,
   type VehicleInterior,
 } from '@taxibe/shared';
-import { createChaseCamera } from '../../driving/index.ts';
+import { attachLook, createChaseCamera } from '../../driving/index.ts';
 import type { RenderWorld } from '../../render/index.ts';
 import { createCrosshair } from '../atoms/crosshair.ts';
 import { vehicleGround, vehicleInterior } from '../atoms/interiors.ts';
@@ -102,6 +103,18 @@ export function createReceveurPlay(p: ReceveurPlayParts): { dispose(): void } {
   });
   const firstPersonCamera = createFirstPersonCamera(camera);
   const chase = createChaseCamera(camera, p.driving.camera, [0, 0, 0], () => null);
+  const outside = (): boolean => seat !== undefined && !firstPerson;
+  const detachOrbit = attachLook(render.canvas, p.driving.camera, {
+    look: (dYaw, dPitch) => {
+      if (outside()) chase.look(dYaw, dPitch);
+    },
+    zoom: (direction) => {
+      if (outside()) chase.zoom(direction);
+    },
+    recenter: () => {
+      if (outside()) chase.recenter();
+    },
+  });
   const busObject = new Object3D();
   const figures = createReceveurFigures(render.scene, receveur.figure);
   const riders = createRiders(render.scene, receveur.riders, receveur.outline);
@@ -357,6 +370,7 @@ export function createReceveurPlay(p: ReceveurPlayParts): { dispose(): void } {
       crosshair.dispose();
       collector.dispose();
       detachLook();
+      detachOrbit();
       controls.dispose();
     },
   };

@@ -1,10 +1,13 @@
 // The parts shop in the world room (M10, design notes 1.8): a driver stopped at the garage buys,
 // fits and removes parts; the server checks the place, the rules and the money (rule 16), keeps
-// what each player owns, syncs it, and tells driving how their vehicle drives now.
+// what each player owns, syncs it, and tells driving how their vehicle drives now. It also syncs
+// which drivers are inside the garage (only at its door, and only while connected and still
+// there), so their crew sees the garage with them.
 import { MapSchema, t } from '@colyseus/schema';
 import {
   applyPartRequest,
   NO_PARTS,
+  parseGarageVisit,
   parsePartRequest,
   partPrice,
   PARTS_STATE_FIELD,
@@ -51,6 +54,17 @@ export function createUpkeepFeature(deps: UpkeepFeatureDependencies): WorldFeatu
       const synced = room.state[PARTS_STATE_FIELD] as MapSchema<PartsState>;
       /** What each session's vehicle was last given. */
       const applied = new Map<string, VehicleParts>();
+      const [doorX, doorZ] = garage.door;
+      const atDoor = (player: { x: number; z: number }): boolean =>
+        Math.hypot(player.x - doorX, player.z - doorZ) <= garage.radius;
+
+      const handleGarage = (sessionId: string, payload: unknown): void => {
+        const inside = parseGarageVisit(payload);
+        const player = room.players.get(sessionId);
+        const state = synced.get(sessionId);
+        if (inside === undefined || !player?.hasVehicle || !state) return;
+        state.inGarage = inside && atDoor(player);
+      };
 
       const handlePart = (sessionId: string, payload: unknown): void => {
         const request = parsePartRequest(payload);
@@ -58,8 +72,7 @@ export function createUpkeepFeature(deps: UpkeepFeatureDependencies): WorldFeatu
         if (!request || !player?.hasVehicle) return;
         const refuse = (reason: PartRefusal): void =>
           room.send(sessionId, UPKEEP_MESSAGES.partRefused, { reason });
-        const [x, z] = garage.door;
-        if (Math.hypot(player.x - x, player.z - z) > garage.radius) return refuse('notAtGarage');
+        if (!atDoor(player)) return refuse('notAtGarage');
 
         const account = playerAccount(player.name);
         if (paying.has(account)) return refuse('busy');
@@ -85,10 +98,13 @@ export function createUpkeepFeature(deps: UpkeepFeatureDependencies): WorldFeatu
       };
 
       return {
-        messages: { [UPKEEP_MESSAGES.part]: handlePart },
+        messages: { [UPKEEP_MESSAGES.part]: handlePart, [UPKEEP_MESSAGES.garage]: handleGarage },
         step() {
           for (const [sessionId, player] of room.players) {
             if (!player.hasVehicle) continue;
+            // A driver who dropped or left the door (a stale client) is outside again
+            const visit = synced.get(sessionId);
+            if (visit?.inGarage && (!player.connected || !atDoor(player))) visit.inGarage = false;
             const parts = partsOf.get(playerAccount(player.name)) ?? NO_PARTS;
             if (applied.get(sessionId) === parts) continue;
             applied.set(sessionId, parts);

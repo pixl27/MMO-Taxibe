@@ -1,5 +1,6 @@
-// What clients see of vehicle parts (Colyseus schema, synced in the world room). Short strings
-// ("intake:2,turbo:1" and "intake,turbo"): they change a few times per game day.
+// What clients see of a vehicle's upkeep (Colyseus schema, synced in the world room): its parts,
+// as short strings ("intake:2,turbo:1" and "intake,turbo") that change a few times per game day,
+// and whether it is inside the garage (its crew sees the garage too).
 import { schema, t, type SchemaType } from '@colyseus/schema';
 import type { VehicleParts } from './parts.ts';
 
@@ -8,6 +9,8 @@ export const PartsState = schema(
     /** Part ids with the level owned. */
     owned: t.string().default(''),
     fitted: t.string().default(''),
+    /** Its driver is inside the garage (checked at the door by the server). */
+    inGarage: t.boolean().default(false),
   },
   'PartsState',
 );

@@ -24,7 +24,9 @@ export {
 export {
   driveControl,
   driveInputBlocked,
+  playerLocated,
   playerVehicleTuned,
+  ridingChanged,
   vehicleImpact,
   vehicleSpawned,
   vehicleTelemetry,

@@ -1,5 +1,6 @@
 // Liveries (M19, client part): paints the player's vehicle with the chosen skin, and offers the
-// skins when the player enters the garage (M10). The choice is kept in the browser for now.
+// skins when the player enters the garage (M10). The choice is kept in the browser for now; online,
+// the server syncs it so other players' vehicles are painted too (organisms/synced-skins.ts).
 import {
   garageChanged,
   liveryConfig,
@@ -11,13 +12,15 @@ import {
   vehicleSpawned,
 } from '@taxibe/shared';
 import { defineClientModule } from '../core/index.ts';
-import { playerVehicle } from '../driving/index.ts';
+import { otherVehicle, playerVehicle } from '../driving/index.ts';
 import { sunOffset } from '../render/index.ts';
 import { SKINS } from './atoms/skin-data.ts';
 import { createSkinMaterials, type SkinMaterials } from './molecules/skin-materials.ts';
+import { createSyncedSkins, type SyncedSkins } from './organisms/synced-skins.ts';
 import { createVehiclePainter, type VehiclePainter } from './organisms/vehicle-painter.ts';
 
 let painter: VehiclePainter | undefined;
+let synced: SyncedSkins | undefined;
 const materials = new Map<string, SkinMaterials>();
 const offs: (() => void)[] = [];
 
@@ -41,7 +44,7 @@ function storeSkin(key: string, id: string): void {
 
 export default defineClientModule({
   id: 'livery',
-  dependsOn: ['render', 'driving'],
+  dependsOn: ['render', 'driving', 'networking'],
   init(context) {
     const cfg = context.config.get(liveryConfig);
     const sun = sunOffset(context.config.get(renderConfig).sun).normalize();
@@ -65,6 +68,13 @@ export default defineClientModule({
       context.events.emit(skinApplied, { id: selected });
     };
 
+    synced = createSyncedSkins({
+      events: context.events,
+      materialsOf: (id) => (known(id) ? materialsOf(id) : undefined),
+      slots: () => playerVehicle()?.spec.materialSlots ?? {},
+      vehicleOf: otherVehicle,
+    });
+
     offs.push(
       context.events.on(vehicleSpawned, () => {
         const vehicle = playerVehicle();
@@ -87,8 +97,13 @@ export default defineClientModule({
       }),
     );
   },
+  frame() {
+    synced?.frame();
+  },
   dispose() {
     for (const off of offs.splice(0)) off();
+    synced?.dispose();
+    synced = undefined;
     painter?.dispose();
     painter = undefined;
     for (const set of materials.values()) set.dispose();

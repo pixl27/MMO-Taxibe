@@ -2,12 +2,13 @@
 // the bus like a car GPS. The city (streets, blocks, parks, buildings) is drawn once into an
 // offscreen canvas when it opens; each frame copies it turned and moved, then draws the mission
 // route, the places (cooperative house, garage) in their colors, the objective (stuck to the
-// edge when out of range) and the bus arrow. One 2D canvas, no WebGL.
+// edge when out of range) and the bus arrow, at the player's bus (theirs, or the one they ride in:
+// playerLocated). One 2D canvas, no WebGL.
 import {
   cityOpened,
   objectiveChanged,
+  playerLocated,
   runAssigned,
-  vehicleTelemetry,
   type CityLayout,
   type EventBus,
   type GroundPoint,
@@ -118,7 +119,7 @@ export function createMinimap(events: EventBus, c: UiConfig['minimap'], touch: b
     events.on(objectiveChanged, (o) => {
       objective = o?.position ?? null;
     }),
-    events.on(vehicleTelemetry, ({ position, yaw }) => draw([position[0], position[2]], yaw)),
+    events.on(playerLocated, ({ position, yaw }) => draw([position[0], position[2]], yaw)),
   ];
   return {
     element,

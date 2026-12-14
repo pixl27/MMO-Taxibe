@@ -1,9 +1,15 @@
-// Template: screen layout while driving. Gauge cluster bottom right (top centre on phones), mission card and bus run panel top
+// Template: screen layout while driving. Gauge cluster bottom right (top centre on phones), money and clock, mission card and bus run panel top
 // right, the cooperative house panel in the middle, the minimap bottom left (bottom centre on
-// phones, between the steering and pedal buttons), connection status, the leave-seat button top left, the garage popup at its door, the full-screen garage (it hides the rest), touch controls on phones, keyboard help on PCs, the start box
+// phones, between the steering and pedal buttons), connection status, the leave-seat button top left, the garage popup at its door, the full-screen garage (it hides the rest; a rider sees it without the shop while their driver is inside), touch controls on phones, keyboard help on PCs, the start box
 // (name, role, online / offline) and the bus list in the middle, loading screen over everything until the vehicle is
 // ready.
-import { garageChanged, type EventBus, type Translator, type UiConfig } from '@taxibe/shared';
+import {
+  garageChanged,
+  garageWatched,
+  type EventBus,
+  type Translator,
+  type UiConfig,
+} from '@taxibe/shared';
 import type { AssetLoader } from '../../core/index.ts';
 import { el } from '../atoms/element.ts';
 import { createHelpBar } from '../molecules/help-bar.ts';
@@ -14,12 +20,14 @@ import { createCoopHousePanel } from '../organisms/coop-house.ts';
 import { createDashboard } from '../organisms/dashboard.ts';
 import { createGarageDoor } from '../organisms/garage-door.ts';
 import { createGarageScreen } from '../organisms/garage-screen.ts';
+import { createGarageWatch } from '../organisms/garage-watch.ts';
 import { createLoadingOverlay } from '../organisms/loading-overlay.ts';
 import { createMinimap } from '../organisms/minimap.ts';
 import { createMissionCard } from '../organisms/mission-card.ts';
 import { createRunPanel } from '../organisms/run-panel.ts';
 import { createTouchControls } from '../organisms/touch-controls.ts';
 import { createTravelDoor } from '../organisms/travel-door.ts';
+import { createWalletPanel } from '../organisms/wallet-panel.ts';
 
 export interface DrivingHudOptions {
   readonly root: HTMLElement;
@@ -44,6 +52,7 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
   const dashboard = createDashboard(o.events, o.i18n, o.cfg.dashboard, o.touch);
   const loading = createLoadingOverlay(o.assets, o.events, o.i18n);
   const runPanel = createRunPanel(o.events, o.i18n);
+  const wallet = createWalletPanel(o.events, o.i18n);
   const missionCard = createMissionCard(o.events, o.i18n);
   const coopHouse = createCoopHousePanel(o.events, o.i18n);
   const minimap = createMinimap(o.events, o.cfg.minimap, o.touch);
@@ -59,6 +68,10 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
   const offGarage = o.events.on(garageChanged, (inside) =>
     layer.classList.toggle('is-in-garage', inside),
   );
+  const offWatched = o.events.on(garageWatched, (inside) =>
+    layer.classList.toggle('is-in-garage', inside),
+  );
+  const garageWatch = createGarageWatch(o.events, o.i18n);
   const garage = createGarageScreen({
     events: o.events,
     i18n: o.i18n,
@@ -73,7 +86,7 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
   const topLeft = el('div', 'ui-top-left');
   topLeft.append(connectionStatus!, leaveSeat!);
   const topRight = el('div', 'ui-top-right');
-  topRight.append(missionCard.element, runPanel.element);
+  topRight.append(wallet.element, missionCard.element, runPanel.element);
   layer.append(
     dashboard.element,
     topRight,
@@ -92,6 +105,7 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
   layer.append(
     cityMap.element,
     garage.element,
+    garageWatch.element,
     ...garageDoor.elements,
     ...travelDoor.elements,
     loading.element,
@@ -100,11 +114,14 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
   return () => {
     dashboard.dispose();
     runPanel.dispose();
+    wallet.dispose();
     missionCard.dispose();
     coopHouse.dispose();
     minimap.dispose();
     cityMap.dispose();
     offGarage();
+    offWatched();
+    garageWatch.dispose();
     garage.dispose();
     garageDoor.dispose();
     travelDoor.dispose();

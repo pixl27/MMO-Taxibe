@@ -73,7 +73,8 @@
       "busy": "Un paiement est en cours.",
       "failed": "Le paiement a échoué, rien n'a été pris."
     },
-    "levelOf": "{part} niveau {tier}"
+    "levelOf": "{part} niveau {tier}",
+    "watching": "Le chauffeur est au garage"
   },
   "map": {
     "key": "M",
@@ -137,5 +138,12 @@
     "rpmUnit": "x1000 tr/min",
     "trip": "{km} km",
     "reverse": "R"
+  },
+  "wallet": {
+    "day": "Jour {day} · {time}",
+    "night": "Nuit {day} · {time}",
+    "balance": "Solde : {amount} Ar",
+    "today": "Recette du bus : {amount} Ar ({fares} passagers), partagée la nuit",
+    "settled": "Nuit {day} : versement {versement} Ar, carburant {fuel} Ar, votre part {share} Ar"
   }
 }

@@ -9,11 +9,17 @@ export {
   garageLeaveRequested,
   garageLook,
   garageSectionShown,
+  garageWatched,
   partRefused,
   partRequested,
   partsShopChanged,
 } from './events.ts';
-export { parsePartRefusal, parsePartRequest, UPKEEP_MESSAGES } from './messages.ts';
+export {
+  parseGarageVisit,
+  parsePartRefusal,
+  parsePartRequest,
+  UPKEEP_MESSAGES,
+} from './messages.ts';
 export {
   applyPartRequest,
   NO_PARTS,

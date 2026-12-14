@@ -11,6 +11,11 @@ export const garageEnterRequested = defineEvent<Record<string, never>>('upkeep.g
 export const garageLeaveRequested = defineEvent<Record<string, never>>('upkeep.garageLeave');
 /** The player is inside the garage (its level is shown instead of the city), or back outside. */
 export const garageChanged = defineEvent<boolean>('upkeep.garageChanged');
+/**
+ * The local player rides in a bus whose driver is inside the garage: the garage is shown with
+ * that bus, without the shop (true); or the city again (false).
+ */
+export const garageWatched = defineEvent<boolean>('upkeep.garageWatched');
 /** The garage shows this section: the camera moves to that side of the vehicle. */
 export const garageSectionShown = defineEvent<GarageSection>('upkeep.garageSectionShown');
 /** The player drags to look around the vehicle. Unit: CSS pixels. */

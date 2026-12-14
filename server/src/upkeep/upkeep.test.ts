@@ -1,5 +1,5 @@
 // The parts shop on the server: the place, the rules and the money are checked, a payment is
-// taken once, and the vehicle is tuned with what is fitted.
+// taken once, and the vehicle is tuned with what is fitted. Garage visits are checked and synced.
 import {
   createEventBus,
   createLogger,
@@ -84,6 +84,7 @@ async function setup(money: number) {
     feature,
     economy,
     parts: () => readParts(synced.get('a')!),
+    synced: () => synced.get('a')!,
   };
 }
 
@@ -152,5 +153,44 @@ describe('parts shop on the server', () => {
     expect(s.refused).toHaveLength(2);
     expect(s.parts().owned).toEqual({});
     expect(await s.ledger.balance(rabe)).toBe(1_000_000);
+  });
+});
+
+describe('garage visits on the server', () => {
+  const visit = (s: Awaited<ReturnType<typeof setup>>, payload: unknown): boolean => {
+    s.feature.messages![UPKEEP_MESSAGES.garage]!('a', payload);
+    s.feature.step!(1 / 30);
+    return s.synced().inGarage;
+  };
+
+  it('syncs a driver going in at the door and coming out', async () => {
+    const s = await setup(0);
+    expect(s.synced().inGarage).toBe(false);
+    expect(visit(s, { inside: true })).toBe(true);
+    expect(visit(s, { inside: false })).toBe(false);
+  });
+
+  it('refuses away from the door, garbage and riders', async () => {
+    const s = await setup(0);
+    s.player.x = 20;
+    expect(visit(s, { inside: true })).toBe(false);
+    s.player.x = 0;
+    expect(visit(s, { inside: 'yes' })).toBe(false);
+    expect(visit(s, null)).toBe(false);
+    s.player.hasVehicle = false;
+    expect(visit(s, { inside: true })).toBe(false);
+  });
+
+  it('takes a driver out who dropped or drove away', async () => {
+    const s = await setup(0);
+    visit(s, { inside: true });
+    s.player.connected = false;
+    s.feature.step!(1 / 30);
+    expect(s.synced().inGarage).toBe(false);
+    s.player.connected = true;
+    visit(s, { inside: true });
+    s.player.z = 30;
+    s.feature.step!(1 / 30);
+    expect(s.synced().inGarage).toBe(false);
   });
 });

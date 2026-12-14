@@ -1,4 +1,5 @@
-// The garage: its camera, its level built from the shipped data, and going in and out.
+// The garage: its camera, its level built from the shipped data, going in and out, and a
+// receveur seeing it with their driver.
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import {
   cityOpened,
@@ -8,7 +9,14 @@ import {
   garageDoorChanged,
   garageEnterRequested,
   garageLeaveRequested,
+  garageWatched,
   GARAGE_SECTIONS,
+  messageToServer,
+  otherSkinApplied,
+  PARTS_STATE_FIELD,
+  ridingChanged,
+  roomJoined,
+  UPKEEP_MESSAGES,
   generateGridCity,
   skinApplied,
   vehicleTelemetry,
@@ -20,6 +28,7 @@ import cityJson from '../../../shared/config/client/city.json' with { type: 'jso
 import { GARAGE } from './atoms/garage-data.ts';
 import { cameraPosition, dragged, glide, nearestTurn } from './atoms/orbit.ts';
 import { createGarageInterior } from './organisms/garage-interior.ts';
+import { createGarageSync } from './organisms/garage-sync.ts';
 import { createGarageVisit } from './organisms/garage-visit.ts';
 
 const { camera, size } = GARAGE;
@@ -101,6 +110,7 @@ describe('going in and out', () => {
       render: { setView },
       openInterior: () => ({ ...createGarageInterior(GARAGE), dispose, setVehicle }),
       vehicle: () => van,
+      ridden: () => undefined,
     });
     const log: string[] = [];
     events.on(garageDoorChanged, (at) => log.push(`door ${at}`));
@@ -133,6 +143,84 @@ describe('going in and out', () => {
     expect(log).toEqual(['blocked false', 'inside false']);
     expect(setView).toHaveBeenLastCalledWith(undefined);
     expect(dispose).toHaveBeenCalledTimes(1);
+    stop();
+  });
+});
+
+describe('the garage for a crew', () => {
+  function joined() {
+    const events = createEventBus();
+    const visits = new Map<string, { inGarage: boolean }>();
+    const sent: unknown[] = [];
+    const watched: boolean[] = [];
+    events.on(messageToServer, ({ type, payload }) => {
+      if (type === UPKEEP_MESSAGES.garage) sent.push(payload);
+    });
+    events.on(garageWatched, (value) => watched.push(value));
+    const sync = createGarageSync(events);
+    events.emit(roomJoined, {
+      roomId: 'room',
+      sessionId: 'me',
+      state: { [PARTS_STATE_FIELD]: visits },
+    } as never);
+    return { events, visits, sent, watched, sync };
+  }
+
+  it("tells the server about the driver's visits", () => {
+    const s = joined();
+    s.events.emit(garageChanged, true);
+    s.events.emit(garageChanged, false);
+    expect(s.sent).toEqual([{ inside: true }, { inside: false }]);
+  });
+
+  it("shows a rider the garage while their bus's driver is inside", () => {
+    const s = joined();
+    s.visits.set('driver', { inGarage: true });
+    s.sync.frame(); // not riding yet
+    s.events.emit(ridingChanged, { busId: 'driver' });
+    expect(s.sync.ridden()).toBe('driver');
+    s.sync.frame();
+    s.sync.frame();
+    s.visits.get('driver')!.inGarage = false;
+    s.sync.frame();
+    s.visits.get('driver')!.inGarage = true;
+    s.sync.frame();
+    s.events.emit(ridingChanged, null);
+    s.sync.frame();
+    expect(s.watched).toEqual([true, false, true, false]);
+    s.sync.dispose();
+  });
+
+  it('shows the bus, repainted, without the shop or the controls, then the city again', () => {
+    const events = createEventBus();
+    const city = cityJson.testCity as unknown as CityConfig['testCity'];
+    const setView = vi.fn();
+    const setVehicle = vi.fn();
+    const { van: bus } = fakeVan();
+    const stop = createGarageVisit({
+      events,
+      doors: city.doors,
+      render: { setView },
+      openInterior: () => ({ ...createGarageInterior(GARAGE), setVehicle }),
+      vehicle: () => undefined,
+      ridden: () => bus,
+    });
+    const log: string[] = [];
+    events.on(garageChanged, (inside) => log.push(`inside ${inside}`));
+    events.on(driveInputBlocked, (blocked) => log.push(`blocked ${blocked}`));
+
+    events.emit(garageWatched, true);
+    expect(setView).toHaveBeenCalledTimes(1);
+    expect(setVehicle).toHaveBeenLastCalledWith(bus);
+    events.emit(otherSkinApplied, { sessionId: 'driver', id: 'stock' });
+    expect(setVehicle).toHaveBeenCalledTimes(2);
+    // The rider can't open the shop nor leave in the driver's place
+    events.emit(garageEnterRequested, {});
+    events.emit(garageLeaveRequested, {});
+    expect(log).toEqual(['inside false']);
+    events.emit(garageWatched, false);
+    expect(setView).toHaveBeenLastCalledWith(undefined);
+    expect(log).toEqual(['inside false']);
     stop();
   });
 });

@@ -1,13 +1,13 @@
 // Organism: the big map, opened with M or the button on the minimap, over the game (which goes
 // on: this is a shared world). The whole city, or the whole speed road when the bus is there,
-// with the places, the mission's route and stops, the objective and the bus. Two canvases: the
+// with the places, the mission's route and stops, the objective and the player's bus (playerLocated). Two canvases: the
 // map, drawn when it opens or changes, and the moving bus on top.
 import {
   cityOpened,
   garageChanged,
   objectiveChanged,
+  playerLocated,
   runAssigned,
-  vehicleTelemetry,
   type CityLayout,
   type EventBus,
   type GroundPoint,
@@ -205,7 +205,7 @@ export function createCityMap(
       inGarage = inside;
       if (inside) show(false);
     }),
-    events.on(vehicleTelemetry, ({ position, yaw }) => {
+    events.on(playerLocated, ({ position, yaw }) => {
       bus = { position: [position[0], position[2]], yaw };
       if (element.hidden || !layout) return;
       if (shown?.area === areaOf(layout, bus.position)) drawBus();

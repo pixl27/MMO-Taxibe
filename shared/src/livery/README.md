@@ -20,6 +20,7 @@ A slot left out of a skin keeps the model material. Adding a skin is adding a JS
 ## Inputs and outputs
 
 - **In:** `shared/config/client/livery.json` (default skin, browser storage key, outlines on or off, toon constants shared by all skins).
+- **Synced skins:** `LIVERY_MESSAGES.skin` (`{ id }`, a driver's skin, read with `parseSkinChoice`) and the `liveries` room state (`LiveryState`: `skin`, by the driver's session id). `otherSkinApplied` says another player's van was repainted.
 - **Out (events):** `garageDoorChanged` (livery → UI: the bus stopped at the garage door, or left it; the skins come just before with `skinsOffered`), `skinsOffered` (the skins as `SkinSummary`: id, name key, two swatch colors; and the selected one), `skinSelectRequested` (UI → livery), `skinApplied`.
 
 ## Test
