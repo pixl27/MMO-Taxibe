@@ -2,7 +2,7 @@
 // looking where they look, carried along with the bus.
 import { Quaternion, Vector3, type PerspectiveCamera } from 'three';
 import type { PoseFields } from '@taxibe/shared';
-import { busPointToWorld, busRotation } from '../atoms/bus-frame.ts';
+import { busPointToWorld, busRotation } from '../../passengers/index.ts';
 import type { WalkPose } from '../molecules/walk.ts';
 
 const UP = new Vector3(0, 1, 0);

@@ -25,6 +25,13 @@ Template:
 
 ## Log
 
+### 2026-12-14: Riders drawn inside every bus, for every player
+- **Type:** Modified
+- **Commit:** pending
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `client/src/passengers/` (M7: `synced-riders.ts`, `bus-riders.ts`, `rider-places.ts`, `drawn-riders.ts`; interiors and bus frame moved here from the receveur), `client/src/receveur/` (M30: picks and outlines through the passengers module), config `riders` moved from `client/receveur.json` to `client/passengers.json`
+- **What changed:** Riders were drawn only on the receveur's screen, in first person. Now every player sees them in every bus: on their seat or standing place from the bus's interior data, coloured unpaid or paid, through the windows from outside. The receveur's aim and fare collection work as before.
+
 ### 2026-12-14: New van interior made with the bus interior editor
 - **Type:** Modified
 - **Commit:** f0db840

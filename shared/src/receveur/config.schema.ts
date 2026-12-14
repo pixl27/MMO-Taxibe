@@ -38,19 +38,6 @@ export const receveurConfigSchema = z.strictObject({
       color,
     })
     .describe('Stand-in figure drawn for a receveur inside their bus, until characters exist.'),
-  riders: z
-    .strictObject({
-      standingHeightMeters: positive.max(2.5),
-      seatedHeightMeters: positive
-        .max(2)
-        .describe('From the seat to the top of the head. Unit: meters.'),
-      radiusMeters: positive.max(0.6),
-      unpaidColor: color,
-      paidColor: color,
-    })
-    .describe(
-      "Stand-in figures for the riders of the receveur's own bus, drawn in first person (until characters exist).",
-    ),
   outline: z
     .strictObject({
       thicknessMeters: positive.max(0.2),

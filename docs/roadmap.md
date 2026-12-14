@@ -125,7 +125,7 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 - [x] P1 · Passenger NPCs: spawn, wait at stops or flag the bus down, board, ride, get off at their destination (server, synced; until real buses run on the server, every player is a stand-in bus)
 - [x] P1 · Paid / unpaid state per passenger, readable by M8
 - [ ] P1 · Passenger visuals and simple animations (2D sandbox and test-city capsules so far; real models and animations to do)
-- [ ] P1 · Riders take a seat or standing spot from the vehicle's interior data (seats first) and are drawn there inside the bus (1.20)
+- [x] P1 · Riders take a seat or standing spot from the vehicle's interior data (seats first) and are drawn there inside the bus, for every player (1.20; `client/src/passengers/organisms/synced-riders.ts`)
 - [ ] P2 · Simulation level of detail: passengers simulated one by one only near buses and players, counts per stop elsewhere; crowd stored in typed arrays, synced through interest management (1.19)
 - [ ] P4 · Demand by time of day and area (data from the passenger demand editor, M23)
 

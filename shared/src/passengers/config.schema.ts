@@ -1,5 +1,6 @@
 // Config schema for passengers and bus runs (M7): shared/config/client/passengers.json.
 // `run`, `visuals`, `guide`: the bus run in the test city, run by the client for now (run.ts).
+// `riders`: how riders are drawn inside buses (client).
 // `npcs`: the passenger simulation the server runs in the world room (simulation.ts); client
 // side too, since the offline sandbox runs the same rules and nothing in it is secret.
 import { defineConfigSchema, z } from '../schema.ts';
@@ -54,6 +55,19 @@ export const passengersConfigSchema = z.strictObject({
     ringLift: meters('Height of the circle above the road (no flicker with the asphalt).'),
     ringSegments: z.number().int().min(8).describe('Smoothness of the circle.'),
   }),
+  riders: z
+    .strictObject({
+      standingHeightMeters: positive.max(2.5),
+      seatedHeightMeters: positive
+        .max(2)
+        .describe('From the seat to the top of the head. Unit: meters.'),
+      radiusMeters: positive.max(0.6),
+      unpaidColor: color,
+      paidColor: color,
+    })
+    .describe(
+      'Stand-in figures for riders, drawn on their seat or standing place in every bus, for every player (until characters exist).',
+    ),
   npcs: z
     .strictObject({
       spawnEverySeconds: z

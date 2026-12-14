@@ -12,7 +12,7 @@ import {
   type Scene,
 } from 'three';
 import type { PoseFields, ReceveurConfig } from '@taxibe/shared';
-import { busPointToWorld, busRotation } from '../atoms/bus-frame.ts';
+import { busPointToWorld, busRotation } from '../../passengers/index.ts';
 
 const UP = new Vector3(0, 1, 0);
 const CAPSULE_SEGMENTS = 4;

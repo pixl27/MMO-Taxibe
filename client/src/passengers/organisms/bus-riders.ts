@@ -1,8 +1,8 @@
-// Organism: the riders of the receveur's own bus, drawn on their places (seated or standing) in
-// first person, flat-coloured (unlit) by paid / unpaid, with an outline around the one under the pointer.
-// Stand-in capsules until characters exist: one instanced mesh (one draw call) plus the outline,
-// a slightly larger copy drawn inside out (cheap enough for low-end phones). Picking uses the
-// instanced mesh with a three.js ray.
+// Organism: the riders of every bus, drawn on their places (seated or standing) for every player,
+// flat-coloured (unlit) by paid / unpaid, with an optional outline around one of them (the
+// receveur's aim). Stand-in capsules until characters exist: one instanced mesh for all buses (one
+// draw call) plus the outline, a slightly larger copy drawn inside out (cheap enough for low-end
+// phones). Picking uses the instanced mesh with a three.js ray.
 import {
   BackSide,
   CapsuleGeometry,
@@ -13,44 +13,26 @@ import {
   MeshBasicMaterial,
   Quaternion,
   Vector3,
-  type Raycaster,
   type Scene,
 } from 'three';
-import type { PoseFields, ReceveurConfig } from '@taxibe/shared';
+import type { PassengersConfig } from '@taxibe/shared';
 import { busPointToWorld, busRotation } from '../atoms/bus-frame.ts';
+import type { RiderDrawing } from '../atoms/drawn-riders.ts';
+import type { RiderPlace } from '../molecules/rider-places.ts';
 
 const UP = new Vector3(0, 1, 0);
 const CAPSULE_SEGMENTS = 4;
 const CAPSULE_RADIAL_SEGMENTS = 8;
-const FIRST_CAPACITY = 18;
+/** Instances made up front; the mesh is rebuilt twice as big when more riders show. */
+const FIRST_CAPACITY = 32;
 
-export interface RiderPlace {
-  readonly passengerId: string;
-  readonly bus: PoseFields;
-  /** Seat or floor point in the bus's body frame (y: where the figure starts). */
-  readonly x: number;
-  readonly y: number;
-  readonly z: number;
-  readonly yaw: number;
-  readonly seated: boolean;
-  readonly paid: boolean;
-}
-
-export interface Riders {
-  /** Draws the first `count` riders this frame (0 hides them all). */
-  update(places: readonly RiderPlace[], count?: number): void;
-  /** Index (in the last update) of the first rider the ray hits, or -1. */
-  pick(ray: Raycaster): number;
-  /** Outlines this rider (index in the last update) in this color, or none (-1). */
-  outline(index: number, color: string): void;
+export interface BusRiders extends RiderDrawing {
+  /** Draws the first `count` places this frame (0 hides them all). */
+  update(places: readonly RiderPlace[], count: number): void;
   dispose(): void;
 }
 
-export function createRiders(
-  scene: Scene,
-  cfg: ReceveurConfig['riders'],
-  outlineCfg: ReceveurConfig['outline'],
-): Riders {
+export function createBusRiders(scene: Scene, cfg: PassengersConfig['riders']): BusRiders {
   const height = cfg.standingHeightMeters;
   const radius = cfg.radiusMeters;
   const geometry = new CapsuleGeometry(
@@ -87,16 +69,16 @@ export function createRiders(
   outline.matrixAutoUpdate = false;
   outline.visible = false;
   scene.add(outline);
-  const t = outlineCfg.thicknessMeters;
-  const grow = new Matrix4()
-    .makeTranslation(0, -t, 0)
-    .multiply(
-      new Matrix4().makeScale(
-        (radius + t) / radius,
-        (height + 2 * t) / height,
-        (radius + t) / radius,
-      ),
-    );
+  const grow = new Matrix4();
+  const widen = new Matrix4();
+  const growBy = (t: number) =>
+    grow
+      .makeTranslation(0, -t, 0)
+      .multiply(
+        widen.makeScale((radius + t) / radius, (height + 2 * t) / height, (radius + t) / radius),
+      );
+  // Who is drawn at each instance, from the last update
+  const shown: { passengerId: string; busId: string }[] = [];
 
   const matrix = new Matrix4();
   const position = new Vector3();
@@ -109,7 +91,7 @@ export function createRiders(
   let boundsStale = true;
 
   return {
-    update(places, count = places.length) {
+    update(places, count) {
       if (count > mesh.instanceMatrix.count) {
         scene.remove(mesh);
         mesh.dispose();
@@ -122,6 +104,9 @@ export function createRiders(
         scale.set(1, place.seated ? seatedScale : 1, 1);
         mesh.setMatrixAt(i, matrix.compose(position, rotation, scale));
         mesh.setColorAt(i, place.paid ? paid : unpaid);
+        const who = (shown[i] ??= { passengerId: '', busId: '' });
+        who.passengerId = place.passengerId;
+        who.busId = place.busId;
       }
       mesh.count = count;
       mesh.instanceMatrix.needsUpdate = true;
@@ -129,29 +114,37 @@ export function createRiders(
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       if (count === 0) outline.visible = false;
     },
-    pick(ray) {
-      if (mesh.count === 0) return -1;
+    pick(ray, busId) {
+      if (mesh.count === 0) return undefined;
       if (boundsStale) {
         mesh.computeBoundingSphere();
         boundsStale = false;
       }
       hits.length = 0;
       mesh.raycast(ray, hits as never);
-      let best = -1;
+      let best: string | undefined;
       let bestDistance = Infinity;
       for (const hit of hits) {
-        if (hit.instanceId !== undefined && hit.distance < bestDistance) {
-          best = hit.instanceId;
+        const who = hit.instanceId === undefined ? undefined : shown[hit.instanceId];
+        if (who && who.busId === busId && hit.distance < bestDistance) {
+          best = who.passengerId;
           bestDistance = hit.distance;
         }
       }
       return best;
     },
-    outline(index, color) {
-      outline.visible = index >= 0 && index < mesh.count;
+    outline(passengerId, color, thicknessMeters) {
+      let index = -1;
+      if (passengerId !== undefined)
+        for (let i = 0; i < mesh.count; i++)
+          if (shown[i]!.passengerId === passengerId) {
+            index = i;
+            break;
+          }
+      outline.visible = index >= 0;
       if (!outline.visible) return;
       mesh.getMatrixAt(index, outline.matrix);
-      outline.matrix.multiply(grow);
+      outline.matrix.multiply(growBy(thicknessMeters));
       outline.matrixWorldNeedsUpdate = true;
       outlineMaterial.color.set(color);
     },
