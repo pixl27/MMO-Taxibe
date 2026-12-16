@@ -17,7 +17,7 @@
     "sandbox:passengers": "node src/passengers/node/sandbox.ts"
   },
   "dependencies": {
-    "@colyseus/schema": "~5.0.52",
+    "@colyseus/schema": "~5.0.53",
     "@dimforge/rapier3d-compat": "^0.21.0",
     "zod": "^4.6.7"
   }
