@@ -27,7 +27,7 @@ Template:
 
 ### 2026-12-17: Stand-in bus cabin drawn from the interior data
 - **Type:** Added
-- **Commit:** pending
+- **Commit:** 19c9af9
 - **Author:** MiradoRalafi (with Claude)
 - **Area:** `client/src/passengers/` (M7: `bus-cabins.ts`, `cabin-seats.ts`, `synced-riders.ts`), config `cabin` in `client/passengers.json`
 - **What changed:** Inside a bus the receveur saw riders floating in a dark, empty van. Every bus now has a stand-in cabin drawn from its interior data: a seat (cushion and backrest on a base) at each seat place and the walkable floor, so it always matches the bus interior editor. Cheap to draw (one draw call for all seats). The van's walls stay dark until interior art.
