@@ -27,7 +27,7 @@ Template:
 
 ### 2026-12-17: Crews sandbox: roles and disconnects played by bots
 - **Type:** Added
-- **Commit:** pending
+- **Commit:** aea14c9
 - **Author:** MiradoRalafi (with Claude)
 - **Area:** `server/src/crew/sandbox.ts` (M8, `pnpm --filter @taxibe/server sandbox:crew`), `launch-crews-sandbox.bat`, `README.md`; `server/src/crew/crew.test.ts` (a dead capacity override removed)
 - **What changed:** A script plays the crew cases with bot players through the real server and prints a timeline. It covers roles and seats, who collects fares (the bus alone, with a receveur, with the receveur dropped), a driver dropping and coming back in time, and a driver away past the grace period (bus emptied, fares refunded). It runs in seconds, with no real players or browser.
