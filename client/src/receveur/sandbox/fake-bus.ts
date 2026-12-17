@@ -1,10 +1,19 @@
 // Sandbox stand-in for the server and crews: one bus with riders on its places, the local player
 // as its receveur, and the receveur's messages answered with the same shared rules the server
-// uses (position kept on the floor, collectRefusal with the server's slack). Pure: no three.js,
+// uses (position kept on the floor, collectRefusal with the server's slack, stepping out and
+// back in with doorRefusal, put back aboard when left behind). Pure: no three.js,
 // no DOM, so it is tested on its own. The page feeds its state and players to the real modules.
 import {
+  busSpeed,
   clampToFloor,
   collectRefusal,
+  doorDistanceOutside,
+  doorRefusal,
+  leftBehind,
+  nearestDoor,
+  stepInPlace,
+  stepOutPlace,
+  worldToBody,
   interiorCapacity,
   parseCollectFare,
   parseReceveurPose,
@@ -26,6 +35,8 @@ export interface FakeRider {
 
 export interface FakeReceveur {
   sessionId: string;
+  /** Stepped out: x, z, yaw are in the world. */
+  outside: boolean;
   x: number;
   z: number;
   yaw: number;
@@ -55,6 +66,8 @@ export interface FakeBus {
     readonly passengers: Map<string, FakeRider>;
     readonly buses: Map<string, { readonly vehicleId: string }>;
     readonly receveurs: Map<string, FakeReceveur>;
+    /** The bus's synced pose and velocity (its driver's player), by bus id. */
+    readonly players: Map<string, FakeBusPose>;
   };
   /** The bus driver and the receveur, as networking would render them this frame. */
   players(): readonly PlayerView[];
@@ -68,6 +81,17 @@ export interface FakeBus {
   empty(): void;
   /** Every rider owes their fare again. */
   unpay(): void;
+}
+
+export interface FakeBusPose {
+  x: number;
+  z: number;
+  qx: number;
+  qy: number;
+  qz: number;
+  qw: number;
+  vx: number;
+  vz: number;
 }
 
 export function createFakeBus(o: FakeBusOptions): FakeBus {
@@ -84,10 +108,14 @@ export function createFakeBus(o: FakeBusOptions): FakeBus {
           z: start.position[1],
           yaw: start.yaw,
           firstPerson: true,
+          outside: false,
         },
       ],
     ]),
+    players: new Map<string, FakeBusPose>(),
   };
+  /** How long the receveur outside has been left behind (seconds). */
+  let behind = 0;
   const capacity = interiorCapacity(o.interior);
   let nextId = 1;
   /** Angle along the circle the bus drives (radians). */
@@ -103,6 +131,8 @@ export function createFakeBus(o: FakeBusOptions): FakeBus {
     qy: 0,
     qz: 0,
     qw: 1,
+    vx: 0,
+    vz: 0,
     connected: true,
     local: false,
     hasVehicle: true,
@@ -111,7 +141,15 @@ export function createFakeBus(o: FakeBusOptions): FakeBus {
   const me = { ...bus, sessionId: o.sessionId, name: 'Receveur', local: true };
   Object.assign(me, { hasVehicle: false, ridesWith: o.busId });
   const players = [bus, me] as PlayerView[];
+  state.players.set(o.busId, bus);
   const entry = () => state.receveurs.get(o.busId)!;
+  const stepIn = (): void => {
+    const [bx, bz] = worldToBody(bus, entry().x, entry().z);
+    const nearest = nearestDoor(o.interior, bx, bz);
+    if (!nearest) return;
+    Object.assign(entry(), { outside: false, ...stepInPlace(o.interior, nearest.door) });
+    behind = 0;
+  };
 
   return {
     state,
@@ -120,7 +158,17 @@ export function createFakeBus(o: FakeBusOptions): FakeBus {
       return players;
     },
     step(seconds, speed, radius) {
-      if (speed <= 0 || radius <= 0) return;
+      const moving = speed > 0 && radius > 0;
+      if (entry().outside) {
+        const distance = doorDistanceOutside(o.interior, bus, entry().x, entry().z);
+        behind = leftBehind(moving ? speed : 0, distance, o.receveur.door) ? behind + seconds : 0;
+        if (behind >= o.receveur.door.leftBehindSeconds) stepIn();
+      }
+      if (!moving) {
+        bus.vx = 0;
+        bus.vz = 0;
+        return;
+      }
       // Counterclockwise seen from above: the bus turns left, its yaw is the tangent
       angle += (speed * seconds) / radius;
       bus.x = radius * Math.sin(angle);
@@ -129,13 +177,39 @@ export function createFakeBus(o: FakeBusOptions): FakeBus {
       bus.heading = yaw;
       bus.qy = Math.sin(yaw / 2);
       bus.qw = Math.cos(yaw / 2);
+      bus.vx = speed * Math.cos(angle);
+      bus.vz = -speed * Math.sin(angle);
     },
     receive(type, payload) {
       if (type === RECEVEUR_MESSAGES.pose) {
         const pose = parseReceveurPose(payload);
-        if (!pose) return undefined;
-        const [x, z] = clampToFloor(o.interior, pose.x, pose.z);
+        if (!pose || pose.outside !== entry().outside) return undefined;
+        const [x, z] = pose.outside ? [pose.x, pose.z] : clampToFloor(o.interior, pose.x, pose.z);
         Object.assign(entry(), { x, z, yaw: pose.yaw });
+      } else if (type === RECEVEUR_MESSAGES.door) {
+        const me = entry();
+        const nearest = me.outside ? undefined : nearestDoor(o.interior, me.x, me.z);
+        const reason = doorRefusal(
+          {
+            firstPerson: me.firstPerson,
+            outside: me.outside,
+            busSpeed: busSpeed(bus),
+            doorDistance: me.outside
+              ? doorDistanceOutside(o.interior, bus, me.x, me.z)
+              : (nearest?.distance ?? Infinity),
+          },
+          o.receveur.door,
+          o.receveur.reachSlackMeters,
+        );
+        if (reason) return { type: RECEVEUR_MESSAGES.doorRefused, payload: { reason } };
+        if (me.outside) stepIn();
+        else {
+          Object.assign(me, {
+            outside: true,
+            ...stepOutPlace(bus, nearest!.door, o.receveur.door),
+          });
+          behind = 0;
+        }
       } else if (type === RECEVEUR_MESSAGES.view) {
         const view = parseReceveurView(payload);
         if (view) entry().firstPerson = view.firstPerson;
@@ -145,6 +219,7 @@ export function createFakeBus(o: FakeBusOptions): FakeBus {
         const rider = state.passengers.get(collect.passengerId);
         const reason = collectRefusal(
           {
+            outside: entry().outside,
             firstPerson: entry().firstPerson,
             sameBus: rider?.busId === o.busId && rider.phase === PHASE_CODES.riding,
             alreadyPaid: rider?.paid ?? false,

@@ -74,4 +74,28 @@ describe('receveur sandbox fake bus', () => {
     expect(driver!.heading).toBeCloseTo(Math.PI);
     expect(me).toMatchObject({ x: driver!.x, z: driver!.z, ridesWith: 'bus', hasVehicle: false });
   });
+
+  it('steps out at the door of the parked bus, back in, and aboard again when left behind', () => {
+    const bus = setup();
+    const me = bus.state.receveurs.get('bus')!;
+    const door = () => bus.receive(RECEVEUR_MESSAGES.door, {});
+    // Moving: refused; parked at the start (next to the side door): out, in the world
+    bus.step(0.1, 8, 20);
+    expect(door()).toMatchObject({ payload: { reason: 'busMoving' } });
+    bus.step(0.1, 0, 20);
+    expect(door()).toBeUndefined();
+    expect(me.outside).toBe(true);
+    expect(bus.receive(RECEVEUR_MESSAGES.collectFare, collect('x'))).toMatchObject({
+      payload: { reason: 'outside' },
+    });
+    // Back in at the door
+    expect(door()).toBeUndefined();
+    expect(me.outside).toBe(false);
+    // Out again, then the bus drives off: back aboard after leftBehindSeconds
+    door();
+    bus.step(receveur.door.leftBehindSeconds / 2, 8, 20);
+    expect(me.outside).toBe(true);
+    bus.step(receveur.door.leftBehindSeconds / 2 + 0.01, 8, 20);
+    expect(me.outside).toBe(false);
+  });
 });

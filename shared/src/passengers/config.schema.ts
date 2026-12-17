@@ -31,11 +31,8 @@ export const passengersConfigSchema = z.strictObject({
       .describe('People waiting at each stop when a run starts: [min, max], both included.'),
   }),
   visuals: z.strictObject({
-    personHeight: meters('Height of a waiting person.'),
-    personRadius: meters('Radius of a waiting person.'),
     personSpacing: meters('Gap between two people in the queue at a stop.'),
     lingerSeconds: seconds('How long people who got off stay visible at the stop.'),
-    personColors: z.array(color).min(1).describe('Clothes colors, picked per passenger.'),
     signHeight: meters('Height of the stop sign post.'),
     postWidth: meters('Width of the stop sign post.'),
     plateWidth: meters('Width of the sign plate.'),
@@ -55,19 +52,78 @@ export const passengersConfigSchema = z.strictObject({
     ringLift: meters('Height of the circle above the road (no flicker with the asphalt).'),
     ringSegments: z.number().int().min(8).describe('Smoothness of the circle.'),
   }),
-  riders: z
+  people: z
     .strictObject({
-      standingHeightMeters: positive.max(2.5),
-      seatedHeightMeters: positive
-        .max(2)
-        .describe('From the seat to the top of the head. Unit: meters.'),
-      radiusMeters: positive.max(0.6),
-      unpaidColor: color,
-      paidColor: color,
+      body: z
+        .strictObject({
+          hipHeight: positive.max(1.5).describe('From the ground to the hips. Unit: meters.'),
+          shoulderHeight: positive
+            .max(2)
+            .describe('From the ground to the shoulders. Unit: meters.'),
+          neckMeters: positive.max(0.3),
+          headMeters: positive.max(0.5).describe('Size of the head (a cube). Unit: meters.'),
+          shoulderWidth: positive.max(1),
+          waistWidth: positive.max(1),
+          torsoDepth: positive.max(0.6),
+          legWidth: positive.max(0.4),
+          armWidth: positive.max(0.3),
+          armLength: positive
+            .max(1.2)
+            .describe('From the shoulder to the fingertips. Unit: meters.'),
+          handMeters: positive.max(0.3),
+          shoeHeight: positive.max(0.2),
+          footLength: positive.max(0.5),
+          hairMeters: positive
+            .max(0.1)
+            .describe('Thickness of the hair on the head. Unit: meters.'),
+          thighLength: positive
+            .max(0.8)
+            .describe('Seated: from the seat back edge to the knee. Unit: meters.'),
+          seatToFloor: positive
+            .max(0.8)
+            .describe('Seated: from the seat surface down to the soles. Unit: meters.'),
+        })
+        .describe('Sizes of a passenger, standing on the ground (seated uses the same parts).'),
+      heightVariation: z
+        .tuple([positive.max(1.5), positive.max(1.5)])
+        .refine(([min, max]) => min <= max, 'min must not exceed max')
+        .describe('Each person is scaled by a factor in [min, max], picked from their id.'),
+      skinColors: z.array(color).min(1),
+      shirtColors: z.array(color).min(1).describe('Shirt colors, picked per passenger.'),
+      pantsColors: z
+        .array(color)
+        .min(1)
+        .describe('Trousers and skirt colors, picked per passenger.'),
+      hairColor: color,
+      shoesColor: color,
+      shading: z
+        .number()
+        .min(0)
+        .max(1)
+        .describe(
+          'How dark the side away from the light gets (0: flat colors). People are unlit (cheap, readable in a dark bus) with this fixed shading.',
+        ),
+      swayMeters: z
+        .number()
+        .min(0)
+        .max(0.2)
+        .describe('Idle sway of the head from side to side (breathing, balancing). Unit: meters.'),
+      swayRadiansPerSecond: positive.max(20).describe('Speed of the idle sway.'),
     })
     .describe(
-      'Stand-in figures for riders, drawn on their seat or standing place in every bus, for every player (until characters exist).',
+      'Low-poly stand-in people (boxes), until character models exist: riders in every bus and people at stops. One draw call per pose, looks picked from each passenger id.',
     ),
+  riders: z
+    .strictObject({
+      unpaidMarker: z
+        .strictObject({
+          color,
+          sizeMeters: positive.max(0.5),
+          aboveHeadMeters: positive.max(1),
+        })
+        .describe('Marker over riders who have not paid, shown only to the receveur of their bus.'),
+    })
+    .describe('Riders drawn on their seat or standing place in every bus, for every player.'),
   cabin: z
     .strictObject({
       seatWidthMeters: positive.max(1),

@@ -36,9 +36,9 @@ export interface SyncedRiders {
 export function createSyncedRiders(
   scene: Scene,
   events: EventBus,
-  cfg: Pick<PassengersConfig, 'riders' | 'cabin'>,
+  cfg: Pick<PassengersConfig, 'people' | 'riders' | 'cabin'>,
 ): SyncedRiders {
-  const drawing = createBusRiders(scene, cfg.riders);
+  const drawing = createBusRiders(scene, cfg);
   const cabins = createBusCabins(scene, cfg.cabin, vehicleInterior, vehicleGround);
   const cabinBuses: (CabinBus & { vehicleId: string; pose: PoseFields })[] = [];
   setDrawnRiders(drawing);

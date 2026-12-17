@@ -118,7 +118,7 @@ const scenery = defineClientModule({
     const me = fake.state.receveurs.get(BUS_ID)!;
     status.textContent = [
       `Riders: ${riders.length} (${riders.filter((r) => r.paid).length} paid)`,
-      `Receveur (server): x ${me.x.toFixed(2)} z ${me.z.toFixed(2)} ${me.firstPerson ? 'first person' : 'outside'}`,
+      `Receveur (server): ${me.outside ? 'stepped out, world' : 'aboard, bus'} x ${me.x.toFixed(2)} z ${me.z.toFixed(2)}, ${me.firstPerson ? 'first person' : 'outside camera'}`,
       `Last answer: ${lastReply || '—'}`,
     ].join('\n');
   },

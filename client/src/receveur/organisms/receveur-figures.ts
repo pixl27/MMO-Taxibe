@@ -1,25 +1,22 @@
-// Organism: every receveur drawn standing in their bus, from the synced `receveurs` entries and
-// the buses' rendered poses. Stand-in figures (a capsule, until characters exist), all in one
-// instanced mesh: one draw call whatever the number of buses (it grows when more are needed).
+// Organism: every receveur drawn in their bus (or beside it, stepped out), from the synced
+// `receveurs` entries and the buses' rendered poses, as the passengers' stand-in people (one
+// instanced mesh: one draw call whatever the number of buses), each in the receveur's shirt
+// (receveur.json figure) with skin and trousers from their session id.
+import { Quaternion, Vector3, type Scene } from 'three';
+import type { PassengersConfig, PoseFields, ReceveurConfig } from '@taxibe/shared';
 import {
-  CapsuleGeometry,
-  Color,
-  InstancedMesh,
-  Matrix4,
-  MeshLambertMaterial,
-  Quaternion,
-  Vector3,
-  type Scene,
-} from 'three';
-import type { PoseFields, ReceveurConfig } from '@taxibe/shared';
-import { busPointToWorld, busRotation } from '../../passengers/index.ts';
+  busPointToWorld,
+  busRotation,
+  createPeopleMesh,
+  personLook,
+  type PersonLook,
+} from '../../passengers/index.ts';
 
 const UP = new Vector3(0, 1, 0);
-const CAPSULE_SEGMENTS = 4;
-const CAPSULE_RADIAL_SEGMENTS = 8;
 const FIRST_CAPACITY = 8;
 
 export interface FigurePlace {
+  readonly sessionId: string;
   readonly bus: PoseFields;
   readonly x: number;
   /** Floor height in the bus's body frame. */
@@ -36,57 +33,32 @@ export interface ReceveurFigures {
 
 export function createReceveurFigures(
   scene: Scene,
+  people: PassengersConfig['people'],
   figure: ReceveurConfig['figure'],
 ): ReceveurFigures {
-  const radius = figure.radiusMeters;
-  const geometry = new CapsuleGeometry(
-    radius,
-    Math.max(0, figure.heightMeters - radius * 2),
-    CAPSULE_SEGMENTS,
-    CAPSULE_RADIAL_SEGMENTS,
-  );
-  // The capsule is centred on its origin: lift it so its feet are on the floor
-  geometry.translate(0, figure.heightMeters / 2, 0);
-  const material = new MeshLambertMaterial({ color: new Color(figure.color) });
-  const build = (capacity: number): InstancedMesh => {
-    const built = new InstancedMesh(geometry, material, capacity);
-    built.name = 'ReceveurFigures';
-    built.castShadow = true;
-    built.frustumCulled = false;
-    built.count = 0;
-    scene.add(built);
-    return built;
+  const mesh = createPeopleMesh(scene, people, 'standing', 'ReceveurFigures', FIRST_CAPACITY);
+  const looks = new Map<string, PersonLook>();
+  const lookOf = (sessionId: string): PersonLook => {
+    let look = looks.get(sessionId);
+    if (!look)
+      looks.set(sessionId, (look = { ...personLook(sessionId, people), shirt: figure.shirtColor }));
+    return look;
   };
-  let mesh = build(FIRST_CAPACITY);
-
-  const matrix = new Matrix4();
   const position = new Vector3();
   const rotation = new Quaternion();
   const facing = new Quaternion();
-  const scale = new Vector3(1, 1, 1);
 
   return {
     update(places) {
-      if (places.length > mesh.instanceMatrix.count) {
-        scene.remove(mesh);
-        mesh.dispose();
-        mesh = build(places.length * 2);
-      }
-      const count = places.length;
-      for (let i = 0; i < count; i++) {
+      mesh.reserve(places.length);
+      for (let i = 0; i < places.length; i++) {
         const place = places[i]!;
         busPointToWorld(place.bus, place.x, place.floorY, place.z, rotation, position);
         busRotation(place.bus, rotation).multiply(facing.setFromAxisAngle(UP, place.yaw));
-        mesh.setMatrixAt(i, matrix.compose(position, rotation, scale));
+        mesh.set(i, position, rotation, lookOf(place.sessionId));
       }
-      mesh.count = count;
-      mesh.instanceMatrix.needsUpdate = true;
+      mesh.show(places.length);
     },
-    dispose() {
-      scene.remove(mesh);
-      mesh.dispose();
-      geometry.dispose();
-      material.dispose();
-    },
+    dispose: () => mesh.dispose(),
   };
 }

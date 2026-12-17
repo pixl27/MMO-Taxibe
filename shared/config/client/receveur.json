@@ -6,10 +6,18 @@
   "maxCollectsPerSecond": 4,
   "poseSendsPerSecond": 8,
   "pitchLimitRadians": 1.3,
+  "door": {
+    "key": "KeyE",
+    "reachMeters": 1.2,
+    "stoppedSpeedMetersPerSecond": 0.5,
+    "catchSpeedMetersPerSecond": 2.5,
+    "speedSlackMetersPerSecond": 0.5,
+    "outsideMeters": 0.6,
+    "leashMeters": 12,
+    "leftBehindSeconds": 6
+  },
   "figure": {
-    "heightMeters": 1.65,
-    "radiusMeters": 0.22,
-    "color": "#e0a040"
+    "shirtColor": "#e0a040"
   },
   "outline": {
     "thicknessMeters": 0.04,

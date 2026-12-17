@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { Color, InstancedMesh, Raycaster, Scene, Vector3 } from 'three';
+import { InstancedMesh, Raycaster, Scene, Vector3 } from 'three';
 import passengersJson from '../../../../shared/config/client/passengers.json' with { type: 'json' };
 import type { PassengersConfig } from '@taxibe/shared';
 import type { RiderPlace } from '../molecules/rider-places.ts';
 import { createBusRiders } from './bus-riders.ts';
 
-const cfg = (passengersJson as PassengersConfig).riders;
+const cfg = passengersJson as PassengersConfig;
 const OUTLINE_METERS = 0.04;
 const bus = { x: 0, y: 0, z: 0, qx: 0, qy: 0, qz: 0, qw: 1 };
 const rider = (paid: boolean, i: number, busId = 'bus-a'): RiderPlace => ({
@@ -19,30 +19,33 @@ const rider = (paid: boolean, i: number, busId = 'bus-a'): RiderPlace => ({
   seated: true,
   paid,
 });
-const mesh = (scene: Scene): InstancedMesh => scene.getObjectByName('Riders') as InstancedMesh;
-const colorAt = (scene: Scene, i: number): string => {
-  const c = new Color();
-  mesh(scene).getColorAt(i, c);
-  return `#${c.getHexString()}`;
-};
+const named = (scene: Scene, name: string): InstancedMesh =>
+  scene.getObjectByName(name) as InstancedMesh;
 
 describe('bus riders', () => {
-  it('has its color buffer before the first frame, so the renderer builds it with colors', () => {
-    // Regression: the WebGPU renderer built the material without per-rider colors (all white)
-    const scene = new Scene();
-    createBusRiders(scene, cfg);
-    expect(mesh(scene).instanceColor).not.toBeNull();
-  });
-
-  it('colors riders by paid or unpaid, also after growing past its first size', () => {
+  it('draws seated and standing riders apart, also after growing past its first size', () => {
     const scene = new Scene();
     const riders = createBusRiders(scene, cfg);
-    const many = Array.from({ length: 80 }, (_, i) => rider(i % 2 === 1, i));
+    const many = Array.from({ length: 80 }, (_, i) => ({ ...rider(false, i), seated: i < 50 }));
     riders.update(many, many.length);
-    expect(mesh(scene).instanceColor).not.toBeNull();
-    expect(mesh(scene).count).toBe(80);
-    expect(colorAt(scene, 0)).toBe(cfg.unpaidColor);
-    expect(colorAt(scene, 1)).toBe(cfg.paidColor);
+    expect(named(scene, 'SeatedRiders').count).toBe(50);
+    expect(named(scene, 'Riders').count).toBe(30);
+    riders.update([], 0);
+    expect(named(scene, 'SeatedRiders').count).toBe(0);
+  });
+
+  it("marks the unpaid riders of the receveur's bus only", () => {
+    const scene = new Scene();
+    const riders = createBusRiders(scene, cfg);
+    const places = [rider(false, 0), rider(true, 1), rider(false, 2, 'bus-b')];
+    riders.update(places, 3);
+    expect(named(scene, 'UnpaidMarkers').count).toBe(0);
+    riders.markUnpaid('bus-a');
+    riders.update(places, 3);
+    expect(named(scene, 'UnpaidMarkers').count).toBe(1);
+    riders.markUnpaid(undefined);
+    riders.update(places, 3);
+    expect(named(scene, 'UnpaidMarkers').count).toBe(0);
   });
 
   it('still picks the riders after their bus has driven on', () => {

@@ -286,10 +286,10 @@ const content = [
     '**Collecting each fare by hand** and **giving correct change**. Fares are never collected automatically: a passenger the receveur forgets rides for free.',
   ]),
   p(
-    'The receveur plays in the 3D world, not in a menu. Like the driver, they have a camera outside the bus and a **first-person** view. In first person they walk freely inside the bus while it drives, and can step out at stops to call and pack passengers. To collect a fare they point at a passenger, who gets an outline, and click; on phones they tap the passenger. The server checks that the receveur is close enough and the passenger has not paid. Calling, choosing, packing and giving change come in later phases.',
+    'The receveur plays in the 3D world, not in a menu. Like the driver, they have a camera outside the bus and a **first-person** view. In first person they walk freely inside the bus while it drives, and can step out through a door when the bus is stopped, and back in at the door, even while it pulls away. A receveur left behind by the bus, or wandering off, is put back aboard after a few seconds. To collect a fare they point at a passenger, who gets an outline, and click; on phones they tap the passenger. The server checks that the receveur is close enough and the passenger has not paid. Calling, choosing, packing and giving change come in later phases.',
   ),
   p(
-    '**Bus interiors are data:** each vehicle type has a walkable floor, doors, and seat and standing spots, made with the bus interior editor. Their number is the capacity: the server boards riders up to it. Riders take a spot when they board and are drawn there for every player, seen through the windows. Until interior art exists, each cabin is drawn from the same data: a seat at each seat place and the walkable floor.',
+    '**Bus interiors are data:** each vehicle type has a walkable floor, doors, and seat and standing spots, made with the bus interior editor. Their number is the capacity: the server boards riders up to it. Riders take a spot when they board and are drawn there for every player, seen through the windows. Until interior art exists, each cabin is drawn from the same data: a seat at each seat place and the walkable floor. Until character models exist, passengers are simple low-poly people whose clothes and skin come from their id, with a gentle idle sway; only the receveur sees a marker over riders who have not paid.',
   ),
   h2('2.5 Crew pairing'),
   ...bl([

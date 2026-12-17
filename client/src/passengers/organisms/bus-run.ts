@@ -66,7 +66,7 @@ export function createBusRun(o: BusRunOptions): BusRun {
   const signs = createStopSigns(route.stops, cfg.visuals, o.groundY, o.scene);
   // People of one run and those still standing where they got off from the run before
   const maxPeople = 2 * route.stops.length * run.waitingPerStop[1];
-  const crowd = createCrowd(route.stops, cfg.visuals, o.groundY, maxPeople, o.scene);
+  const crowd = createCrowd(route.stops, cfg, o.groundY, maxPeople, o.scene);
 
   const guide = createGuide(route, cfg, o.roadY, o.scene);
   let assigned = o.assigned;
