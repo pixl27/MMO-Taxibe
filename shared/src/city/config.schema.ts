@@ -56,8 +56,10 @@ export const cityConfigSchema = z.strictObject({
       signInset: meters('Stop sign distance from the kerb, on the sidewalk.'),
     }),
     places: z
-      .strictObject({ coopHouse: place, garage: place })
-      .describe('Buildings the bus drives up to: the cooperative house (M17), the garage.'),
+      .strictObject({ coopHouse: place, garage: place, fuelStation: place })
+      .describe(
+        'Buildings the bus drives up to: the cooperative house (M17), the garage, the fuel station (M10).',
+      ),
     speedRoad: z
       .strictObject({
         block: z

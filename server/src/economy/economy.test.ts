@@ -37,7 +37,6 @@ const TEST_TIMEOUT_MS = 20_000;
 const SERVICE_MS = 50 * 60 * 1000;
 const config: EconomyConfig = {
   versementAriary: 10_000,
-  fuel: { pricePerLiterAriary: 5_000, litersPer100Km: 10 },
   maxCountedSpeedMetersPerSecond: 60,
 };
 
@@ -116,6 +115,7 @@ describe('economy', () => {
     economy.addCrew(bus, koto);
     for (let k = 0; k < 30; k++) await economy.earnFare(bus, 600, `p${k}`);
     economy.addDistance(bus, 10_000);
+    await economy.buyFuel(bus, 5_000, 'pump');
 
     await economy.settle(1);
     // 18,000 earned - 5,000 fuel - 10,000 versement = 3,000, 1,500 each
@@ -165,6 +165,7 @@ describe('economy', () => {
     events.on(daySettled, (e) => settled.push(e));
     economy.addCrew(bus, rabe);
     economy.addDistance(bus, 2_000);
+    await economy.buyFuel(bus, 1_000, 'pump');
     await economy.settle(1);
     expect(settled).toEqual([
       expect.objectContaining({ fuel: 1_000, versement: 0, share: -1_000 }),
@@ -280,6 +281,6 @@ describe('economy ledger order', () => {
     void economy.earnFare(bus, 600, 'next');
     await economy.idle();
     const kinds = (await ledger.entries(bus)).map((e) => `${e.day}:${e.kind}`).slice(29);
-    expect(kinds).toEqual(['1:fare', '1:fuel', '1:versement', '1:crewShare', '2:fare']);
+    expect(kinds).toEqual(['1:fare', '1:versement', '1:crewShare', '2:fare']);
   });
 });

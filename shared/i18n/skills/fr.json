@@ -1,0 +1,410 @@
+{
+  "roles": {
+    "driver": "Chauffeur",
+    "receveur": "Receveur",
+    "cooperative": "Coopérative"
+  },
+  "families": {
+    "control": "Maîtrise du véhicule",
+    "route": "Trajet",
+    "mechanical": "Mécanique et ressources",
+    "fare": "Encaissement",
+    "passenger": "Passagers",
+    "demand": "Quartier et demande",
+    "team": "Équipe",
+    "operations": "Opérations",
+    "reputation": "Réputation"
+  },
+  "tiers": {
+    "1": "Base",
+    "2": "Intermédiaire",
+    "3": "Avancé"
+  },
+  "levels": {
+    "1": "Formé",
+    "2": "Expérimenté",
+    "3": "Maître"
+  },
+  "stats": {
+    "fuelSaving": "−{value} % carburant",
+    "tireSaving": "−{value} % usure des pneus",
+    "brakeSaving": "−{value} % usure des freins",
+    "wearSaving": "−{value} % usure du véhicule",
+    "heatSaving": "−{value} % chauffe moteur",
+    "collisionPenalty": "−{value} % pénalités de collision",
+    "incidentPenalty": "−{value} % pénalités d'incident",
+    "boardingTime": "−{value} % temps de montée",
+    "fareTime": "−{value} % temps d'encaissement",
+    "income": "+{value} % recettes",
+    "teamDowntime": "−{value} % temps mort d'équipe",
+    "passengerComfort": "+{value} % confort des passagers",
+    "reputationGain": "+{value} % réputation gagnée",
+    "hazardWarningSeconds": "Dangers annoncés {value} s plus tôt",
+    "breakdownWarningSeconds": "Pannes annoncées {value} s plus tôt",
+    "routeInformation": "Infos de trajet niveau {value}",
+    "demandInformation": "Infos de demande niveau {value}",
+    "maintenanceWarning": "Alertes d'entretien niveau {value}"
+  },
+  "list": {
+    "driver-defensive-driving": {
+      "name": "Conduite défensive",
+      "effect": "Moins de pénalités de collision et de conduite brusque",
+      "challenge": "Finir 3 tronçons de ligne sans collision grave"
+    },
+    "driver-smooth-operator": {
+      "name": "Conduite souple",
+      "effect": "Moins de carburant et de pneus gaspillés",
+      "challenge": "Rouler 3 km sans accélération ni freinage brusque"
+    },
+    "driver-progressive-throttle": {
+      "name": "Accélérateur progressif",
+      "effect": "Moins de patinage et de secousses au départ",
+      "challenge": "Réussir 10 départs en douceur"
+    },
+    "driver-braking-discipline": {
+      "name": "Freinage maîtrisé",
+      "effect": "Moins d'usure des freins et de passagers bousculés",
+      "challenge": "Réussir 20 freinages contrôlés"
+    },
+    "driver-hill-start-control": {
+      "name": "Démarrage en côte",
+      "effect": "Évite de reculer dans les pentes",
+      "challenge": "Repartir 5 fois d'un arrêt en montée"
+    },
+    "driver-precision-parking": {
+      "name": "Arrêt précis",
+      "effect": "Meilleure place aux arrêts et dans les endroits serrés",
+      "challenge": "S'arrêter correctement à 15 arrêts prévus"
+    },
+    "driver-load-stability": {
+      "name": "Stabilité en charge",
+      "effect": "Moins d'inconfort quand le taxi-be est plein",
+      "challenge": "Transporter des charges pleines sans conduite brusque"
+    },
+    "driver-emergency-braking": {
+      "name": "Freinage d'urgence",
+      "effect": "Meilleure reprise après un danger soudain",
+      "challenge": "Réussir un exercice d'urgence"
+    },
+    "driver-night-operations": {
+      "name": "Service de nuit",
+      "effect": "Dangers plus visibles et trajet plus sûr la nuit",
+      "challenge": "Finir 5 trajets de nuit"
+    },
+    "driver-rain-driving": {
+      "name": "Conduite sous la pluie",
+      "effect": "Moins de pénalités de tenue de route sur sol mouillé",
+      "challenge": "Finir 3 trajets sous la pluie"
+    },
+    "driver-dust-rough-road": {
+      "name": "Pistes et mauvaises routes",
+      "effect": "Moins d'usure du véhicule sur les routes abîmées",
+      "challenge": "Finir 3 trajets sur mauvaise route"
+    },
+    "driver-heat-management": {
+      "name": "Gestion de la chaleur",
+      "effect": "Moins de stress moteur par temps chaud",
+      "challenge": "Finir 3 trajets par forte chaleur"
+    },
+    "driver-route-memory": {
+      "name": "Mémoire du trajet",
+      "effect": "Arrêts et événements du trajet annoncés plus tôt",
+      "challenge": "Finir 10 trajets dans le bon ordre d'arrêts"
+    },
+    "driver-traffic-sense": {
+      "name": "Sens du trafic",
+      "effect": "Alertes plus tôt sur les bouchons et retards",
+      "challenge": "Finir 5 trajets dans les embouteillages"
+    },
+    "driver-alternate-routes": {
+      "name": "Itinéraires bis",
+      "effect": "Propose d'autres chemins, pas forcément plus rapides",
+      "challenge": "Réussir 3 trajets perturbés"
+    },
+    "driver-hazard-reading": {
+      "name": "Lecture des dangers",
+      "effect": "Nids-de-poule, barrages et dangers signalés plus tôt",
+      "challenge": "Repérer et éviter 10 dangers"
+    },
+    "driver-stop-timing": {
+      "name": "Horaires d'arrêt",
+      "effect": "Meilleure prévision d'arrivée et alerte de retard",
+      "challenge": "Arriver à l'heure à 15 arrêts"
+    },
+    "driver-mechanical-sense": {
+      "name": "Sens mécanique",
+      "effect": "Alertes de panne plus tôt",
+      "challenge": "Réagir correctement à 3 alertes du véhicule"
+    },
+    "driver-preventive-maintenance": {
+      "name": "Entretien préventif",
+      "effect": "Moins d'usure accumulée avec le temps",
+      "challenge": "Finir 5 trajets en surveillant l'entretien"
+    },
+    "driver-breakdown-response": {
+      "name": "Réaction aux pannes",
+      "effect": "Moins de temps perdu après une panne",
+      "challenge": "Repartir après 2 pannes"
+    },
+    "driver-fuel-planner": {
+      "name": "Plan carburant",
+      "effect": "Meilleure prévision de la consommation",
+      "challenge": "Finir un trajet sous l'objectif de carburant"
+    },
+    "driver-tire-preservation": {
+      "name": "Préservation des pneus",
+      "effect": "Moins d'usure des pneus en conduite brusque",
+      "challenge": "Finir 3 trajets sans grosse usure des pneus"
+    },
+    "driver-cooling-awareness": {
+      "name": "Surveillance du refroidissement",
+      "effect": "Moins de surchauffe en conduite longue",
+      "challenge": "Finir un long trajet sans surchauffe"
+    },
+    "driver-passenger-care": {
+      "name": "Soin des passagers",
+      "effect": "Plus de confort, de pourboires et moins de plaintes",
+      "challenge": "Transporter 20 passagers bien installés"
+    },
+    "receveur-fare-focus": {
+      "name": "Concentration sur les tickets",
+      "effect": "Un peu moins de temps pour encaisser",
+      "challenge": "Encaisser 30 tickets sans erreur"
+    },
+    "receveur-quick-count": {
+      "name": "Calcul rapide",
+      "effect": "Moins d'erreurs de compte et de monnaie",
+      "challenge": "Faire 20 tournées d'encaissement sans erreur"
+    },
+    "receveur-exact-change": {
+      "name": "Monnaie exacte",
+      "effect": "Meilleur rendu de monnaie, moins d'attente",
+      "challenge": "Servir 15 passagers qui ont besoin de monnaie"
+    },
+    "receveur-digital-fare-flow": {
+      "name": "Paiement mobile",
+      "effect": "Meilleure gestion des paiements numériques",
+      "challenge": "Faire 10 paiements numériques"
+    },
+    "receveur-fare-dispute-handling": {
+      "name": "Litiges de tarif",
+      "effect": "Moins de pénalités en cas de désaccord sur le prix",
+      "challenge": "Régler 5 litiges de tarif"
+    },
+    "receveur-rush-collection": {
+      "name": "Encaissement en rush",
+      "effect": "Encaissement plus rapide quand c'est bondé",
+      "challenge": "Encaisser pendant 3 heures de pointe"
+    },
+    "receveur-crowd-management": {
+      "name": "Gestion de la foule",
+      "effect": "Montée moins confuse quand c'est plein",
+      "challenge": "Remplir le véhicule à l'heure de pointe"
+    },
+    "receveur-conflict-resolution": {
+      "name": "Résolution des conflits",
+      "effect": "Moins de pénalités pour les disputes entre passagers",
+      "challenge": "Régler 3 conflits de passagers"
+    },
+    "receveur-calm-communication": {
+      "name": "Parole calme",
+      "effect": "Passagers plus patients pendant les retards",
+      "challenge": "Finir 3 trajets en retard sans grosse plainte"
+    },
+    "receveur-group-boarding": {
+      "name": "Montée des groupes",
+      "effect": "Meilleur ordre pour les familles et les groupes",
+      "challenge": "Gérer 5 arrêts de groupes"
+    },
+    "receveur-accessibility-assistance": {
+      "name": "Aide à l'accessibilité",
+      "effect": "Meilleure aide aux personnes âgées ou handicapées",
+      "challenge": "Aider à 5 arrêts d'accessibilité"
+    },
+    "receveur-safety-awareness": {
+      "name": "Vigilance sécurité",
+      "effect": "Alerte plus tôt quand une montée est dangereuse",
+      "challenge": "Empêcher 3 montées dangereuses"
+    },
+    "receveur-local-knowledge": {
+      "name": "Connaissance du quartier",
+      "effect": "Repère mieux où sont les passagers",
+      "challenge": "Trouver 10 endroits très demandés"
+    },
+    "receveur-stop-prediction": {
+      "name": "Prévision des arrêts",
+      "effect": "Signale les arrêts où il y aura du monde",
+      "challenge": "Prévoir correctement 10 arrêts chargés"
+    },
+    "receveur-landmark-navigation": {
+      "name": "Repères du quartier",
+      "effect": "Mieux guider le chauffeur avec des repères",
+      "challenge": "Finir 5 trajets guidés par des repères"
+    },
+    "receveur-weather-awareness": {
+      "name": "Lecture de la météo",
+      "effect": "Prévoit comment le temps change la demande",
+      "challenge": "Finir 3 services touchés par la météo"
+    },
+    "receveur-rush-demand-reading": {
+      "name": "Lecture des heures de pointe",
+      "effect": "Meilleurs conseils d'arrêt aux heures de pointe",
+      "challenge": "Finir 3 services en heure de pointe"
+    },
+    "receveur-neighborhood-trust": {
+      "name": "Confiance du quartier",
+      "effect": "Les passagers d'un quartier coopèrent peu à peu mieux",
+      "challenge": "Gagner la confiance d'un quartier par le service"
+    },
+    "receveur-line-coordination": {
+      "name": "Coordination de ligne",
+      "effect": "Meilleure communication des arrêts avec le chauffeur",
+      "challenge": "Finir 5 trajets synchronisés"
+    },
+    "receveur-driver-sync": {
+      "name": "Synchro chauffeur",
+      "effect": "Un peu moins d'attente à la montée pour l'équipe",
+      "challenge": "Faire 10 arrêts partagés efficaces"
+    },
+    "receveur-dispatch-relay": {
+      "name": "Relais d'infos",
+      "effect": "Partage les infos de trajet et de demande avec l'équipe",
+      "challenge": "Transmettre 10 infos utiles"
+    },
+    "receveur-emergency-contact": {
+      "name": "Contact d'urgence",
+      "effect": "Meilleure communication pendant les urgences",
+      "challenge": "Participer à 2 interventions d'urgence"
+    },
+    "receveur-reputation-care": {
+      "name": "Soin de la réputation",
+      "effect": "Moins de petites plaintes avec le temps",
+      "challenge": "Garder un bon service sur plusieurs trajets"
+    },
+    "receveur-team-morale": {
+      "name": "Moral d'équipe",
+      "effect": "Petit bonus de stabilité pendant les services durs",
+      "challenge": "Finir des services durs sans abandonner"
+    },
+    "coop-dispatch-awareness": {
+      "name": "Vision du dispatch",
+      "effect": "Infos de trajet et de demande partagées",
+      "challenge": "La coopérative finit 10 trajets partagés"
+    },
+    "coop-shared-logistics": {
+      "name": "Logistique partagée",
+      "effect": "Moins de petits retards quand les rôles se coordonnent",
+      "challenge": "Réussir 5 services synchronisés"
+    },
+    "coop-line-discipline": {
+      "name": "Discipline de ligne",
+      "effect": "Moins de pénalités pour de petits écarts d'horaire",
+      "challenge": "Finir un service prévu à l'heure"
+    },
+    "coop-crisis-handling": {
+      "name": "Gestion de crise",
+      "effect": "Moins de pénalités pendant les perturbations",
+      "challenge": "Réussir 2 perturbations"
+    },
+    "coop-fleet-rotation": {
+      "name": "Rotation de flotte",
+      "effect": "Véhicules plus disponibles dans la coopérative",
+      "challenge": "Faire tourner les véhicules entre les services"
+    },
+    "coop-shift-planning": {
+      "name": "Planning des services",
+      "effect": "Meilleure couverture, moins de temps mort",
+      "challenge": "Tenir un service complet stable"
+    },
+    "coop-breakdown-network": {
+      "name": "Réseau de dépannage",
+      "effect": "La coopérative répond plus vite aux pannes",
+      "challenge": "Aider la panne d'un autre joueur"
+    },
+    "coop-roadside-support": {
+      "name": "Assistance routière",
+      "effect": "Meilleure reprise quand un véhicule de l'équipe est bloqué",
+      "challenge": "Faire 3 assistances routières"
+    },
+    "coop-demand-forecasting": {
+      "name": "Prévision de la demande",
+      "effect": "Meilleure estimation de la demande à venir",
+      "challenge": "Prévoir juste la demande plusieurs fois"
+    },
+    "coop-fuel-consortium": {
+      "name": "Groupement carburant",
+      "effect": "Moins de carburant gaspillé par la coopérative",
+      "challenge": "Finir des services partagés économes"
+    },
+    "coop-maintenance-sharing": {
+      "name": "Entretien partagé",
+      "effect": "Alertes d'entretien partagées dans la coopérative",
+      "challenge": "Entretenir plusieurs véhicules dans le temps"
+    },
+    "coop-parts-network": {
+      "name": "Réseau de pièces",
+      "effect": "Moins de temps perdu grâce aux pièces partagées",
+      "challenge": "Réparer avec des ressources partagées"
+    },
+    "coop-neighborhood-trust": {
+      "name": "Confiance des quartiers",
+      "effect": "Les passagers des quartiers servis coopèrent mieux",
+      "challenge": "Garder une bonne réputation dans un quartier"
+    },
+    "coop-community-presence": {
+      "name": "Présence locale",
+      "effect": "La coopérative est mieux connue dans le quartier",
+      "challenge": "Finir des événements pour la communauté"
+    },
+    "coop-service-reliability": {
+      "name": "Service fiable",
+      "effect": "Plaintes moins graves en cas de retard",
+      "challenge": "Garder un service fiable dans le temps"
+    },
+    "coop-cooperative-brand": {
+      "name": "Image de la coopérative",
+      "effect": "Mieux reconnue, plus d'occasions de lignes",
+      "challenge": "Bâtir la réputation de la coopérative"
+    },
+    "coop-conflict-de-escalation": {
+      "name": "Apaisement des conflits",
+      "effect": "Moins de pénalités pour les disputes d'équipe ou de passagers",
+      "challenge": "Régler plusieurs disputes"
+    },
+    "coop-passenger-loyalty": {
+      "name": "Fidélité des passagers",
+      "effect": "Les habitués reviennent plus souvent",
+      "challenge": "Servir des passagers habitués"
+    },
+    "coop-fair-fare-policy": {
+      "name": "Tarifs justes",
+      "effect": "Moins de litiges, plus de confiance",
+      "challenge": "Garder des tarifs justes"
+    },
+    "coop-cultural-knowledge": {
+      "name": "Culture locale",
+      "effect": "Meilleurs échanges avec les passagers de chaque quartier",
+      "challenge": "Servir plusieurs quartiers avec respect"
+    },
+    "coop-line-mastery": {
+      "name": "Maîtrise de la ligne",
+      "effect": "Meilleur rendement de la ligne pour toute la coopérative",
+      "challenge": "Faire souvent le service d'une même ligne"
+    },
+    "coop-stop-optimization": {
+      "name": "Ordre des arrêts",
+      "effect": "Propose un meilleur ordre d'arrêts selon la demande",
+      "challenge": "Optimiser plusieurs trajets"
+    },
+    "coop-timed-service-planning": {
+      "name": "Horaires planifiés",
+      "effect": "Meilleure planification des départs et arrivées",
+      "challenge": "Réussir des services à l'heure"
+    },
+    "coop-event-awareness": {
+      "name": "Veille des événements",
+      "effect": "Alertes de demande autour des marchés, fêtes et heures de pointe",
+      "challenge": "Répondre juste à la demande d'un événement"
+    }
+  }
+}

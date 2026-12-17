@@ -1,6 +1,7 @@
-// Template: screen layout while driving. Gauge cluster bottom right (top centre on phones), money and clock, mission card and bus run panel top
-// right, the cooperative house panel in the middle, the minimap bottom left (bottom centre on
-// phones, between the steering and pedal buttons), connection status, the leave-seat button top left, the garage popup at its door, the full-screen garage (it hides the rest; a rider sees it without the shop while their driver is inside), touch controls on phones, keyboard help on PCs, the start box
+// Template: screen layout while driving. Gauge cluster bottom right (top centre on phones) with
+// the warning lights and wear gauges beside it, money and clock, mission card and bus run panel top
+// right, the cooperative house panel in the middle, the minimap bottom left, the Training Center (K, button top left) (bottom centre on
+// phones, between the steering and pedal buttons), connection status, the leave-seat button top left, the garage popup at its door, the fuel station popup, the full-screen garage with its repairs list (it hides the rest; a rider sees it without the shop while their driver is inside), touch controls on phones, keyboard help on PCs, the start box
 // (name, role, online / offline) and the bus list in the middle, loading screen over everything until the vehicle is
 // ready.
 import {
@@ -25,8 +26,11 @@ import { createLoadingOverlay } from '../organisms/loading-overlay.ts';
 import { createMinimap } from '../organisms/minimap.ts';
 import { createMissionCard } from '../organisms/mission-card.ts';
 import { createRunPanel } from '../organisms/run-panel.ts';
+import { createServicePanel } from '../organisms/service-panel.ts';
 import { createTouchControls } from '../organisms/touch-controls.ts';
+import { createTrainingCenter } from '../organisms/training-center.ts';
 import { createTravelDoor } from '../organisms/travel-door.ts';
+import { createVehicleLights } from '../organisms/vehicle-lights.ts';
 import { createWalletPanel } from '../organisms/wallet-panel.ts';
 
 export interface DrivingHudOptions {
@@ -50,6 +54,12 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
   layer.style.setProperty('--ui-margin', `${t.marginPx}px`);
 
   const dashboard = createDashboard(o.events, o.i18n, o.cfg.dashboard, o.touch);
+  const lights = createVehicleLights(o.events, o.i18n, o.touch);
+  const service = createServicePanel(o.events, o.i18n);
+  layer.style.setProperty(
+    '--dashboard-space',
+    `${o.touch ? o.cfg.dashboard.touchWidthPx : o.cfg.dashboard.widthPx}px`,
+  );
   const loading = createLoadingOverlay(o.assets, o.events, o.i18n);
   const runPanel = createRunPanel(o.events, o.i18n);
   const wallet = createWalletPanel(o.events, o.i18n);
@@ -58,6 +68,7 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
   const minimap = createMinimap(o.events, o.cfg.minimap, o.touch);
   const cityMap = createCityMap(o.events, o.i18n, o.cfg.map, o.cfg.minimap, o.touch);
   minimap.element.append(cityMap.button);
+  const training = createTrainingCenter(o.events, o.i18n, o.cfg.training, o.touch);
   layer.style.setProperty(
     '--minimap-space',
     `${o.touch ? 0 : o.cfg.minimap.sizePx + o.cfg.touch.marginPx}px`,
@@ -79,16 +90,19 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
     touch: o.touch,
     onLeave: () => garageDoor.leave(),
   });
+  garage.element.append(service.repairs);
   const connect = createConnectPanel(o.events, o.i18n, o.cfg.connect);
   const [startBox, connectionStatus] = connect.elements;
   const busList = createBusList(o.events, o.i18n);
   const [leaveSeat, busPanel] = busList.elements;
   const topLeft = el('div', 'ui-top-left');
-  topLeft.append(connectionStatus!, leaveSeat!);
+  topLeft.append(connectionStatus!, leaveSeat!, training.button);
   const topRight = el('div', 'ui-top-right');
   topRight.append(wallet.element, missionCard.element, runPanel.element);
   layer.append(
     dashboard.element,
+    lights.element,
+    service.station,
     topRight,
     topLeft,
     coopHouse.element,
@@ -104,6 +118,7 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
   }
   layer.append(
     cityMap.element,
+    training.element,
     garage.element,
     garageWatch.element,
     ...garageDoor.elements,
@@ -113,12 +128,15 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
   o.root.append(layer);
   return () => {
     dashboard.dispose();
+    lights.dispose();
+    service.dispose();
     runPanel.dispose();
     wallet.dispose();
     missionCard.dispose();
     coopHouse.dispose();
     minimap.dispose();
     cityMap.dispose();
+    training.dispose();
     offGarage();
     offWatched();
     garageWatch.dispose();

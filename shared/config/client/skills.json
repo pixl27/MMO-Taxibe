@@ -1,0 +1,24 @@
+{
+  "storageKey": "taxibe.skills.profile",
+  "slots": { "driver": 4, "receveur": 4, "cooperative": 2 },
+  "caps": {
+    "fuelSaving": 12,
+    "tireSaving": 12,
+    "brakeSaving": 12,
+    "wearSaving": 12,
+    "heatSaving": 12,
+    "collisionPenalty": 20,
+    "incidentPenalty": 20,
+    "boardingTime": 15,
+    "fareTime": 15,
+    "income": 15,
+    "teamDowntime": 15,
+    "passengerComfort": 15,
+    "reputationGain": 15,
+    "hazardWarningSeconds": 6,
+    "breakdownWarningSeconds": 10,
+    "routeInformation": 3,
+    "demandInformation": 3,
+    "maintenanceWarning": 3
+  }
+}

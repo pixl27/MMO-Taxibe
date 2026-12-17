@@ -1,6 +1,13 @@
-// Bus upkeep and shops (M10), server part: the parts shop at the garage. Payments go through the
+// Bus upkeep and shops (M10), server part: the parts shop at the garage and each van's
+// condition (fuel, tyres, brakes, engine heat). Payments go through the
 // economy (purchaseRequested).
-import { cityConfig, generateGridCity, type CarSetup, type VehicleSpec } from '@taxibe/shared';
+import {
+  cityConfig,
+  generateGridCity,
+  upkeepConfig,
+  type CarSetup,
+  type VehicleSpec,
+} from '@taxibe/shared';
 import { loadModuleData } from '@taxibe/shared/node';
 import { defineServerModule } from '../core/index.ts';
 import { worldFeatureRegistered } from '../networking/index.ts';
@@ -19,6 +26,7 @@ export default defineServerModule({
       context.logger.warn(`No parts for "${vehicle.id}" (shared/data/upkeep/): shop closed`);
       return;
     }
+    const layout = generateGridCity(city);
     context.events.emit(
       worldFeatureRegistered,
       createUpkeepFeature({
@@ -26,8 +34,14 @@ export default defineServerModule({
         vehicle,
         setup,
         garage: {
-          door: generateGridCity(city).places.garage.door,
+          door: layout.places.garage.door,
           radius: city.doors.enterRadius,
+        },
+        condition: context.config.get(upkeepConfig).condition,
+        station: {
+          door: layout.places.fuelStation.door,
+          radius: city.doors.enterRadius,
+          stopSpeedKmh: city.doors.stopSpeedKmh,
         },
       }),
     );

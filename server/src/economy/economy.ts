@@ -1,7 +1,7 @@
 // The economy of one server (M9): writes fares to the ledger as buses earn them, adds up the
-// distance each bus drives, remembers who crewed each bus today, and settles every bus at night:
-// fuel and versement from the bus, then what's left shared equally by its crew (design notes
-// 1.20). Ledger writes are queued one after another, so balances follow the ledger's order.
+// distance each bus drives and the fuel it buys, remembers who crewed each bus today, and settles
+// every bus at night: versement from the bus, then what's left after fuel and versement shared
+// equally by its crew (design notes 1.20). Ledger writes are queued one after another, so balances follow the ledger's order.
 import {
   daySettled,
   ledgerEntryAdded,
@@ -21,6 +21,8 @@ export interface BusDay {
   earnedToday: number;
   faresToday: number;
   metersToday: number;
+  /** Bought at the fuel station today (already in the ledger). Unit: whole ariary. */
+  fuelToday: number;
   /** Player accounts that crewed it today, driver first. */
   readonly crew: AccountId[];
 }
@@ -47,6 +49,8 @@ export interface Economy {
    * if it doesn't.
    */
   spend(account: AccountId, amount: number, ref: string): Promise<boolean>;
+  /** Fuel a bus buys now, written to the ledger at once (the bus may go below 0). */
+  buyFuel(bus: AccountId, amount: number, ref: string): Promise<void>;
   /** Distance a bus drove now (already checked by the caller). Unit: meters. */
   addDistance(bus: AccountId, meters: number): void;
   /** Settles `day` for every bus active that day (night start). */
@@ -74,7 +78,10 @@ export function createEconomy(options: EconomyOptions): Economy {
   function busDay(bus: AccountId): BusDay {
     let entry = buses.get(bus);
     if (!entry)
-      buses.set(bus, (entry = { earnedToday: 0, faresToday: 0, metersToday: 0, crew: [] }));
+      buses.set(
+        bus,
+        (entry = { earnedToday: 0, faresToday: 0, metersToday: 0, fuelToday: 0, crew: [] }),
+      );
     return entry;
   }
 
@@ -102,13 +109,10 @@ export function createEconomy(options: EconomyOptions): Economy {
 
   /** Queues a bus's whole night together, so no later fare lands between its rows. */
   function settleBus(bus: AccountId, today: BusDay, settledDay: number): Promise<void> {
-    const charges = settleDay(
-      { account: bus, day: settledDay, metersDriven: today.metersToday, fares: today.faresToday },
-      config,
-    );
+    const charges = settleDay({ account: bus, day: settledDay, fares: today.faresToday }, config);
     const charged = (kind: LedgerKind): number =>
       charges.filter((e) => e.kind === kind).reduce((sum, e) => sum - e.amount, 0);
-    const fuel = charged('fuel');
+    const fuel = today.fuelToday;
     const versement = charged('versement');
     const shares = splitShares(today.earnedToday - fuel - versement, today.crew);
     const rows: LedgerEntryInput[] = [...charges];
@@ -182,13 +186,18 @@ export function createEconomy(options: EconomyOptions): Economy {
         await append({ account, amount: -amount, kind: 'purchase', day, ref });
         return true;
       }),
+    async buyFuel(bus, amount, ref) {
+      if (!(amount > 0)) throw new Error(`Fuel "${ref}": the price must be above 0`);
+      busDay(bus).fuelToday += amount;
+      await write({ account: bus, amount: -amount, kind: 'fuel', day, ref });
+    },
     addDistance(bus, meters) {
       if (meters > 0) busDay(bus).metersToday += meters;
     },
     async settle(settledDay) {
-      // A bus that neither earned nor drove has nothing to settle
+      // A bus that neither earned, drove nor bought fuel has nothing to settle
       const nights = [...buses]
-        .filter(([, today]) => today.faresToday > 0 || today.metersToday > 0)
+        .filter(([, today]) => today.faresToday > 0 || today.metersToday > 0 || today.fuelToday > 0)
         .map(([bus, today]) => settleBus(bus, today, settledDay));
       await Promise.all(nights);
     },

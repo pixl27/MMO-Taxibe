@@ -84,6 +84,7 @@ export function createCityMap(
       items.push(
         ['coopHouse', places.coopHouse.building.color, 'door'],
         ['garage', places.garage.building.color, 'door'],
+        ['fuelStation', places.fuelStation.building.color, 'door'],
       );
     }
     const way = portals.find(({ to }) => to !== area);

@@ -1,0 +1,341 @@
+{
+  "role": "receveur",
+  "skills": [
+    {
+      "id": "receveur-fare-focus",
+      "family": "fare",
+      "tier": 2,
+      "price": 6000,
+      "prerequisites": ["receveur-exact-change"],
+      "effects": [
+        {
+          "stat": "fareTime",
+          "perLevel": [3, 5, 7]
+        }
+      ]
+    },
+    {
+      "id": "receveur-quick-count",
+      "family": "fare",
+      "tier": 1,
+      "price": 2000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "fareTime",
+          "perLevel": [2, 3, 4]
+        }
+      ]
+    },
+    {
+      "id": "receveur-exact-change",
+      "family": "fare",
+      "tier": 2,
+      "price": 6000,
+      "prerequisites": ["receveur-quick-count"],
+      "effects": [
+        {
+          "stat": "fareTime",
+          "perLevel": [1, 2, 3]
+        },
+        {
+          "stat": "incidentPenalty",
+          "perLevel": [1, 2, 3]
+        }
+      ]
+    },
+    {
+      "id": "receveur-digital-fare-flow",
+      "family": "fare",
+      "tier": 3,
+      "price": 15000,
+      "prerequisites": ["receveur-fare-focus"],
+      "effects": [
+        {
+          "stat": "fareTime",
+          "perLevel": [2, 3, 4]
+        }
+      ]
+    },
+    {
+      "id": "receveur-fare-dispute-handling",
+      "family": "fare",
+      "tier": 1,
+      "price": 2000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "incidentPenalty",
+          "perLevel": [3, 6, 9]
+        }
+      ]
+    },
+    {
+      "id": "receveur-rush-collection",
+      "family": "fare",
+      "tier": 3,
+      "price": 15000,
+      "prerequisites": ["receveur-digital-fare-flow"],
+      "effects": [
+        {
+          "stat": "fareTime",
+          "perLevel": [2, 4, 6]
+        }
+      ]
+    },
+    {
+      "id": "receveur-crowd-management",
+      "family": "passenger",
+      "tier": 2,
+      "price": 6000,
+      "prerequisites": ["receveur-calm-communication"],
+      "effects": [
+        {
+          "stat": "boardingTime",
+          "perLevel": [3, 5, 7]
+        }
+      ]
+    },
+    {
+      "id": "receveur-conflict-resolution",
+      "family": "passenger",
+      "tier": 1,
+      "price": 2000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "incidentPenalty",
+          "perLevel": [3, 6, 9]
+        }
+      ]
+    },
+    {
+      "id": "receveur-calm-communication",
+      "family": "passenger",
+      "tier": 1,
+      "price": 2000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "passengerComfort",
+          "perLevel": [2, 4, 6]
+        }
+      ]
+    },
+    {
+      "id": "receveur-group-boarding",
+      "family": "passenger",
+      "tier": 2,
+      "price": 6000,
+      "prerequisites": ["receveur-crowd-management"],
+      "effects": [
+        {
+          "stat": "boardingTime",
+          "perLevel": [2, 4, 6]
+        }
+      ]
+    },
+    {
+      "id": "receveur-accessibility-assistance",
+      "family": "passenger",
+      "tier": 3,
+      "price": 15000,
+      "prerequisites": ["receveur-group-boarding"],
+      "effects": [
+        {
+          "stat": "boardingTime",
+          "perLevel": [1, 2, 3]
+        },
+        {
+          "stat": "passengerComfort",
+          "perLevel": [2, 3, 4]
+        }
+      ]
+    },
+    {
+      "id": "receveur-safety-awareness",
+      "family": "passenger",
+      "tier": 3,
+      "price": 15000,
+      "prerequisites": ["receveur-accessibility-assistance"],
+      "effects": [
+        {
+          "stat": "hazardWarningSeconds",
+          "perLevel": [1, 2, 3]
+        },
+        {
+          "stat": "incidentPenalty",
+          "perLevel": [2, 3, 4]
+        }
+      ]
+    },
+    {
+      "id": "receveur-local-knowledge",
+      "family": "demand",
+      "tier": 1,
+      "price": 2000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "demandInformation",
+          "perLevel": [1, 2, 3]
+        }
+      ]
+    },
+    {
+      "id": "receveur-stop-prediction",
+      "family": "demand",
+      "tier": 2,
+      "price": 6000,
+      "prerequisites": ["receveur-local-knowledge"],
+      "effects": [
+        {
+          "stat": "demandInformation",
+          "perLevel": [1, 2, 3]
+        }
+      ]
+    },
+    {
+      "id": "receveur-landmark-navigation",
+      "family": "demand",
+      "tier": 1,
+      "price": 2000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "routeInformation",
+          "perLevel": [1, 1, 2]
+        }
+      ]
+    },
+    {
+      "id": "receveur-weather-awareness",
+      "family": "demand",
+      "tier": 2,
+      "price": 6000,
+      "prerequisites": ["receveur-stop-prediction"],
+      "effects": [
+        {
+          "stat": "demandInformation",
+          "perLevel": [1, 2, 2]
+        }
+      ]
+    },
+    {
+      "id": "receveur-rush-demand-reading",
+      "family": "demand",
+      "tier": 3,
+      "price": 15000,
+      "prerequisites": ["receveur-weather-awareness"],
+      "effects": [
+        {
+          "stat": "demandInformation",
+          "perLevel": [1, 2, 3]
+        },
+        {
+          "stat": "income",
+          "perLevel": [1, 2, 3]
+        }
+      ]
+    },
+    {
+      "id": "receveur-neighborhood-trust",
+      "family": "demand",
+      "tier": 3,
+      "price": 15000,
+      "prerequisites": ["receveur-rush-demand-reading"],
+      "effects": [
+        {
+          "stat": "reputationGain",
+          "perLevel": [3, 6, 9]
+        }
+      ]
+    },
+    {
+      "id": "receveur-line-coordination",
+      "family": "team",
+      "tier": 2,
+      "price": 6000,
+      "prerequisites": ["receveur-driver-sync"],
+      "effects": [
+        {
+          "stat": "boardingTime",
+          "perLevel": [1, 2, 3]
+        }
+      ]
+    },
+    {
+      "id": "receveur-driver-sync",
+      "family": "team",
+      "tier": 1,
+      "price": 2000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "boardingTime",
+          "perLevel": [2, 4, 6]
+        }
+      ]
+    },
+    {
+      "id": "receveur-dispatch-relay",
+      "family": "team",
+      "tier": 2,
+      "price": 6000,
+      "prerequisites": ["receveur-line-coordination"],
+      "effects": [
+        {
+          "stat": "routeInformation",
+          "perLevel": [1, 1, 2]
+        },
+        {
+          "stat": "demandInformation",
+          "perLevel": [1, 1, 2]
+        }
+      ]
+    },
+    {
+      "id": "receveur-emergency-contact",
+      "family": "team",
+      "tier": 3,
+      "price": 15000,
+      "prerequisites": ["receveur-dispatch-relay"],
+      "effects": [
+        {
+          "stat": "incidentPenalty",
+          "perLevel": [3, 5, 7]
+        }
+      ]
+    },
+    {
+      "id": "receveur-reputation-care",
+      "family": "team",
+      "tier": 1,
+      "price": 2000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "reputationGain",
+          "perLevel": [2, 4, 6]
+        }
+      ]
+    },
+    {
+      "id": "receveur-team-morale",
+      "family": "team",
+      "tier": 3,
+      "price": 15000,
+      "prerequisites": ["receveur-emergency-contact"],
+      "effects": [
+        {
+          "stat": "teamDowntime",
+          "perLevel": [2, 4, 6]
+        },
+        {
+          "stat": "income",
+          "perLevel": [1, 2, 3]
+        }
+      ]
+    }
+  ]
+}

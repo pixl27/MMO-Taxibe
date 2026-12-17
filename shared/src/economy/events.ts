@@ -29,12 +29,27 @@ export const purchaseRequested = defineEvent<{
   readonly done: (result: PurchaseResult) => void;
 }>('economy.purchaseRequested');
 
+/**
+ * A bus fills up at the fuel station (M10). The bus pays (its crew shares the cost at night), so
+ * it is always written, even when the bus earned nothing yet; `done` answers once it is in the
+ * ledger.
+ */
+export const fuelPurchaseRequested = defineEvent<{
+  /** The world room the bus is in (each room's economy feature answers its own). */
+  readonly roomId: string;
+  readonly bus: AccountId;
+  /** Price, positive. Unit: whole ariary. */
+  readonly amount: number;
+  readonly ref: string;
+  readonly done: (result: PurchaseResult) => void;
+}>('economy.fuelPurchaseRequested');
+
 /** One crew member's share of a bus's day, settled at night. Amounts in whole ariary. */
 export const daySettled = defineEvent<{
   readonly account: AccountId;
   readonly bus: AccountId;
   readonly day: number;
-  /** What the bus paid. */
+  /** Fuel the bus bought that day. */
   readonly fuel: number;
   readonly versement: number;
   /** This member's share of what was left (negative for a losing day). */

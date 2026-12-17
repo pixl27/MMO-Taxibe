@@ -22,7 +22,8 @@
     "route": { "blocksX": 2, "blocksZ": 2, "stops": 5, "signInset": 1 },
     "places": {
       "coopHouse": { "block": [1, 1], "floors": 4, "color": "#e0a526" },
-      "garage": { "block": [3, 1], "floors": 2, "color": "#3d7fc4" }
+      "garage": { "block": [3, 1], "floors": 2, "color": "#3d7fc4" },
+      "fuelStation": { "block": [1, 4], "floors": 1, "color": "#2f9e57" }
     },
     "speedRoad": {
       "block": [5, 1],

@@ -347,7 +347,7 @@ const content = [
     '**At night:** buses return to the terminus or garage, the versement is settled, players repair and upgrade at shops, customize their bus, manage their cooperative and chat. Players who join at night start in the garage.',
     'When night starts, a bus on a run finishes it: passengers on board are dropped off, but no new ones board.',
     'The versement is only due for days a player actually worked, never while offline.',
-    '**First version (built):** at night, waiting passengers go home and the day is settled: fuel for the distance driven, and the versement if the player earned at least one fare. Until the receveur arrives, passengers pay the fare as they board.',
+    '**First version (built):** at night, waiting passengers go home and the day is settled: the fuel bought at the station that day, and the versement if the player earned at least one fare. Until the receveur arrives, passengers pay the fare as they board.',
   ]),
   h2('2.11 Fare collection and disconnects'),
   p(
@@ -443,6 +443,9 @@ const content = [
   n('Save the surplus.', 'prog'),
   n('Buy your own bus (no more versement to an owner).', 'prog'),
   n('Start your own cooperative and run your own lines.', 'prog'),
+  p(
+    '**Skills (Training Center):** 72 skills, 24 per role (driver, receveur) and 24 for the cooperative, with three levels each (Trained, Experienced, Mastered) along family paths. Only a few are active at once (4 driver, 4 receveur, 2 cooperative). Effects are small and capped (information, efficiency, recovery, comfort, coordination), never top speed. Credits buy training, challenges unlock it and XP builds mastery. First version: a free test button per level. The Training Center draws each role as a skill tree from bottom to top.',
+  ),
   h2('3.3 Economic values to tune (Open)'),
   ...bl([
     'Fares per line',
@@ -503,6 +506,7 @@ const content = [
   ...bl([
     '**Fuel:** buses use fuel and refuel at stations; a major running cost.',
     '**Wear and breakdowns:** parts wear with use; worn parts make breakdowns (stalling, flat tire, overheating) more likely, costing time and passengers.',
+    '**Vehicle condition (built):** fuel, tyre wear, brake wear and engine heat change the driving, with warning lights beside the dashboard. A fuel station in the city fills the tank, paid by the bus and shared by the crew at night; the garage repairs tyres, brakes and the engine for a price that follows the damage, paid by the player. Free offline.',
     '**Damage and repairs:** crashes damage the bus; repairs cost money.',
     '**Shops:** garages and parts shops sell **replacement parts** and **upgrades**, for in-game money only.',
     '**Fair upgrades:** mainly reliability, fuel efficiency, comfort and capacity, with a capped effect on speed. Never sold for real money.',

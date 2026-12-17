@@ -3,6 +3,21 @@
 // Client-safe. Design notes 1.8.
 export type { CarSetup, GarageLevel } from './data.schema.ts';
 export {
+  conditionFactors,
+  conditionWarnings,
+  freshCondition,
+  PERFECT,
+  sameFactors,
+  specWithCondition,
+  stepCondition,
+  type ConditionFactors,
+  type ConditionInput,
+  type ConditionSavings,
+  type ConditionWarning,
+  type VehicleCondition,
+} from './condition.ts';
+export { upkeepConfig, type ConditionConfig, type UpkeepConfig } from './config.ts';
+export {
   garageChanged,
   garageDoorChanged,
   garageEnterRequested,
@@ -13,13 +28,31 @@ export {
   partRefused,
   partRequested,
   partsShopChanged,
+  fuelStationChanged,
+  refuelRequested,
+  repairRequested,
+  serviceRefused,
+  vehicleConditionChanged,
+  type ConditionView,
 } from './events.ts';
 export {
   parseGarageVisit,
   parsePartRefusal,
   parsePartRequest,
+  parseRepairRequest,
+  parseServiceRefusal,
+  SERVICE_REFUSALS,
   UPKEEP_MESSAGES,
+  type ServiceRefusal,
 } from './messages.ts';
+export {
+  REPAIR_KINDS,
+  refuel,
+  refuelQuote,
+  repair,
+  repairPrice,
+  type RepairKind,
+} from './service.ts';
 export {
   applyPartRequest,
   NO_PARTS,
@@ -37,7 +70,16 @@ export {
   type PartView,
   type VehicleParts,
 } from './parts.ts';
-export { PARTS_STATE_FIELD, PartsState, readParts, writeParts } from './state.ts';
+export {
+  CONDITION_STATE_FIELD,
+  ConditionState,
+  PARTS_STATE_FIELD,
+  PartsState,
+  readCondition,
+  readParts,
+  writeCondition,
+  writeParts,
+} from './state.ts';
 export {
   GARAGE_SECTIONS,
   PART_CATEGORIES,

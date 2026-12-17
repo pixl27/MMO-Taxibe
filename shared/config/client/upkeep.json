@@ -1,0 +1,41 @@
+{
+  "condition": {
+    "fuel": {
+      "tankLiters": 70,
+      "litersPerKm": 2.5,
+      "throttleShare": 0.7,
+      "idleLitersPerMinute": 0.3,
+      "reserveLiters": 10,
+      "emptyPower": 0.2
+    },
+    "tyres": {
+      "wearPerKm": 0.02,
+      "slipWearPerSecond": 0.004,
+      "warnAt": 0.7,
+      "bareGrip": 0.7
+    },
+    "brakes": {
+      "wearPerSecond": 0.004,
+      "referenceKmh": 50,
+      "warnAt": 0.7,
+      "wornForce": 0.55
+    },
+    "engine": {
+      "normalC": 90,
+      "heatPerSecond": 0.9,
+      "coolingPerSecond": 0.02,
+      "airflowMs": 15,
+      "warnC": 108,
+      "limpC": 118,
+      "recoverC": 100,
+      "limpPower": 0.45
+    },
+    "service": {
+      "fuelPricePerLiter": 250,
+      "repairAriary": { "tyres": 20000, "brakes": 12000, "engine": 5000 }
+    },
+    "skidFullMs": 4,
+    "factorStep": 0.05,
+    "uiStepsPerSecond": 4
+  }
+}

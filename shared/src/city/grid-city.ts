@@ -44,7 +44,7 @@ export interface CityLayout {
   readonly spawn: { readonly position: [number, number, number]; readonly yaw: number };
 }
 
-export const PLACE_IDS = ['coopHouse', 'garage'] as const;
+export const PLACE_IDS = ['coopHouse', 'garage', 'fuelStation'] as const;
 export type PlaceId = (typeof PLACE_IDS)[number];
 
 /** A place: one building filling its block, and its door on the right-hand lane in front. */
@@ -162,7 +162,11 @@ export function generateGridCity(cfg: CityConfig['testCity']): CityLayout {
     buildings.push(building);
     return { building, door: doorOf(block), yaw: STREET_YAW };
   };
-  const places = { coopHouse: place('coopHouse'), garage: place('garage') };
+  const places = {
+    coopHouse: place('coopHouse'),
+    garage: place('garage'),
+    fuelStation: place('fuelStation'),
+  };
   const { door, yaw: doorYaw } = places.coopHouse;
 
   const { block: speedBlock } = cfg.speedRoad;

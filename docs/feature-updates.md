@@ -25,6 +25,34 @@ Template:
 
 ## Log
 
+### 2026-12-17: Fuel station and paid repairs
+- **Type:** Added
+- **Commit:** pending
+- **Author:** NyAvoKevin (with Claude)
+- **Area:** `shared/src/upkeep/service.ts` and `messages.ts` (M10), `server/src/upkeep/world-feature.ts`, `shared/src/economy/` and `server/src/economy/` (M9: `fuelPurchaseRequested`, no night fuel charge), `shared/src/city/grid-city.ts` (place `fuelStation`), `client/src/upkeep/organisms/vehicle-condition.ts`, `client/src/ui/organisms/service-panel.ts` (M13)
+- **What changed:** Added a fuel station in the city (green place, on the minimap and the big map): stop in its circle to fill the tank; online the fuel is paid by the bus at once and shared by the crew at night. The night settlement no longer charges fuel by distance driven. Added a repairs list in the garage (tyres, brakes, engine) with a price that follows the damage, paid by the player. The free refuel and repair at the garage are removed. The server checks the place, the price and the money; offline both are free.
+
+### 2026-12-17: Vehicle condition and dashboard warning lights; skill tree
+- **Type:** Added
+- **Commit:** pending
+- **Author:** NyAvoKevin (with Claude)
+- **Area:** `shared/src/upkeep/` (M10: `condition.ts`, config `client/upkeep.json`, `ConditionState`), `server/src/upkeep/world-feature.ts`, `client/src/upkeep/organisms/vehicle-condition.ts`, `client/src/ui/organisms/vehicle-lights.ts` and `atoms/warning-icon.ts` (M13), `client/src/ui/organisms/training-center.ts` and `atoms/skill-tree-layout.ts`
+- **What changed:** Vans now burn fuel, wear tyres and brakes and heat their engine, and it changes the driving: empty tank or overheated engine loses power, bald tyres grip less, worn brakes stop longer. The server runs it online; the garage refuels and repairs. Warning lights (fuel, hot engine, tyres, brakes, engine fault, handbrake) and wear gauges sit beside the gauge cluster. Equipped skills lower the wear (offline). The Training Center shows each role as a skill tree from bottom to top.
+
+### 2026-12-17: Skills and the Training Center
+- **Type:** Added
+- **Commit:** pending
+- **Author:** NyAvoKevin (with Claude)
+- **Area:** `shared/src/skills/` (M17: rules, schema, config `client/skills.json`, events), `shared/data/skills/`, `shared/i18n/skills/`, `client/src/skills/`, `client/src/ui/organisms/training-center.ts` (M13, config `training` in `client/ui.json`)
+- **What changed:** 72 skills (24 driver, 24 receveur, 24 cooperative) with three levels, family paths, an active loadout (4/4/2 slots) and capped totals. The Training Center (K, or the button top left) shows them by role with a test button that adds one level for free. The profile is kept in the browser; skills don't change the game yet.
+
+### 2026-12-17: Recorded van sounds, sounds per vehicle
+- **Type:** Added
+- **Commit:** pending
+- **Author:** NyAvoKevin (with Claude)
+- **Area:** `client/src/audio/` (M14: `vehicle-audio.ts`, `vehicle-mix.ts`, config `client/audio.json` `idle`, `startup`, `brake`, `handbrake`); `shared/data/audio/van.json`, `client/public/sounds/vehicles/van/`; `shared/src/vehicles/` (M4: `sounds` in vehicle data, brake and handbrake in telemetry)
+- **What changed:** The van now sounds like a recorded four-cylinder turbo diesel (ElevenLabs): engine, idle, turbo, tyres and road, plus a startup when it appears, a hard-brake sound and the handbrake ratchet. Each vehicle can name its own sounds in its data; the others stay procedural.
+
 ### 2026-12-17: Stand-in bus cabin drawn from the interior data
 - **Type:** Added
 - **Commit:** 19c9af9

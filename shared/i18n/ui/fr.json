@@ -1,5 +1,5 @@
 {
-  "keyboardHelp": "W/S : gaz/frein · A/D : tourner · Espace : frein à main · R : replacer · C : caméra · M : carte · Souris : regarder · Molette : zoom · Échap : libérer la souris",
+  "keyboardHelp": "W/S : gaz/frein · A/D : tourner · Espace : frein à main · R : replacer · C : caméra · M : carte · K : formation · Souris : regarder · Molette : zoom · Échap : libérer la souris",
   "clickToDrive": "Cliquez sur l'écran pour conduire",
   "loading": "Chargement... {percent} %",
   "run": {
@@ -93,7 +93,8 @@
       "speedRoad": "Vers la route de vitesse",
       "city": "Retour en ville",
       "objective": "Objectif",
-      "route": "Trajet de la mission"
+      "route": "Trajet de la mission",
+      "fuelStation": "Station-service"
     }
   },
   "travel": {
@@ -145,5 +146,60 @@
     "balance": "Solde : {amount} Ar",
     "today": "Recette du bus : {amount} Ar ({fares} passagers), partagée la nuit",
     "settled": "Nuit {day} : versement {versement} Ar, carburant {fuel} Ar, votre part {share} Ar"
+  },
+  "training": {
+    "key": "K",
+    "open": "Formation",
+    "title": "Centre de formation",
+    "close": "Fermer la formation",
+    "testNote": "Test : les niveaux sont gratuits et ne changent pas encore le jeu.",
+    "loadout": "Équipement actif",
+    "untrained": "Non formé",
+    "train": "Test : +1 niveau",
+    "equip": "Équiper",
+    "unequip": "Retirer",
+    "price": "Formation : {amount} Ar",
+    "challenge": "Défi : {text}",
+    "needs": "Prérequis : {skills}",
+    "slots": "{used} / {slots} équipés",
+    "empty": "Rien pour l'instant",
+    "totals": "Effets totaux (plafonnés)",
+    "capped": "(plafond)"
+  },
+  "lights": {
+    "fuel": "Réserve de carburant",
+    "engineHot": "Moteur chaud",
+    "tyres": "Pneus usés",
+    "brakes": "Freins usés",
+    "engine": "Moteur : puissance réduite",
+    "handbrake": "Frein à main serré",
+    "gauges": {
+      "fuel": "Carb.",
+      "temp": "Temp.",
+      "tyres": "Pneus",
+      "brakes": "Freins"
+    }
+  },
+  "service": {
+    "stationTitle": "Station-service",
+    "fill": "Faire le plein — {liters} L · {price}",
+    "full": "Réservoir plein",
+    "free": "gratuit hors ligne",
+    "repairsTitle": "Réparations",
+    "kinds": {
+      "tyres": "Pneus",
+      "brakes": "Freins",
+      "engine": "Moteur"
+    },
+    "repair": "Réparer · {price}",
+    "ok": "En bon état",
+    "refused": {
+      "notAtStation": "Arrêtez-vous à la station pour faire le plein.",
+      "notInGarage": "Les réparations se font au garage.",
+      "nothingToDo": "Rien à faire.",
+      "noMoney": "Pas assez d'argent.",
+      "busy": "Un paiement est déjà en cours.",
+      "failed": "Le paiement a échoué, réessayez."
+    }
   }
 }
