@@ -1,6 +1,6 @@
 // Config schema for passengers and bus runs (M7): shared/config/client/passengers.json.
 // `run`, `visuals`, `guide`: the bus run in the test city, run by the client for now (run.ts).
-// `riders`: how riders are drawn inside buses (client).
+// `riders`, `cabin`: how riders and the cabin (seats, floor) are drawn inside buses (client).
 // `npcs`: the passenger simulation the server runs in the world room (simulation.ts); client
 // side too, since the offline sandbox runs the same rules and nothing in it is secret.
 import { defineConfigSchema, z } from '../schema.ts';
@@ -67,6 +67,32 @@ export const passengersConfigSchema = z.strictObject({
     })
     .describe(
       'Stand-in figures for riders, drawn on their seat or standing place in every bus, for every player (until characters exist).',
+    ),
+  cabin: z
+    .strictObject({
+      seatWidthMeters: positive.max(1),
+      seatDepthMeters: positive.max(1),
+      cushionMeters: positive.max(0.3).describe('Thickness of the seat cushion. Unit: meters.'),
+      backHeightMeters: positive.max(1.2).describe('Backrest above the cushion. Unit: meters.'),
+      backThicknessMeters: positive.max(0.3),
+      seatColor: color,
+      baseColor: color,
+      floorColor: color,
+      glow: z
+        .number()
+        .min(0)
+        .max(1)
+        .describe('How much the cabin glows on its own (emissive), so it reads in a dark van.'),
+      floorLiftMeters: z
+        .number()
+        .min(0)
+        .max(0.05)
+        .describe(
+          'The floor is drawn this much above its height, so it never flickers into the model. Unit: meters.',
+        ),
+    })
+    .describe(
+      'Stand-in cabin of every bus, drawn from its interior data until interior art exists: a seat (cushion and backrest on a base) at each seat place, and the walkable floor. Lit, plus a little glow.',
     ),
   npcs: z
     .strictObject({

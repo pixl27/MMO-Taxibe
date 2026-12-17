@@ -1,4 +1,5 @@
-// Organism: the riders of every bus in the room, drawn where they sit or stand, for every player.
+// Organism: the riders of every bus in the room, drawn where they sit or stand, for every player,
+// in the bus's stand-in cabin (seats and floor from its interior data: bus-cabins.ts).
 // Reads the synced passengers and buses from the room state and the bus poses from networking each
 // frame, places riders from each bus's interior data (molecules/rider-places.ts) and draws them
 // (bus-riders.ts). The drawing is shared through atoms/drawn-riders.ts for the receveur's aim.
@@ -17,6 +18,7 @@ import type { Scene } from 'three';
 import { setDrawnRiders } from '../atoms/drawn-riders.ts';
 import { vehicleGround, vehicleInterior } from '../atoms/interiors.ts';
 import { placeRiders, type RiderPlace, type RiderPlaceSources } from '../molecules/rider-places.ts';
+import { createBusCabins, type CabinBus } from './bus-cabins.ts';
 import { createBusRiders } from './bus-riders.ts';
 
 /** The parts of the room state this reads (synced by Colyseus). */
@@ -34,9 +36,11 @@ export interface SyncedRiders {
 export function createSyncedRiders(
   scene: Scene,
   events: EventBus,
-  cfg: PassengersConfig['riders'],
+  cfg: Pick<PassengersConfig, 'riders' | 'cabin'>,
 ): SyncedRiders {
-  const drawing = createBusRiders(scene, cfg);
+  const drawing = createBusRiders(scene, cfg.riders);
+  const cabins = createBusCabins(scene, cfg.cabin, vehicleInterior, vehicleGround);
+  const cabinBuses: (CabinBus & { vehicleId: string; pose: PoseFields })[] = [];
   setDrawnRiders(drawing);
   let state: RidersRoomState | undefined;
   // Rendered poses by session id (a bus's pose is its driver's), copied each frame
@@ -87,11 +91,24 @@ export function createSyncedRiders(
   return {
     frame() {
       drawing.update(places, state ? placeRiders(sources, places) : 0);
+      // Every drawn bus whose vehicle is known (a player without a bus has none)
+      let count = 0;
+      if (state)
+        for (const [busId, pose] of poses) {
+          const vehicleId = sources.vehicleOf(busId);
+          if (vehicleId === undefined) continue;
+          const bus = (cabinBuses[count++] ??= { vehicleId, pose });
+          bus.vehicleId = vehicleId;
+          bus.pose = pose;
+        }
+      cabinBuses.length = count;
+      cabins.update(cabinBuses);
     },
     dispose() {
       for (const off of offs) off();
       setDrawnRiders(undefined);
       drawing.dispose();
+      cabins.dispose();
     },
   };
 }

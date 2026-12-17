@@ -35,7 +35,7 @@ export default defineClientModule({
   init(context) {
     synced = createSyncedPassengers(context.events);
     const cfg = context.config.get(passengersConfig);
-    riders = createSyncedRiders(renderWorld().scene, context.events, cfg.riders);
+    riders = createSyncedRiders(renderWorld().scene, context.events, cfg);
     const testCity = context.config.get(cityConfig).testCity;
     const groundY = testCity.sidewalkHeight;
     // Online, the server fills a bus up to its interior's places (the van everyone drives)
