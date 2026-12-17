@@ -20,6 +20,7 @@ Planned sources (add them above once used): OpenStreetMap (ODbL: attribution "©
 | Textures `floor_tiles_09`, `brick_floor_003`, `white_plaster_02` (inside the test track) | Poly Haven (to confirm) | CC0 (to confirm) | None | `test-track.glb` |
 | Texture `TX_Grass` (inside the test track) | Unknown: to confirm before release | To confirm | To confirm | `test-track.glb` |
 | Engine, turbo, tyre, road and impact sounds | Generated in code (`client/src/audio/atoms/recipes.ts`) | Project-owned | None | `shared/data/audio/vehicle.json` |
+| Van sounds: engine on and off load, idle, startup, turbo, brake, handbrake, tyre squeal, road | Generated with ElevenLabs Sound Effects by NyAvoKevin (2026-12-17) | ElevenLabs terms: commercial use needs a paid plan at the time of generation (to confirm before release) | To confirm | `client/public/sounds/vehicles/van/`, `shared/data/audio/van.json` |
 
 ## References (formulas and methods)
 

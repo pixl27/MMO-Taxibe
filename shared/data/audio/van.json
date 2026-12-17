@@ -1,0 +1,52 @@
+{
+  "sounds": [
+    {
+      "id": "van.engineOnLoad",
+      "loop": true,
+      "baseRpm": 1300,
+      "source": { "type": "file", "url": "sounds/vehicles/van/engine-on-load.ogg" }
+    },
+    {
+      "id": "van.engineOffLoad",
+      "loop": true,
+      "baseRpm": 1300,
+      "source": { "type": "file", "url": "sounds/vehicles/van/engine-off-load.ogg" }
+    },
+    {
+      "id": "van.idle",
+      "loop": true,
+      "baseRpm": 800,
+      "source": { "type": "file", "url": "sounds/vehicles/van/idle.ogg" }
+    },
+    {
+      "id": "van.turbo",
+      "loop": true,
+      "source": { "type": "file", "url": "sounds/vehicles/van/turbo.ogg" }
+    },
+    {
+      "id": "van.skid",
+      "loop": true,
+      "source": { "type": "file", "url": "sounds/vehicles/van/skid.ogg" }
+    },
+    {
+      "id": "van.road",
+      "loop": true,
+      "source": { "type": "file", "url": "sounds/vehicles/van/road.ogg" }
+    },
+    {
+      "id": "van.startup",
+      "loop": false,
+      "source": { "type": "file", "url": "sounds/vehicles/van/startup.ogg" }
+    },
+    {
+      "id": "van.brake",
+      "loop": false,
+      "source": { "type": "file", "url": "sounds/vehicles/van/brake.ogg" }
+    },
+    {
+      "id": "van.handbrake",
+      "loop": false,
+      "source": { "type": "file", "url": "sounds/vehicles/van/handbrake.ogg" }
+    }
+  ]
+}

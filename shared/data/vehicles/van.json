@@ -54,6 +54,17 @@
     "centerOfMass": [0, 0.5, 0],
     "cabCameraPosition": [0.45, 1.72, 1]
   },
+  "sounds": {
+    "engineOnLoad": "van.engineOnLoad",
+    "engineOffLoad": "van.engineOffLoad",
+    "idle": "van.idle",
+    "turbo": "van.turbo",
+    "skid": "van.skid",
+    "road": "van.road",
+    "startup": "van.startup",
+    "brake": "van.brake",
+    "handbrake": "van.handbrake"
+  },
   "gearbox": {
     "gearTopSpeedsKmh": [22, 42, 68, 98, 128, 152],
     "idleRpm": 850,
