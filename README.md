@@ -57,6 +57,7 @@ Double-click a file at the repo root. Each one installs the dependencies on the 
 |---|---|
 | `launch-game.bat` | The game server and the client, at http://localhost:5173 (open a second tab for the other role) |
 | `launch-bus-editor.bat` | Taxi-be Studio's bus interior editor, at http://localhost:5174 |
+| `launch-crews-sandbox.bat` | The crews sandbox: roles, fares and disconnects played by bots through the real server, printed as a timeline (no browser) |
 | `launch-receveur-sandbox.bat` | The receveur sandbox (one bus with riders, no game server), at http://localhost:5173/src/receveur/sandbox/index.html |
 
 ## Commands
