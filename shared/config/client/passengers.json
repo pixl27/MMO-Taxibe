@@ -40,6 +40,18 @@
     "unpaidColor": "#5a7fb0",
     "paidColor": "#7a9a6a"
   },
+  "cabin": {
+    "seatWidthMeters": 0.42,
+    "seatDepthMeters": 0.42,
+    "cushionMeters": 0.08,
+    "backHeightMeters": 0.5,
+    "backThicknessMeters": 0.07,
+    "seatColor": "#8a3b2e",
+    "baseColor": "#3a3d42",
+    "floorColor": "#5b5f66",
+    "glow": 0.45,
+    "floorLiftMeters": 0.005
+  },
   "npcs": {
     "spawnEverySeconds": 4,
     "maxWaitingPerVariant": 12,

@@ -21,7 +21,7 @@ Plays the receveur once seated in a bus (design notes 1.20): first person inside
 ## Notes
 
 - The eye is at `groundInBody(wheels) + floorY + eyeHeight` in the bus's body frame (interior heights are from the ground at rest).
-- The van model is a windowless cargo van, dark and empty inside: first person shows little until interior art exists (roadmap M30).
+- The van model is a windowless cargo van, dark inside. Until interior art exists, the passengers module draws a stand-in cabin from the interior data (seats and floor); the walls stay dark (roadmap M30).
 - shortcut: the outside camera passes through walls (no physics world for ray casts here).
 
 ## Sandbox
@@ -39,4 +39,4 @@ Double-click `launch-receveur-sandbox.bat` at the repo root, or run `corepack pn
 
 `molecules/walk.test.ts` (walking directions, diagonal speed, floor edges, angles); `sandbox/fake-bus.test.ts` (boarding seats first up to the capacity, the pose kept on the floor, collections accepted or refused with the reason, the bus on its circle; on a fixed van in `sandbox/fixtures/`). Server checks: `server/src/receveur/receveur.test.ts`.
 
-In the game: start the server and `corepack pnpm dev:client`. Tab 1: name, **Chauffeur**, Jouer en ligne. Tab 2 (keep it in front, background tabs pause): name, **Receveur**, Jouer en ligne; the bus list shows "Taxi-be de <name>"; pick it. You are inside the bus in first person (dark for now); W/A/S/D walk, mouse or finger looks, C switches to the outside camera behind the bus. "Changer de taxi-be" brings the list back. Collecting: the driver stops at a stop with waiting passengers (the terminus circle); riders appear on the seats (blue: unpaid). Point the cursor at a rider, or click the view to capture the mouse (a white dot appears at the centre) and aim the dot: white outline within reach, red otherwise; click to collect (they turn green; the driver's HUD money rises with the fare). On a phone, tap the rider.
+In the game: start the server and `corepack pnpm dev:client`. Tab 1: name, **Chauffeur**, Jouer en ligne. Tab 2 (keep it in front, background tabs pause): name, **Receveur**, Jouer en ligne; the bus list shows "Taxi-be de <name>"; pick it. You are inside the bus in first person (stand-in seats and floor, dark walls); W/A/S/D walk, mouse or finger looks, C switches to the outside camera behind the bus. "Changer de taxi-be" brings the list back. Collecting: the driver stops at a stop with waiting passengers (the terminus circle); riders appear on the seats (blue: unpaid). Point the cursor at a rider, or click the view to capture the mouse (a white dot appears at the centre) and aim the dot: white outline within reach, red otherwise; click to collect (they turn green; the driver's HUD money rises with the fare). On a phone, tap the rider.
