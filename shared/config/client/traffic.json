@@ -1,0 +1,47 @@
+{
+  "limitKmh": 50,
+  "signs": {
+    "lightChance": 0.4,
+    "stopChance": 0.6,
+    "speedSignChance": 0.35,
+    "speedSignAfter": 14,
+    "roadsideInset": 0.8,
+    "lineGap": 1.5
+  },
+  "lights": { "greenSeconds": 10, "orangeSeconds": 3, "redGraceSeconds": 0.6 },
+  "offenses": {
+    "toleranceKmh": 5,
+    "speedingSeconds": 2,
+    "stoppedKmh": 3,
+    "stopZone": 12,
+    "wrongWaySeconds": 4,
+    "wrongWayKmh": 10,
+    "wrongWayMargin": 0.8,
+    "repeatSeconds": 20,
+    "teleportMeters": 8
+  },
+  "signalWithin": 45,
+  "visuals": {
+    "postWidth": 0.12,
+    "postHeight": 2.7,
+    "plateRadius": 0.45,
+    "plateTexturePx": 128,
+    "lineWidth": 0.4,
+    "lineHeight": 0.02,
+    "housingWidth": 0.4,
+    "housingHeight": 1.1,
+    "lampRadius": 0.14,
+    "colors": {
+      "post": "#8d9196",
+      "housing": "#1c1e21",
+      "paint": "#f2f2f2",
+      "signRed": "#c8201f",
+      "signWhite": "#f7f7f7",
+      "signInk": "#14161a",
+      "red": "#ff2d20",
+      "orange": "#ffa51f",
+      "green": "#2fe06a",
+      "lampOff": "#33363b"
+    }
+  }
+}

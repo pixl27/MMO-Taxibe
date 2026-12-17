@@ -1,11 +1,12 @@
 // The economy in the world room: the distance each bus drives (capped, so resets and respawns
 // don't count), fares as passengers pay (passengerPaid, whoever collected them), refunds when a
-// bus is emptied (passengerRefunded), fuel bought at the station (fuelPurchaseRequested), who crews each bus today (crewMemberJoined), and each
+// bus is emptied (passengerRefunded), fuel bought at the station (fuelPurchaseRequested), traffic fines (fineCharged), who crews each bus today (crewMemberJoined), and each
 // player's wallet synced to the room.
 import { MapSchema, t } from '@colyseus/schema';
 import {
   busAccount,
   crewMemberJoined,
+  fineCharged,
   fuelPurchaseRequested,
   passengerPaid,
   passengerRefunded,
@@ -53,6 +54,9 @@ export function createEconomyFeature(deps: EconomyFeatureDependencies): WorldFea
           () => done('failed'),
         );
       });
+      const offFines = events.on(fineCharged, ({ roomId, bus, amount, ref }) => {
+        if (roomId === room.roomId) void economy.chargeFine(bus, amount, ref);
+      });
       const offCrew = events.on(crewMemberJoined, (member) => {
         if (member.roomId !== room.roomId) return;
         economy.addCrew(busAccount(member.busId), playerAccount(member.name));
@@ -84,6 +88,7 @@ export function createEconomyFeature(deps: EconomyFeatureDependencies): WorldFea
             wallet.hectometersToday = Math.floor((today?.metersToday ?? 0) / METERS_PER_HECTOMETER);
             wallet.settledDay = money?.lastSettlement?.day ?? 0;
             wallet.settledFuel = money?.lastSettlement?.fuel ?? 0;
+            wallet.settledFines = money?.lastSettlement?.fines ?? 0;
             wallet.settledVersement = money?.lastSettlement?.versement ?? 0;
             wallet.settledShare = money?.lastSettlement?.share ?? 0;
           }
@@ -97,6 +102,7 @@ export function createEconomyFeature(deps: EconomyFeatureDependencies): WorldFea
           offRefunded();
           offCrew();
           offFuel();
+          offFines();
         },
       };
     },

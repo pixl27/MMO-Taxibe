@@ -4,6 +4,7 @@ export { economyConfig, timeConfig, type EconomyConfig, type TimeConfig } from '
 export {
   dayPhaseChanged,
   daySettled,
+  fineCharged,
   gameClockChanged,
   ledgerEntryAdded,
   fuelPurchaseRequested,

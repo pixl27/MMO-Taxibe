@@ -11,7 +11,8 @@
     "sandbox:core": "node src/core/sandbox.ts",
     "sandbox:crew": "node src/crew/sandbox.ts",
     "sandbox:economy": "node src/economy/sandbox.ts",
-    "sandbox:networking": "node src/networking/sandbox.ts"
+    "sandbox:networking": "node src/networking/sandbox.ts",
+    "sandbox:traffic": "node src/traffic/sandbox.ts"
   },
   "dependencies": {
     "@colyseus/core": "~0.18.30",

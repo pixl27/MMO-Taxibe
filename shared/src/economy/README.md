@@ -7,7 +7,7 @@ The rules of money and time, the same on the server, in clients and in tools. Pu
 | File | What it does |
 |---|---|
 | `clock.ts` | `readClock(worldSeconds, config)`: day number, phase (`service` / `night`), game hour and minute, real seconds left in the phase. `daySeconds(config)` |
-| `ledger.ts` | Ledger rules: entry kinds (`fare`, `refund`, `fuel`, `versement`; new kinds come with their modules), `invalidEntryReason()` (whole, non-zero ariary, known kind, day 1+), `sumBalance()`, account ids (`playerAccount(name)`, `NPC_BUS_OWNER`) and the `LedgerStore` interface the server implements |
+| `ledger.ts` | Ledger rules: entry kinds (`fare`, `refund`, `fuel`, `fine`, `versement`; new kinds come with their modules), `invalidEntryReason()` (whole, non-zero ariary, known kind, day 1+), `sumBalance()`, account ids (`playerAccount(name)`, `NPC_BUS_OWNER`) and the `LedgerStore` interface the server implements |
 | `settlement.ts` | `settleDay(activity, config)`: the ledger entries of a night (the versement to the bus owner if at least one fare was earned; fuel is bought at the station during the day, `fuelPurchaseRequested`) |
 | `events.ts` | Server: `dayPhaseChanged`, `ledgerEntryAdded`, `daySettled`. Client: `gameClockChanged` (once per game minute), `walletChanged` (`WalletView`) |
 | `state.ts` | What clients see, synced in the world room: `clock` (`ClockState`: whole seconds since day 1) and `wallets` (`WalletState` per session: balance, today's fares, earnings and distance in hectometers, the last settlement) |

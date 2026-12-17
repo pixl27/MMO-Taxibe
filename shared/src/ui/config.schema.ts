@@ -82,6 +82,13 @@ export const uiConfigSchema = z.strictObject({
       keys: z.strictObject({ toggle: keyCode.describe('Opens and closes it.'), close: keyCode }),
     })
     .describe('The Training Center (skills).'),
+  traffic: z.strictObject({
+    noticeMs: z
+      .number()
+      .int()
+      .positive()
+      .describe('An offense stays on screen this long. Unit: milliseconds.'),
+  }),
   map: z
     .strictObject({
       marginPx: pixels.describe('Empty border around the map. Unit: CSS pixels.'),

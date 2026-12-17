@@ -85,5 +85,6 @@
       "toggle": "KeyK",
       "close": "Escape"
     }
-  }
+  },
+  "traffic": { "noticeMs": 4500 }
 }

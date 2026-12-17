@@ -52,6 +52,7 @@ export function createWalletPanel(events: EventBus, i18n: Translator): WalletPan
         day: last.day,
         versement: ariary(last.versement),
         fuel: ariary(last.fuel),
+        fines: ariary(last.fines),
         share: ariary(last.share),
       });
   };

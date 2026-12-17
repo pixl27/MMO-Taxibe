@@ -189,7 +189,8 @@ The receveur role, as a removable module: it registers its role with crews, and 
 - [ ] P3 · NPC driver profiles: careful, normal, reckless (behavior only) (1.7)
 - [ ] P3 · Rolling vehicle record and traffic-law fault rules, shared fault (1.7)
 - [ ] P3 · Collision penalties and damage reports to M10
-- [ ] P3 · Police: patrols, checkpoints, offenses, fines
+- [x] P3 · Road signs, traffic lights, offenses (speeding, red light, stop sign, wrong side) and automatic fines paid by the bus (1.7; `sandbox:traffic`)
+- [ ] P3 · Police: patrols and checkpoints; a cop must see an offense to fine it
 - [ ] P3 · Bribes with hidden cop personalities and configurable odds (1.7, 1.16)
 - [ ] P4 · Police record for repeat offenders (option)
 

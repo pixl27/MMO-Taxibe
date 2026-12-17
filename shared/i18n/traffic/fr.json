@@ -1,0 +1,17 @@
+{
+  "limit": "Limitation de vitesse (km/h)",
+  "ahead": {
+    "stop": "Arrêt obligatoire · {meters} m",
+    "red": "Feu rouge : arrêtez-vous · {meters} m",
+    "orange": "Feu orange : préparez-vous à l'arrêt · {meters} m",
+    "green": "Feu vert · {meters} m"
+  },
+  "offenses": {
+    "speeding": "Excès de vitesse",
+    "redLight": "Feu rouge grillé",
+    "stopSign": "Stop non respecté",
+    "wrongWay": "Conduite à gauche"
+  },
+  "fine": "Amende : {amount} Ar, payée par le bus",
+  "noFine": "Hors ligne : pas d'amende"
+}

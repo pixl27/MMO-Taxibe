@@ -26,6 +26,7 @@ export const WalletState = schema(
     /** 0 until the first night settlement. */
     settledDay: t.uint16().default(0),
     settledFuel: t.int32().default(0),
+    settledFines: t.int32().default(0),
     settledVersement: t.int32().default(0),
     /** The player's share of their bus's day (negative for a losing day). */
     settledShare: t.int32().default(0),
