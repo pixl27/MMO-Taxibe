@@ -145,7 +145,7 @@
     "night": "Alina {day} · {time}",
     "balance": "Volanao : {amount} Ar",
     "today": "Vola azon'ny fiara : {amount} Ar ({fares} mpandeha), zaraina amin'ny alina",
-    "settled": "Alina {day} : versement {versement} Ar, solika {fuel} Ar, anjaranao {share} Ar"
+    "settled": "Alina {day} : versement {versement} Ar, solika {fuel} Ar, sazy {fines} Ar, anjaranao {share} Ar"
   },
   "training": {
     "key": "K",

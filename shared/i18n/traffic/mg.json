@@ -1,0 +1,17 @@
+{
+  "limit": "Hafainganam-pandeha ambony indrindra (km/h)",
+  "ahead": {
+    "stop": "Tsy maintsy mijanona · {meters} m",
+    "red": "Jiro mena: mijanòna · {meters} m",
+    "orange": "Jiro mavo: miomàna hijanona · {meters} m",
+    "green": "Jiro maitso · {meters} m"
+  },
+  "offenses": {
+    "speeding": "Mihoatra ny hafainganam-pandeha",
+    "redLight": "Nandika jiro mena",
+    "stopSign": "Tsy nijanona tamin'ny STOP",
+    "wrongWay": "Nandeha tamin'ny ankavia"
+  },
+  "fine": "Sazy: {amount} Ar, aloan'ny bisy",
+  "noFine": "Tsy an-tserasera: tsy misy sazy"
+}

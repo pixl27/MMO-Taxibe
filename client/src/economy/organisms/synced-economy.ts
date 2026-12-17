@@ -105,6 +105,7 @@ export function createSyncedEconomy(options: SyncedEconomyOptions): SyncedEconom
         lastSettlement: {
           day: wallet.settledDay,
           fuel: wallet.settledFuel,
+          fines: wallet.settledFines,
           versement: wallet.settledVersement,
           share: wallet.settledShare,
         },

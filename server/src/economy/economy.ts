@@ -23,6 +23,8 @@ export interface BusDay {
   metersToday: number;
   /** Bought at the fuel station today (already in the ledger). Unit: whole ariary. */
   fuelToday: number;
+  /** Traffic fines today, already in the ledger. */
+  finesToday: number;
   /** Player accounts that crewed it today, driver first. */
   readonly crew: AccountId[];
 }
@@ -30,7 +32,7 @@ export interface BusDay {
 /** What a player has: their balance (kept in step with the ledger) and last settlement. */
 export interface PlayerMoney {
   balance: number;
-  lastSettlement?: { day: number; fuel: number; versement: number; share: number };
+  lastSettlement?: { day: number; fuel: number; fines: number; versement: number; share: number };
 }
 
 export interface Economy {
@@ -51,6 +53,8 @@ export interface Economy {
   spend(account: AccountId, amount: number, ref: string): Promise<boolean>;
   /** Fuel a bus buys now, written to the ledger at once (the bus may go below 0). */
   buyFuel(bus: AccountId, amount: number, ref: string): Promise<void>;
+  /** A traffic fine, written to the ledger at once (the bus may go below 0). */
+  chargeFine(bus: AccountId, amount: number, ref: string): Promise<void>;
   /** Distance a bus drove now (already checked by the caller). Unit: meters. */
   addDistance(bus: AccountId, meters: number): void;
   /** Settles `day` for every bus active that day (night start). */
@@ -80,7 +84,14 @@ export function createEconomy(options: EconomyOptions): Economy {
     if (!entry)
       buses.set(
         bus,
-        (entry = { earnedToday: 0, faresToday: 0, metersToday: 0, fuelToday: 0, crew: [] }),
+        (entry = {
+          earnedToday: 0,
+          faresToday: 0,
+          metersToday: 0,
+          fuelToday: 0,
+          finesToday: 0,
+          crew: [],
+        }),
       );
     return entry;
   }
@@ -112,9 +123,9 @@ export function createEconomy(options: EconomyOptions): Economy {
     const charges = settleDay({ account: bus, day: settledDay, fares: today.faresToday }, config);
     const charged = (kind: LedgerKind): number =>
       charges.filter((e) => e.kind === kind).reduce((sum, e) => sum - e.amount, 0);
-    const fuel = today.fuelToday;
+    const { fuelToday: fuel, finesToday: fines } = today;
     const versement = charged('versement');
-    const shares = splitShares(today.earnedToday - fuel - versement, today.crew);
+    const shares = splitShares(today.earnedToday - fuel - fines - versement, today.crew);
     const rows: LedgerEntryInput[] = [...charges];
     for (const share of shares) {
       const ref = `${bus} day ${settledDay}`;
@@ -142,12 +153,13 @@ export function createEconomy(options: EconomyOptions): Economy {
       for (const account of today.crew) {
         const member = money(account);
         const share = shares.find((s) => s.account === account)?.amount ?? 0;
-        member.lastSettlement = { day: settledDay, fuel, versement, share };
+        member.lastSettlement = { day: settledDay, fuel, fines, versement, share };
         events.emit(daySettled, {
           account,
           bus,
           day: settledDay,
           fuel,
+          fines,
           versement,
           share,
           balance: member.balance,
@@ -191,13 +203,24 @@ export function createEconomy(options: EconomyOptions): Economy {
       busDay(bus).fuelToday += amount;
       await write({ account: bus, amount: -amount, kind: 'fuel', day, ref });
     },
+    async chargeFine(bus, amount, ref) {
+      if (!(amount > 0)) throw new Error(`Fine "${ref}": the amount must be above 0`);
+      busDay(bus).finesToday += amount;
+      await write({ account: bus, amount: -amount, kind: 'fine', day, ref });
+    },
     addDistance(bus, meters) {
       if (meters > 0) busDay(bus).metersToday += meters;
     },
     async settle(settledDay) {
-      // A bus that neither earned, drove nor bought fuel has nothing to settle
+      // A bus that neither earned, drove, bought fuel nor was fined has nothing to settle
       const nights = [...buses]
-        .filter(([, today]) => today.faresToday > 0 || today.metersToday > 0 || today.fuelToday > 0)
+        .filter(
+          ([, today]) =>
+            today.faresToday > 0 ||
+            today.metersToday > 0 ||
+            today.fuelToday > 0 ||
+            today.finesToday > 0,
+        )
         .map(([bus, today]) => settleBus(bus, today, settledDay));
       await Promise.all(nights);
     },

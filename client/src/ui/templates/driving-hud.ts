@@ -1,7 +1,7 @@
 // Template: screen layout while driving. Gauge cluster bottom right (top centre on phones) with
 // the warning lights and wear gauges beside it, money and clock, mission card and bus run panel top
 // right, the cooperative house panel in the middle, the minimap bottom left, the Training Center (K, button top left) (bottom centre on
-// phones, between the steering and pedal buttons), connection status, the leave-seat button top left, the garage popup at its door, the fuel station popup, the full-screen garage with its repairs list (it hides the rest; a rider sees it without the shop while their driver is inside), touch controls on phones, keyboard help on PCs, the start box
+// phones, between the steering and pedal buttons), connection status, the leave-seat button top left, the garage popup at its door, the fuel station popup, the speed limit and next road sign (top centre, right column on phones) with the offense notice, the full-screen garage with its repairs list (it hides the rest; a rider sees it without the shop while their driver is inside), touch controls on phones, keyboard help on PCs, the start box
 // (name, role, online / offline) and the bus list in the middle, loading screen over everything until the vehicle is
 // ready.
 import {
@@ -27,6 +27,7 @@ import { createMinimap } from '../organisms/minimap.ts';
 import { createMissionCard } from '../organisms/mission-card.ts';
 import { createRunPanel } from '../organisms/run-panel.ts';
 import { createServicePanel } from '../organisms/service-panel.ts';
+import { createTrafficPanel } from '../organisms/traffic-panel.ts';
 import { createTouchControls } from '../organisms/touch-controls.ts';
 import { createTrainingCenter } from '../organisms/training-center.ts';
 import { createTravelDoor } from '../organisms/travel-door.ts';
@@ -56,6 +57,7 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
   const dashboard = createDashboard(o.events, o.i18n, o.cfg.dashboard, o.touch);
   const lights = createVehicleLights(o.events, o.i18n, o.touch);
   const service = createServicePanel(o.events, o.i18n);
+  const traffic = createTrafficPanel(o.events, o.i18n, o.cfg.traffic);
   layer.style.setProperty(
     '--dashboard-space',
     `${o.touch ? o.cfg.dashboard.touchWidthPx : o.cfg.dashboard.widthPx}px`,
@@ -99,10 +101,13 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
   topLeft.append(connectionStatus!, leaveSeat!, training.button);
   const topRight = el('div', 'ui-top-right');
   topRight.append(wallet.element, missionCard.element, runPanel.element);
+  // Top centre on a PC; on phones the gauges are there, so it joins the right column
+  (o.touch ? topRight : layer).append(traffic.signal);
   layer.append(
     dashboard.element,
     lights.element,
     service.station,
+    traffic.notice,
     topRight,
     topLeft,
     coopHouse.element,
@@ -130,6 +135,7 @@ export function mountDrivingHud(o: DrivingHudOptions): () => void {
     dashboard.dispose();
     lights.dispose();
     service.dispose();
+    traffic.dispose();
     runPanel.dispose();
     wallet.dispose();
     missionCard.dispose();

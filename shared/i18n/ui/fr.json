@@ -145,7 +145,7 @@
     "night": "Nuit {day} · {time}",
     "balance": "Solde : {amount} Ar",
     "today": "Recette du bus : {amount} Ar ({fares} passagers), partagée la nuit",
-    "settled": "Nuit {day} : versement {versement} Ar, carburant {fuel} Ar, votre part {share} Ar"
+    "settled": "Nuit {day} : versement {versement} Ar, carburant {fuel} Ar, amendes {fines} Ar, votre part {share} Ar"
   },
   "training": {
     "key": "K",

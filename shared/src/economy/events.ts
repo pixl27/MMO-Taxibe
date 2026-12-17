@@ -44,6 +44,19 @@ export const fuelPurchaseRequested = defineEvent<{
   readonly done: (result: PurchaseResult) => void;
 }>('economy.fuelPurchaseRequested');
 
+/**
+ * A bus is fined for a traffic offense (M11). The bus pays (its crew shares the cost at night),
+ * even when it earned nothing yet.
+ */
+export const fineCharged = defineEvent<{
+  /** The world room the bus is in (each room's economy feature answers its own). */
+  readonly roomId: string;
+  readonly bus: AccountId;
+  /** Positive. Unit: whole ariary. */
+  readonly amount: number;
+  readonly ref: string;
+}>('economy.fineCharged');
+
 /** One crew member's share of a bus's day, settled at night. Amounts in whole ariary. */
 export const daySettled = defineEvent<{
   readonly account: AccountId;
@@ -51,6 +64,8 @@ export const daySettled = defineEvent<{
   readonly day: number;
   /** Fuel the bus bought that day. */
   readonly fuel: number;
+  /** Traffic fines of that day. */
+  readonly fines: number;
   readonly versement: number;
   /** This member's share of what was left (negative for a losing day). */
   readonly share: number;
@@ -73,6 +88,7 @@ export interface WalletView {
   readonly lastSettlement?: {
     readonly day: number;
     readonly fuel: number;
+    readonly fines: number;
     readonly versement: number;
     readonly share: number;
   };

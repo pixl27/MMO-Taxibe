@@ -1,5 +1,5 @@
 // The night settlement of one bus's day (M9, design notes 1.5 and 1.20): the versement to the bus
-// owner if it worked that day, then what's left (after the fuel the bus bought at the pump during
+// owner if it worked that day, then what's left (after the fuel the bus bought and its fines during
 // the day, already in the ledger) shared equally by its crew. Pure.
 import type { EconomyConfig } from './config.schema.ts';
 import { NPC_BUS_OWNER, type AccountId, type LedgerEntryInput } from './ledger.ts';

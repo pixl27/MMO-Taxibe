@@ -120,8 +120,26 @@ describe('economy', () => {
     await economy.settle(1);
     // 18,000 earned - 5,000 fuel - 10,000 versement = 3,000, 1,500 each
     expect(settled).toEqual([
-      { account: rabe, bus, day: 1, fuel: 5_000, versement: 10_000, share: 1_500, balance: 1_500 },
-      { account: koto, bus, day: 1, fuel: 5_000, versement: 10_000, share: 1_500, balance: 1_500 },
+      {
+        account: rabe,
+        bus,
+        day: 1,
+        fuel: 5_000,
+        fines: 0,
+        versement: 10_000,
+        share: 1_500,
+        balance: 1_500,
+      },
+      {
+        account: koto,
+        bus,
+        day: 1,
+        fuel: 5_000,
+        fines: 0,
+        versement: 10_000,
+        share: 1_500,
+        balance: 1_500,
+      },
     ]);
     expect(await ledger.balance(bus)).toBe(0);
     expect(await ledger.balance(rabe)).toBe(1_500);
@@ -134,7 +152,7 @@ describe('economy', () => {
     expect(economy.bus(bus)).toBeUndefined();
     expect(economy.player(rabe)).toMatchObject({
       balance: 1_500,
-      lastSettlement: { day: 1, fuel: 5_000, versement: 10_000, share: 1_500 },
+      lastSettlement: { day: 1, fuel: 5_000, fines: 0, versement: 10_000, share: 1_500 },
     });
     // Nothing to settle for a crew that neither earned nor drove
     economy.addCrew(bus, rabe);

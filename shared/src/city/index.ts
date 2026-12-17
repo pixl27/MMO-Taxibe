@@ -6,6 +6,7 @@ export {
   type CityBox,
   type CityLayout,
   type CityPlace,
+  type CityStreets,
   type PlaceId,
 } from './grid-city.ts';
 export { createDoorWatch, type DoorChange, type DoorWatch } from './doors.ts';

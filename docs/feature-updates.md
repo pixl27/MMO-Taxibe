@@ -25,6 +25,13 @@ Template:
 
 ## Log
 
+### 2026-12-17: Road signs, traffic lights and traffic fines
+- **Type:** Added
+- **Commit:** pending
+- **Author:** NyAvoKevin (with Claude)
+- **Area:** `shared/src/traffic/`, `server/src/traffic/`, `client/src/traffic/` (M11, config `client/traffic.json` and `server/traffic.json`, `sandbox:traffic`), `client/src/ui/organisms/traffic-panel.ts` (M13), `shared/src/economy/` and `server/src/economy/` (M9: `fineCharged`, `fine` ledger rows, `settledFines`), `shared/src/city/grid-city.ts` (M20: `streets`)
+- **What changed:** The city has traffic lights, stop signs with painted lines and 50 km/h limit signs. Speeding, running a red light, not stopping at a stop sign and driving on the left are offenses: online the server judges them and fines the bus at once, and the crew shares the cost at night (shown in the settlement). Offline the offense is shown without a fine. The screen shows the speed limit and the next light or stop sign with its distance.
+
 ### 2026-12-17: Passengers look like people
 - **Type:** Modified
 - **Commit:** 1827ab8

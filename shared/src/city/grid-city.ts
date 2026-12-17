@@ -21,9 +21,19 @@ export interface CityBox {
   readonly color: string;
 }
 
+/** The street grid: centre lines, and the width of every street. Unit: meters. */
+export interface CityStreets {
+  /** x of the streets along Z, ascending. */
+  readonly xs: readonly number[];
+  /** z of the streets along X, ascending. */
+  readonly zs: readonly number[];
+  readonly width: number;
+}
+
 export interface CityLayout {
   /** Road surface at y = 0, centred on the origin, walls and margin included. */
   readonly ground: { readonly width: number; readonly depth: number; readonly color: string };
+  readonly streets: CityStreets;
   /** Raised sidewalk blocks (solid). */
   readonly blocks: readonly CityBox[];
   /** Park blocks (solid, off-road). */
@@ -188,6 +198,11 @@ export function generateGridCity(cfg: CityConfig['testCity']): CityLayout {
       width: sizeX + 2 * (t + cfg.groundMargin),
       depth: sizeZ + 2 * (t + cfg.groundMargin),
       color: colors.road,
+    },
+    streets: {
+      xs: Array.from({ length: cfg.blocksX + 1 }, (_, i) => streetX(i)),
+      zs: Array.from({ length: cfg.blocksZ + 1 }, (_, j) => streetZ(j)),
+      width: roadWidth,
     },
     blocks,
     parks,

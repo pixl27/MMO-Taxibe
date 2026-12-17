@@ -3,11 +3,12 @@
 // deleted, only corrected by new ones. This file holds the rules; stores (memory now, PostgreSQL
 // with accounts in M15) implement LedgerStore on the server.
 
-/** What a money change is for. New kinds (fine, bribe, repair) come with their modules. */
+/** What a money change is for. New kinds (bribe, repair) come with their modules. */
 export const LEDGER_KINDS = [
   'fare',
   'refund',
   'fuel',
+  'fine',
   'versement',
   'crewShare',
   'purchase',
@@ -16,7 +17,7 @@ export type LedgerKind = (typeof LEDGER_KINDS)[number];
 
 /**
  * Who owns the money. MVP: players by test name (`player:<name>`), until accounts (M15), and
- * buses (`bus:<id>`): a bus earns the fares and pays fuel and versement, and each night its
+ * buses (`bus:<id>`): a bus earns the fares and pays fuel, fines and versement, and each night its
  * result is shared out to its crew (design notes 1.20), so it ends every day at 0.
  */
 export type AccountId = string;
