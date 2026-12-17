@@ -134,7 +134,7 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 
 Buses separate from players: the driver, and roles registered by other modules (M30). Must keep working with drivers only (1.20).
 
-- [ ] P1 · Sandbox: a scripted bus with test passengers to try roles and disconnect cases without real players
+- [x] P1 · Sandbox: a scripted bus with test passengers to try roles and disconnect cases without real players (`server/src/crew/sandbox.ts`, `launch-crews-sandbox.bat`)
 - [x] P1 · Interface: driver role, registered roles, join choice, bus state, events (`shared/src/crew/`)
 - [x] P1 · Crews on the server: buses separate from players, the driver gets a bus of their own, registered roles join without a vehicle and take a free seat (`crew.takeSeat`), ride along with the bus; auto-collect without a fare collector; money per bus, split equally (1.20; `server/src/crew/`)
 - [x] P1 · Role choice in the start box (when a role other than driver is registered), and the bus list for a player who has no seat yet; leave the seat to pick another bus (`client/src/crew/`, `client/src/ui/`)

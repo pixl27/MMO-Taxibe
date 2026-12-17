@@ -77,7 +77,8 @@ async function start(
   options: {
     receveur?: boolean;
     passengers?: boolean;
-    capacity?: number;
+    /** Most people waiting at once (many: riders keep coming). */
+    waiting?: number;
     graceSeconds?: number;
   } = {},
 ) {
@@ -98,13 +99,12 @@ async function start(
     npcs: {
       ...current.npcs,
       spawnEverySeconds: 0.2,
-      maxWaitingPerVariant: options.capacity ?? current.npcs.maxWaitingPerVariant,
+      maxWaitingPerVariant: options.waiting ?? current.npcs.maxWaitingPerVariant,
       atStopShare: 1,
       standInBus: {
         ...current.npcs.standInBus,
         variantId: '0-mena',
         testCityRoute: false,
-        capacity: options.capacity ?? current.npcs.standInBus.capacity,
       },
     },
   });
@@ -187,8 +187,9 @@ describe('crews server', () => {
   );
 
   it('collects fares on boarding only while no receveur is aboard', async () => {
-    // A big bus and many waiting, so riders keep coming after the receveur sits down
-    const join = await start({ passengers: true, capacity: 60 });
+    // Many waiting (the van holds its interior's places), so riders keep coming after the
+    // receveur sits down
+    const join = await start({ passengers: true, waiting: 60 });
     const driver = await join('Rabe');
     // Alone: riders pay as they board
     await waitFor(() =>
