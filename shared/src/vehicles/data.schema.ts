@@ -9,6 +9,21 @@ import { interiorSchema, type VehicleInterior } from './interior.schema.ts';
 const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'lowercase letters, digits and dashes');
 const vec3 = z.tuple([z.number(), z.number(), z.number()]);
 const positive = z.number().positive();
+/** What a vehicle can sound like; each maps to a sound id of shared/data/audio/. */
+export const VEHICLE_SOUND_ROLES = [
+  'engineOnLoad',
+  'engineOffLoad',
+  'idle',
+  'turbo',
+  'skid',
+  'road',
+  'impact',
+  'startup',
+  'brake',
+  'handbrake',
+] as const;
+export type VehicleSoundRole = (typeof VEHICLE_SOUND_ROLES)[number];
+
 const modelUrl = z
   .string()
   .regex(/^models\/[a-z0-9/_-]+\.glb$/, 'path under client/public/, e.g. "models/driving/x.glb"');
@@ -82,6 +97,12 @@ export const vehicleSpecSchema = z.strictObject({
     centerOfMass: vec3.describe('Centre of mass in the body frame. Unit: meters.'),
     cabCameraPosition: vec3.describe('Driver eye position for the cab camera. Unit: meters.'),
   }),
+  sounds: z
+    .partialRecord(z.enum(VEHICLE_SOUND_ROLES), z.string().min(1))
+    .optional()
+    .describe(
+      "This vehicle's own sounds (ids from shared/data/audio/); the others come from audio.json.",
+    ),
   gearbox: z.strictObject({
     gearTopSpeedsKmh: z
       .array(positive)

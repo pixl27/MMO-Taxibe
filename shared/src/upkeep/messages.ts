@@ -1,6 +1,7 @@
-// What a player sends about their parts and garage visits (M10), with the validators the server
-// uses (rule 16).
+// What a player sends about their parts, garage visits and service (fuel, repairs) (M10), with
+// the validators the server uses (rule 16).
 import { PART_ACTIONS, PART_REFUSALS, type PartRefusal, type PartRequest } from './parts.ts';
+import { REPAIR_KINDS, type RepairKind } from './service.ts';
 
 export const UPKEEP_MESSAGES = {
   /** Buy the next level of a part, fit it or remove it (PartRequest). */
@@ -9,7 +10,23 @@ export const UPKEEP_MESSAGES = {
   partRefused: 'upkeep.partRefused',
   /** The driver went into the garage or came out ({ inside }), so their crew sees it too. */
   garage: 'upkeep.garage',
+  /** Fill the tank, stopped at the fuel station ({}). */
+  refuel: 'upkeep.refuel',
+  /** Repair one thing in the garage ({ kind }). */
+  repair: 'upkeep.repair',
+  /** Server → client: a refuel or repair was refused ({ reason }). */
+  serviceRefused: 'upkeep.serviceRefused',
 } as const;
+
+export const SERVICE_REFUSALS = [
+  'notAtStation',
+  'notInGarage',
+  'nothingToDo',
+  'noMoney',
+  'busy',
+  'failed',
+] as const;
+export type ServiceRefusal = (typeof SERVICE_REFUSALS)[number];
 
 const ID_MAX_LENGTH = 64;
 
@@ -35,4 +52,12 @@ export function parseGarageVisit(raw: unknown): boolean | undefined {
 
 export function parsePartRefusal(raw: unknown): PartRefusal | undefined {
   return isRecord(raw) ? PART_REFUSALS.find((reason) => reason === raw['reason']) : undefined;
+}
+
+export function parseRepairRequest(raw: unknown): RepairKind | undefined {
+  return isRecord(raw) ? REPAIR_KINDS.find((kind) => kind === raw['kind']) : undefined;
+}
+
+export function parseServiceRefusal(raw: unknown): ServiceRefusal | undefined {
+  return isRecord(raw) ? SERVICE_REFUSALS.find((reason) => reason === raw['reason']) : undefined;
 }

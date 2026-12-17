@@ -1,7 +1,10 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { AudioConfig, SoundManifest, VehicleTelemetry } from '@taxibe/shared';
 import audioJson from '../../../shared/config/client/audio.json';
+import vanSounds from '../../../shared/data/audio/van.json';
 import vehicleSounds from '../../../shared/data/audio/vehicle.json';
+import vanJson from '../../../shared/data/vehicles/van.json';
 import { generate } from './atoms/recipes.ts';
 import { vehicleMix } from './molecules/vehicle-mix.ts';
 
@@ -40,6 +43,8 @@ describe('vehicle mix', () => {
     load: 0,
     shifting: false,
     skid: 0,
+    brake: 0,
+    handbrake: false,
     grounded: true,
     offroad: false,
     position: [0, 0, 0],
@@ -71,10 +76,47 @@ describe('vehicle mix', () => {
     expect(mix({ speedKmh: 10, grounded: false }).road.volume).toBe(0);
   });
 
+  it('plays the idle loop at idle, the engine loops above it, after the startup', () => {
+    const at = (t: Partial<VehicleTelemetry>, engineFade = 1) =>
+      vehicleMix(
+        {
+          telemetry: { ...telemetry, ...t },
+          skid: 0,
+          redlineRpm: 4300,
+          engineBaseRpm: 1000,
+          idleBaseRpm: 800,
+          engineFade,
+        },
+        cfg,
+      );
+    expect(at({ rpm: 800 }).idle.volume).toBeGreaterThan(0);
+    expect(at({ rpm: 800 }).engineOffLoad.volume).toBe(0);
+    expect(at({ rpm: 3000 }).idle.volume).toBe(0);
+    expect(at({ rpm: 3000 }).engineOffLoad.volume).toBeGreaterThan(0);
+    expect(at({ rpm: 800 }, 0).idle.volume).toBe(0);
+    // No idle sound: the engine loops idle, as before
+    expect(mix({}).idle.volume).toBe(0);
+  });
+
   it('follows the tyre squeal', () => {
     expect(mix({}, 0).skid.volume).toBe(0);
     expect(mix({ speedKmh: 60 }, 1).skid.volume).toBeCloseTo(
       cfg.vehicle.skid.gain * cfg.masterVolume,
     );
+  });
+});
+
+describe('vehicle sounds', () => {
+  it('the van names sounds that exist, with files under client/public/', () => {
+    const sounds = new Map(
+      [...(vanSounds as SoundManifest).sounds, ...manifest.sounds].map((s) => [s.id, s]),
+    );
+    for (const id of Object.values((vanJson as { sounds: Record<string, string> }).sounds)) {
+      const sound = sounds.get(id);
+      expect(sound, id).toBeDefined();
+      if (sound?.source.type === 'file') {
+        expect(existsSync(new URL(`../../public/${sound.source.url}`, import.meta.url))).toBe(true);
+      }
+    }
   });
 });

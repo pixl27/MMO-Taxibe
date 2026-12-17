@@ -1,5 +1,5 @@
 {
-  "keyboardHelp": "W/S: mandeha/frena · A/D: mivily · Space: frein à main · R: averina · C: fakantsary · M: sarintany · Totozy: mijery · Kodiarana: zoom · Esc: totozy malalaka",
+  "keyboardHelp": "W/S: mandeha/frena · A/D: mivily · Space: frein à main · R: averina · C: fakantsary · M: sarintany · K: fiofanana · Totozy: mijery · Kodiarana: zoom · Esc: totozy malalaka",
   "clickToDrive": "Tsindrio ny efijery raha hitondra",
   "loading": "Andraso kely... {percent}%",
   "run": {
@@ -93,7 +93,8 @@
       "speedRoad": "Mankany amin'ny lalan'ny hafainganana",
       "city": "Miverina an-tanàna",
       "objective": "Tanjona",
-      "route": "Lalan'ny iraka"
+      "route": "Lalan'ny iraka",
+      "fuelStation": "Fivarotana solika"
     }
   },
   "travel": {
@@ -145,5 +146,60 @@
     "balance": "Volanao : {amount} Ar",
     "today": "Vola azon'ny fiara : {amount} Ar ({fares} mpandeha), zaraina amin'ny alina",
     "settled": "Alina {day} : versement {versement} Ar, solika {fuel} Ar, anjaranao {share} Ar"
+  },
+  "training": {
+    "key": "K",
+    "open": "Fiofanana",
+    "title": "Foibe fiofanana",
+    "close": "Hidio ny fiofanana",
+    "testNote": "Andrana: maimaim-poana ny ambaratonga ary tsy manova ny lalao aloha.",
+    "loadout": "Fahaiza-manao ampiasaina",
+    "untrained": "Tsy voaofana",
+    "train": "Andrana: +1 ambaratonga",
+    "equip": "Ampiasao",
+    "unequip": "Esory",
+    "price": "Fiofanana: {amount} Ar",
+    "challenge": "Fanamby: {text}",
+    "needs": "Ilaina aloha: {skills}",
+    "slots": "{used} / {slots} ampiasaina",
+    "empty": "Tsy misy aloha",
+    "totals": "Vokatra rehetra (voafetra)",
+    "capped": "(fetra)"
+  },
+  "lights": {
+    "fuel": "Lasantsy efa ho lany",
+    "engineHot": "Mafana ny motera",
+    "tyres": "Kodiarana efa lany",
+    "brakes": "Frena efa lany",
+    "engine": "Motera: mihena ny heriny",
+    "handbrake": "Frein à main voasintona",
+    "gauges": {
+      "fuel": "Lasan.",
+      "temp": "Hafa.",
+      "tyres": "Kodia.",
+      "brakes": "Frena"
+    }
+  },
+  "service": {
+    "stationTitle": "Tobin-tsolika",
+    "fill": "Hameno tanteraka — {liters} L · {price}",
+    "full": "Feno ny fitoeran-tsolika",
+    "free": "maimaim-poana raha tsy an-tserasera",
+    "repairsTitle": "Fanamboarana",
+    "kinds": {
+      "tyres": "Kodiarana",
+      "brakes": "Fiatoana",
+      "engine": "Motera"
+    },
+    "repair": "Amboary · {price}",
+    "ok": "Tsara toetra",
+    "refused": {
+      "notAtStation": "Mijanòna eo amin'ny tobin-tsolika vao mameno.",
+      "notInGarage": "Ao amin'ny garazy no anamboarana.",
+      "nothingToDo": "Tsy misy atao.",
+      "noMoney": "Tsy ampy ny vola.",
+      "busy": "Misy fandoavana efa mandeha.",
+      "failed": "Tsy nety ny fandoavana, andramo indray."
+    }
   }
 }

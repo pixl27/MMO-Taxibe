@@ -41,23 +41,6 @@ export const economyConfigSchema = z.strictObject({
     .describe(
       'Daily sum a crew owes the bus owner, settled at night, only for days they worked (earned at least one fare). Unit: whole ariary.',
     ),
-  fuel: z
-    .strictObject({
-      pricePerLiterAriary: z
-        .number()
-        .int()
-        .min(0)
-        .max(100_000)
-        .describe('Diesel price. Unit: whole ariary per liter.'),
-      litersPer100Km: z
-        .number()
-        .min(0)
-        .max(100)
-        .describe('Fuel a bus uses. Unit: liters per 100 km.'),
-    })
-    .describe(
-      'Fuel cost, charged at night for the distance driven that day (tanks come with M10).',
-    ),
   maxCountedSpeedMetersPerSecond: z
     .number()
     .positive()

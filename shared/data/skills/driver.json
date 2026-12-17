@@ -1,0 +1,345 @@
+{
+  "role": "driver",
+  "skills": [
+    {
+      "id": "driver-defensive-driving",
+      "family": "control",
+      "tier": 1,
+      "price": 2000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "collisionPenalty",
+          "perLevel": [4, 8, 12]
+        }
+      ]
+    },
+    {
+      "id": "driver-smooth-operator",
+      "family": "control",
+      "tier": 2,
+      "price": 6000,
+      "prerequisites": ["driver-defensive-driving"],
+      "effects": [
+        {
+          "stat": "fuelSaving",
+          "perLevel": [3, 6, 9]
+        },
+        {
+          "stat": "tireSaving",
+          "perLevel": [2, 4, 6]
+        }
+      ]
+    },
+    {
+      "id": "driver-progressive-throttle",
+      "family": "control",
+      "tier": 2,
+      "price": 6000,
+      "prerequisites": ["driver-smooth-operator"],
+      "effects": [
+        {
+          "stat": "tireSaving",
+          "perLevel": [2, 3, 4]
+        },
+        {
+          "stat": "passengerComfort",
+          "perLevel": [2, 4, 6]
+        }
+      ]
+    },
+    {
+      "id": "driver-braking-discipline",
+      "family": "control",
+      "tier": 3,
+      "price": 15000,
+      "prerequisites": ["driver-progressive-throttle"],
+      "effects": [
+        {
+          "stat": "brakeSaving",
+          "perLevel": [3, 6, 9]
+        },
+        {
+          "stat": "passengerComfort",
+          "perLevel": [1, 2, 3]
+        }
+      ]
+    },
+    {
+      "id": "driver-hill-start-control",
+      "family": "control",
+      "tier": 3,
+      "price": 15000,
+      "prerequisites": ["driver-braking-discipline"],
+      "effects": [
+        {
+          "stat": "incidentPenalty",
+          "perLevel": [2, 4, 6]
+        }
+      ]
+    },
+    {
+      "id": "driver-precision-parking",
+      "family": "control",
+      "tier": 1,
+      "price": 2000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "boardingTime",
+          "perLevel": [2, 4, 6]
+        }
+      ]
+    },
+    {
+      "id": "driver-load-stability",
+      "family": "control",
+      "tier": 1,
+      "price": 2000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "passengerComfort",
+          "perLevel": [3, 6, 9]
+        }
+      ]
+    },
+    {
+      "id": "driver-emergency-braking",
+      "family": "control",
+      "tier": 1,
+      "price": 2000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "collisionPenalty",
+          "perLevel": [3, 6, 9]
+        }
+      ]
+    },
+    {
+      "id": "driver-night-operations",
+      "family": "route",
+      "tier": 1,
+      "price": 2000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "hazardWarningSeconds",
+          "perLevel": [1, 2, 3]
+        }
+      ]
+    },
+    {
+      "id": "driver-rain-driving",
+      "family": "route",
+      "tier": 1,
+      "price": 2000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "collisionPenalty",
+          "perLevel": [2, 4, 6]
+        },
+        {
+          "stat": "passengerComfort",
+          "perLevel": [1, 2, 3]
+        }
+      ]
+    },
+    {
+      "id": "driver-dust-rough-road",
+      "family": "route",
+      "tier": 1,
+      "price": 2000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "wearSaving",
+          "perLevel": [3, 6, 9]
+        }
+      ]
+    },
+    {
+      "id": "driver-heat-management",
+      "family": "route",
+      "tier": 1,
+      "price": 2000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "heatSaving",
+          "perLevel": [3, 6, 9]
+        }
+      ]
+    },
+    {
+      "id": "driver-route-memory",
+      "family": "route",
+      "tier": 1,
+      "price": 2000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "routeInformation",
+          "perLevel": [1, 2, 3]
+        },
+        {
+          "stat": "hazardWarningSeconds",
+          "perLevel": [1, 2, 3]
+        }
+      ]
+    },
+    {
+      "id": "driver-traffic-sense",
+      "family": "route",
+      "tier": 2,
+      "price": 6000,
+      "prerequisites": ["driver-route-memory"],
+      "effects": [
+        {
+          "stat": "routeInformation",
+          "perLevel": [1, 1, 2]
+        }
+      ]
+    },
+    {
+      "id": "driver-alternate-routes",
+      "family": "route",
+      "tier": 3,
+      "price": 15000,
+      "prerequisites": ["driver-hazard-reading"],
+      "effects": [
+        {
+          "stat": "routeInformation",
+          "perLevel": [1, 2, 3]
+        }
+      ]
+    },
+    {
+      "id": "driver-hazard-reading",
+      "family": "route",
+      "tier": 2,
+      "price": 6000,
+      "prerequisites": ["driver-traffic-sense"],
+      "effects": [
+        {
+          "stat": "hazardWarningSeconds",
+          "perLevel": [1, 2, 4]
+        }
+      ]
+    },
+    {
+      "id": "driver-stop-timing",
+      "family": "route",
+      "tier": 3,
+      "price": 15000,
+      "prerequisites": ["driver-alternate-routes"],
+      "effects": [
+        {
+          "stat": "routeInformation",
+          "perLevel": [1, 2, 3]
+        }
+      ]
+    },
+    {
+      "id": "driver-mechanical-sense",
+      "family": "mechanical",
+      "tier": 1,
+      "price": 2000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "breakdownWarningSeconds",
+          "perLevel": [2, 4, 6]
+        }
+      ]
+    },
+    {
+      "id": "driver-preventive-maintenance",
+      "family": "mechanical",
+      "tier": 2,
+      "price": 6000,
+      "prerequisites": ["driver-mechanical-sense"],
+      "effects": [
+        {
+          "stat": "wearSaving",
+          "perLevel": [2, 4, 6]
+        },
+        {
+          "stat": "maintenanceWarning",
+          "perLevel": [1, 1, 2]
+        }
+      ]
+    },
+    {
+      "id": "driver-breakdown-response",
+      "family": "mechanical",
+      "tier": 1,
+      "price": 2000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "teamDowntime",
+          "perLevel": [4, 8, 12]
+        }
+      ]
+    },
+    {
+      "id": "driver-fuel-planner",
+      "family": "mechanical",
+      "tier": 2,
+      "price": 6000,
+      "prerequisites": ["driver-preventive-maintenance"],
+      "effects": [
+        {
+          "stat": "fuelSaving",
+          "perLevel": [2, 3, 4]
+        }
+      ]
+    },
+    {
+      "id": "driver-tire-preservation",
+      "family": "mechanical",
+      "tier": 3,
+      "price": 15000,
+      "prerequisites": ["driver-fuel-planner"],
+      "effects": [
+        {
+          "stat": "tireSaving",
+          "perLevel": [3, 5, 7]
+        }
+      ]
+    },
+    {
+      "id": "driver-cooling-awareness",
+      "family": "mechanical",
+      "tier": 3,
+      "price": 15000,
+      "prerequisites": ["driver-tire-preservation"],
+      "effects": [
+        {
+          "stat": "heatSaving",
+          "perLevel": [3, 5, 7]
+        }
+      ]
+    },
+    {
+      "id": "driver-passenger-care",
+      "family": "mechanical",
+      "tier": 1,
+      "price": 2000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "passengerComfort",
+          "perLevel": [3, 5, 8]
+        },
+        {
+          "stat": "income",
+          "perLevel": [1, 2, 3]
+        }
+      ]
+    }
+  ]
+}

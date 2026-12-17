@@ -6,6 +6,7 @@ export {
   daySettled,
   gameClockChanged,
   ledgerEntryAdded,
+  fuelPurchaseRequested,
   purchaseRequested,
   walletChanged,
   type PurchaseResult,
@@ -24,11 +25,5 @@ export {
   type LedgerKind,
   type LedgerStore,
 } from './ledger.ts';
-export {
-  fuelCost,
-  settleDay,
-  splitShares,
-  type CrewShare,
-  type DayActivity,
-} from './settlement.ts';
+export { settleDay, splitShares, type CrewShare, type DayActivity } from './settlement.ts';
 export { CLOCK_STATE_FIELD, ClockState, WALLETS_STATE_FIELD, WalletState } from './state.ts';

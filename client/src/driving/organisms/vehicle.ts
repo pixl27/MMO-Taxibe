@@ -99,6 +99,7 @@ export function createVehicle(o: VehicleOptions): Vehicle {
   const selfReset = createSelfReset(cfg);
   let gearbox: GearboxState = initialGearbox(spec);
   let skid = 0;
+  let pedals = { brake: 0, handbrake: false };
   let offroad = false;
   let quietFor = 0;
   let cooldown = 0;
@@ -143,6 +144,7 @@ export function createVehicle(o: VehicleOptions): Vehicle {
         body.spec, // not `spec`: fitted parts change it
         cfg.gearbox,
       );
+      pedals = { brake: controls.brake, handbrake: controls.handbrake };
       offroad = false;
       for (let i = 0; i < body.controller.numWheels(); i++) {
         if (o.level.isOffroad(body.controller.wheelGroundObject(i))) offroad = true;
@@ -178,6 +180,7 @@ export function createVehicle(o: VehicleOptions): Vehicle {
       load: gearbox.load,
       shifting: gearbox.shiftTimer > 0,
       skid,
+      ...pedals,
       grounded: body.groundedWheels() > 0,
       offroad,
       position: [object.position.x, object.position.y, object.position.z],

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readClock, daySeconds } from './clock.ts';
 import type { EconomyConfig, TimeConfig } from './config.schema.ts';
 import { invalidEntryReason, NPC_BUS_OWNER, playerAccount, sumBalance } from './ledger.ts';
-import { fuelCost, settleDay, splitShares } from './settlement.ts';
+import { settleDay, splitShares } from './settlement.ts';
 
 const time: TimeConfig = {
   serviceMinutes: 50,
@@ -12,7 +12,6 @@ const time: TimeConfig = {
 };
 const economy: EconomyConfig = {
   versementAriary: 10_000,
-  fuel: { pricePerLiterAriary: 5_000, litersPer100Km: 10 },
   maxCountedSpeedMetersPerSecond: 60,
 };
 const MINUTE = 60;
@@ -83,27 +82,16 @@ describe('ledger rules', () => {
 describe('night settlement', () => {
   const rabe = playerAccount('Rabe');
 
-  it('charges fuel for the distance, in whole ariary', () => {
-    // 10 km at 10 L/100 km = 1 L = 5 000 Ar
-    expect(fuelCost(10_000, economy.fuel)).toBe(5_000);
-    expect(fuelCost(333, economy.fuel)).toBe(167);
-    expect(fuelCost(-50, economy.fuel)).toBe(0);
-  });
-
-  it('charges fuel and the versement to the bus owner after a day of work', () => {
-    const entries = settleDay({ account: rabe, day: 3, metersDriven: 10_000, fares: 12 }, economy);
+  it('charges the versement to the bus owner after a day of work', () => {
+    const entries = settleDay({ account: rabe, day: 3, fares: 12 }, economy);
     expect(entries).toEqual([
-      { account: rabe, amount: -5_000, kind: 'fuel', day: 3 },
       { account: rabe, amount: -10_000, kind: 'versement', counterparty: NPC_BUS_OWNER, day: 3 },
     ]);
     expect(entries.every((e) => invalidEntryReason(e) === undefined)).toBe(true);
   });
 
-  it('asks no versement for a day without fares, and nothing for a day without driving', () => {
-    expect(settleDay({ account: rabe, day: 1, metersDriven: 2_000, fares: 0 }, economy)).toEqual([
-      { account: rabe, amount: -1_000, kind: 'fuel', day: 1 },
-    ]);
-    expect(settleDay({ account: rabe, day: 1, metersDriven: 0, fares: 0 }, economy)).toEqual([]);
+  it('asks no versement for a day without fares (fuel is paid at the pump, not here)', () => {
+    expect(settleDay({ account: rabe, day: 1, fares: 0 }, economy)).toEqual([]);
   });
 });
 

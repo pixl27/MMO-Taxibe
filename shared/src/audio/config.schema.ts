@@ -13,14 +13,20 @@ export const audioConfigSchema = z.strictObject({
     .max(48000)
     .describe('Rate of generated sounds: lower = less memory and CPU. Unit: hertz.'),
   vehicle: z.strictObject({
-    sounds: z.strictObject({
-      engineOnLoad: soundId,
-      engineOffLoad: soundId,
-      turbo: soundId,
-      skid: soundId,
-      road: soundId,
-      impact: soundId,
-    }),
+    sounds: z
+      .strictObject({
+        engineOnLoad: soundId,
+        engineOffLoad: soundId,
+        turbo: soundId,
+        skid: soundId,
+        road: soundId,
+        impact: soundId,
+        idle: soundId.optional(),
+        startup: soundId.optional(),
+        brake: soundId.optional(),
+        handbrake: soundId.optional(),
+      })
+      .describe("Default sounds; a vehicle's data can name its own (vehicles' `sounds`)."),
     engine: z.strictObject({
       pitchMin: z.number().positive(),
       pitchMax: z.number().positive(),
@@ -32,6 +38,26 @@ export const audioConfigSchema = z.strictObject({
       offLoadCut: gain.describe('Off-load volume removed at full load.'),
       offLoadGain: gain,
     }),
+    idle: z.strictObject({
+      gain,
+      fadeRpm: z.number().positive().describe('Gone this far above idle rpm. Unit: rpm.'),
+      loadCut: gain.describe('Idle volume removed at full throttle.'),
+    }),
+    startup: z.strictObject({
+      gain,
+      engineDelaySeconds: z
+        .number()
+        .min(0)
+        .describe('The engine loops start this long after the startup sound. Unit: seconds.'),
+      fadeSeconds: z.number().positive().describe('Then fade in over this. Unit: seconds.'),
+    }),
+    brake: z.strictObject({
+      gain,
+      pedalThreshold: z.number().min(0).max(1).describe('Brake pedal from which it plays.'),
+      minSpeedKmh: z.number().min(0).describe('Not below this speed. Unit: km/h.'),
+      fullSpeedKmh: z.number().positive().describe('Full volume from this speed. Unit: km/h.'),
+    }),
+    handbrake: z.strictObject({ gain }),
     turbo: z.strictObject({
       pitchBase: z.number().positive(),
       pitchRpm: z.number().min(0).describe('Pitch added at redline.'),

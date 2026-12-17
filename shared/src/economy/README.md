@@ -8,7 +8,7 @@ The rules of money and time, the same on the server, in clients and in tools. Pu
 |---|---|
 | `clock.ts` | `readClock(worldSeconds, config)`: day number, phase (`service` / `night`), game hour and minute, real seconds left in the phase. `daySeconds(config)` |
 | `ledger.ts` | Ledger rules: entry kinds (`fare`, `refund`, `fuel`, `versement`; new kinds come with their modules), `invalidEntryReason()` (whole, non-zero ariary, known kind, day 1+), `sumBalance()`, account ids (`playerAccount(name)`, `NPC_BUS_OWNER`) and the `LedgerStore` interface the server implements |
-| `settlement.ts` | `fuelCost(meters, fuel)` and `settleDay(activity, config)`: the ledger entries of a night (fuel for the distance, the versement to the bus owner if at least one fare was earned) |
+| `settlement.ts` | `settleDay(activity, config)`: the ledger entries of a night (the versement to the bus owner if at least one fare was earned; fuel is bought at the station during the day, `fuelPurchaseRequested`) |
 | `events.ts` | Server: `dayPhaseChanged`, `ledgerEntryAdded`, `daySettled`. Client: `gameClockChanged` (once per game minute), `walletChanged` (`WalletView`) |
 | `state.ts` | What clients see, synced in the world room: `clock` (`ClockState`: whole seconds since day 1) and `wallets` (`WalletState` per session: balance, today's fares, earnings and distance in hectometers, the last settlement) |
 | `config.schema.ts`, `config.ts` | `client/time.json` (day length and hours) and `server/economy.json` (versement, diesel price and use, distance check, stand-in fare collection) |
@@ -24,4 +24,4 @@ A 1-hour day: 50 minutes of service (05:00 to 21:00), 10 of night. Versement 10,
 
 ## Tests
 
-`economy.test.ts`: the clock (phase lengths, game hours at their own speed), ledger rules, fuel cost and settlement (no versement on a day without fares).
+`economy.test.ts`: the clock (phase lengths, game hours at their own speed), ledger rules and settlement (no versement on a day without fares).

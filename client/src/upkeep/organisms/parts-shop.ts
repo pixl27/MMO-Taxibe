@@ -1,9 +1,9 @@
 // Organism: the player's vehicle parts. Online, the server owns them: requests go to it and the
 // synced state comes back. Offline there is no money, so every part is free to try, by the same
 // rules, until the page closes. Either way it says how the vehicle drives now
-// (playerVehicleTuned) and what the garage shows (partsShopChanged).
+// (tune, which adds the vehicle's condition) and what the garage shows (partsShopChanged).
 //   vehicleSpawned / roomJoined / connectionStatusChanged / walletChanged / partRequested → in
-//   playerVehicleTuned / partsShopChanged / partRefused / messageToServer                → out
+//   tune / partsShopChanged / partRefused / messageToServer                              → out
 import {
   applyPartRequest,
   connectionStatusChanged,
@@ -16,7 +16,6 @@ import {
   PARTS_STATE_FIELD,
   partsShopChanged,
   partsShopView,
-  playerVehicleTuned,
   readParts,
   roomJoined,
   specWithParts,
@@ -49,6 +48,8 @@ export interface PartsShopOptions {
   /** The player's vehicle without parts, once it has spawned. */
   readonly baseSpec: () => VehicleSpec | undefined;
   readonly stats: (spec: VehicleSpec) => VehicleStats;
+  /** The vehicle with its parts (the condition is added on top). */
+  readonly tune: (spec: VehicleSpec) => void;
 }
 
 export function createPartsShop(o: PartsShopOptions): PartsShop {
@@ -120,7 +121,7 @@ export function createPartsShop(o: PartsShopOptions): PartsShop {
       if (!changed || !base) return;
       changed = false;
       const setup = o.setupOf(base.id) ?? { vehicle: base.id, tiers: [], parts: [] };
-      events.emit(playerVehicleTuned, { spec: specWithParts(base, setup, current) });
+      o.tune(specWithParts(base, setup, current));
       events.emit(
         partsShopChanged,
         partsShopView(base, setup, current, room ? balance : undefined, o.stats),
