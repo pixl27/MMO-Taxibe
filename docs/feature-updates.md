@@ -25,6 +25,20 @@ Template:
 
 ## Log
 
+### 2026-12-17: Passengers look like people
+- **Type:** Modified
+- **Commit:** pending
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `client/src/passengers/` (M7: `person-geometry.ts`, `person-look.ts`, `person-material.ts`, `people-mesh.ts`, riders and crowds, sandbox `people.html`), config `people` and `riders.unpaidMarker` in `client/passengers.json` (capsule settings removed), `client/src/receveur/templates/receveur-play.ts`
+- **What changed:** Capsules are replaced by low-poly people, standing at stops and in the aisle, seated on seats. Each passenger's skin, clothes and height come from their id, the same for every player, with a gentle idle sway. Receveurs are the same people in a yellow shirt (capsule gone). Paid riders no longer turn green for everyone: the receveur alone sees a yellow marker over the unpaid riders of their bus. Still one draw call per pose.
+
+### 2026-12-17: The receveur steps out of the bus at stops
+- **Type:** Added
+- **Commit:** pending
+- **Author:** MiradoRalafi (with Claude)
+- **Area:** `shared/src/receveur/` (M30: `door.ts`, messages, state, collect rule, config `door`, translations), `server/src/receveur/world-feature.ts`, `client/src/receveur/` (door key and button, walking and camera outside, sandbox)
+- **What changed:** In first person, near a door of a stopped bus, E or the "Descendre" button steps the receveur out onto the ground; "Monter" at the door steps back in, even as the bus pulls away slowly. No collecting from outside. If the bus drives off, or they wander beyond 12 m, a countdown warns them and they are put back aboard after 6 s. The server checks every step. Outside, the ground is flat and nothing blocks walking yet.
+
 ### 2026-12-17: Crews sandbox: roles and disconnects played by bots
 - **Type:** Added
 - **Commit:** aea14c9

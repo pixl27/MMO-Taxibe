@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Passengers sandbox: people</title>
+    <style>
+      #sandbox-panel {
+        position: fixed;
+        z-index: 10;
+        top: 12px;
+        left: 12px;
+        max-width: 340px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: rgba(20, 24, 28, 0.85);
+        color: #eee;
+        font:
+          13px/1.45 system-ui,
+          sans-serif;
+      }
+      #sandbox-panel h1 {
+        margin: 0 0 4px;
+        font-size: 15px;
+      }
+      #sandbox-panel p {
+        margin: 4px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="sandbox-panel">
+      <h1>Passengers sandbox: people (M7)</h1>
+      <p>
+        The stand-in people with real config values: a row standing, a row seated, each with the
+        look picked from their id, swaying. Edit <code>people</code> in
+        <code>shared/config/client/passengers.json</code> and reload. Developer page, not part of
+        the game.
+      </p>
+      <p><button id="reroll">Other people</button> <button id="turn">Turn them</button></p>
+    </div>
+    <script type="module" src="./people.ts"></script>
+  </body>
+</html>

@@ -4,6 +4,8 @@ import { placeSpot, type VehicleInterior } from '../vehicles/index.ts';
 import type { ReceveurConfig } from './config.schema.ts';
 
 export interface CollectCheck {
+  /** The receveur stepped out of the bus (door.ts): collecting is done aboard. */
+  readonly outside: boolean;
   /** The receveur is in first person. */
   readonly firstPerson: boolean;
   /** The passenger rides the receveur's bus. */
@@ -14,7 +16,7 @@ export interface CollectCheck {
 }
 
 export type CollectRefusal =
-  'notFirstPerson' | 'otherBus' | 'alreadyPaid' | 'outOfReach' | 'tooFast';
+  'outside' | 'notFirstPerson' | 'otherBus' | 'alreadyPaid' | 'outOfReach' | 'tooFast';
 
 /** Why a collection is refused, or undefined if it's allowed. `slack`: lag allowance (server). */
 export function collectRefusal(
@@ -22,6 +24,7 @@ export function collectRefusal(
   receveur: ReceveurConfig,
   slack = 0,
 ): CollectRefusal | undefined {
+  if (check.outside) return 'outside';
   if (!check.firstPerson) return 'notFirstPerson';
   if (!check.sameBus) return 'otherBus';
   if (check.alreadyPaid) return 'alreadyPaid';

@@ -2,7 +2,13 @@
 // plays it once seated in a bus: first-person walking inside the bus, the outside camera, and
 // every receveur drawn in their bus. Fare collection by hand comes next (M8 step 4).
 // Removing this module (and its shared and server parts) leaves a drivers-only game.
-import { crewRoleRegistered, drivingConfig, RECEVEUR, receveurConfig } from '@taxibe/shared';
+import {
+  crewRoleRegistered,
+  drivingConfig,
+  passengersConfig,
+  RECEVEUR,
+  receveurConfig,
+} from '@taxibe/shared';
 import { defineClientModule } from '../core/index.ts';
 import { renderWorld } from '../render/index.ts';
 import { createReceveurPlay } from './templates/receveur-play.ts';
@@ -19,6 +25,8 @@ export default defineClientModule({
       events: context.events,
       receveur: context.config.get(receveurConfig),
       driving: context.config.get(drivingConfig),
+      i18n: context.i18n,
+      people: context.config.get(passengersConfig).people,
     });
   },
   dispose() {

@@ -31,13 +31,50 @@ export const receveurConfigSchema = z.strictObject({
   pitchLimitRadians: positive
     .max(1.5)
     .describe('Farthest a receveur looks up or down in first person. Unit: radians.'),
+  door: z
+    .strictObject({
+      key: z
+        .string()
+        .min(1)
+        .describe('Key that steps out of the bus or back in (a KeyboardEvent.code, e.g. KeyE).'),
+      reachMeters: positive
+        .max(3)
+        .describe('Farthest from a door a receveur can step through it. Unit: meters.'),
+      stoppedSpeedMetersPerSecond: positive
+        .max(3)
+        .describe('A bus slower than this is stopped: the receveur can step out. Unit: m/s.'),
+      catchSpeedMetersPerSecond: positive
+        .max(10)
+        .describe(
+          'Fastest a bus can go while a receveur outside still steps back in (catching the door). Unit: m/s.',
+        ),
+      speedSlackMetersPerSecond: z
+        .number()
+        .min(0)
+        .max(3)
+        .describe('Extra bus speed the server allows for lag. Unit: m/s.'),
+      outsideMeters: positive
+        .max(3)
+        .describe('How far outside the door a receveur lands when stepping out. Unit: meters.'),
+      leashMeters: positive
+        .max(50)
+        .describe(
+          'How far from the door a receveur outside can go before the left-behind timer runs. Unit: meters.',
+        ),
+      leftBehindSeconds: positive
+        .max(120)
+        .describe(
+          'A receveur outside while the bus drives, or beyond the leash, this long is put back aboard. Unit: seconds.',
+        ),
+    })
+    .describe('Stepping out of the bus at stops and back in (design notes 1.20).'),
   figure: z
     .strictObject({
-      heightMeters: positive.max(2.5),
-      radiusMeters: positive.max(0.6),
-      color,
+      shirtColor: color.describe('Every receveur wears this, so riders and players spot them.'),
     })
-    .describe('Stand-in figure drawn for a receveur inside their bus, until characters exist.'),
+    .describe(
+      "How receveurs are drawn: the passengers' stand-in people (sizes in client/passengers.json people), in the receveur's shirt.",
+    ),
   outline: z
     .strictObject({
       thicknessMeters: positive.max(0.2),

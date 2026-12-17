@@ -6,7 +6,9 @@ export const ReceveurState = schema(
   {
     sessionId: t.string(),
     firstPerson: t.boolean().default(false),
-    /** Position and facing in the bus frame (meters, radians). */
+    /** Stepped out of the bus (at a stop): x, z, yaw are then in the world, not the bus frame. */
+    outside: t.boolean().default(false),
+    /** Position and facing: in the bus frame aboard, in the world outside (meters, radians). */
     x: t.float32().default(0),
     z: t.float32().default(0),
     yaw: t.float32().default(0),

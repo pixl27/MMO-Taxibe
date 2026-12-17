@@ -5,6 +5,16 @@ import { parseCollectFare, parseReceveurPose, parseReceveurView } from './messag
 import { RECEVEUR } from './role.ts';
 
 const receveur: ReceveurConfig = {
+  door: {
+    key: 'KeyE',
+    reachMeters: 1.2,
+    stoppedSpeedMetersPerSecond: 0.5,
+    catchSpeedMetersPerSecond: 2.5,
+    speedSlackMetersPerSecond: 0.5,
+    outsideMeters: 0.6,
+    leashMeters: 12,
+    leftBehindSeconds: 6,
+  },
   walkSpeedMetersPerSecond: 1.6,
   eyeHeight: 1.55,
   reachMeters: 1.6,
@@ -12,7 +22,7 @@ const receveur: ReceveurConfig = {
   maxCollectsPerSecond: 4,
   poseSendsPerSecond: 8,
   pitchLimitRadians: 1.3,
-  figure: { heightMeters: 1.65, radiusMeters: 0.22, color: '#e0a040' },
+  figure: { shirtColor: '#e0a040' },
   outline: {
     thicknessMeters: 0.04,
     collectableColor: '#ffffff',
@@ -32,6 +42,7 @@ describe('receveur role', () => {
 describe('receveur messages', () => {
   it('reads a receveur pose and refuses impossible ones', () => {
     expect(parseReceveurPose({ x: -0.6, z: 0.2, yaw: 1, pitch: -0.3 })).toEqual({
+      outside: false,
       x: -0.6,
       z: 0.2,
       yaw: 1,
@@ -41,6 +52,9 @@ describe('receveur messages', () => {
     expect(parseReceveurPose({ x: 1e6, z: 0, yaw: 0, pitch: 0 })).toBeUndefined();
     expect(parseReceveurPose({ x: 0, z: 0, yaw: 0, pitch: 3 })).toBeUndefined();
     expect(parseReceveurPose({ x: 0, z: 0 })).toBeUndefined();
+    // Outside the bus, positions are in the world: far bigger
+    expect(parseReceveurPose({ outside: true, x: 1e5, z: -3, yaw: 0, pitch: 0 })?.x).toBe(1e5);
+    expect(parseReceveurPose({ outside: 'yes', x: 0, z: 0, yaw: 0, pitch: 0 })).toBeUndefined();
   });
 
   it('reads the view switch and a fare collection', () => {
@@ -53,13 +67,14 @@ describe('receveur messages', () => {
 });
 
 describe('collecting a fare', () => {
-  const ok = { firstPerson: true, sameBus: true, alreadyPaid: false, distance: 1 };
+  const ok = { outside: false, firstPerson: true, sameBus: true, alreadyPaid: false, distance: 1 };
 
   it('allows a first-person receveur within reach of an unpaid rider of their bus', () => {
     expect(collectRefusal(ok, receveur)).toBeUndefined();
   });
 
   it('says why a collection is refused', () => {
+    expect(collectRefusal({ ...ok, outside: true }, receveur)).toBe('outside');
     expect(collectRefusal({ ...ok, firstPerson: false }, receveur)).toBe('notFirstPerson');
     expect(collectRefusal({ ...ok, sameBus: false }, receveur)).toBe('otherBus');
     expect(collectRefusal({ ...ok, alreadyPaid: true }, receveur)).toBe('alreadyPaid');

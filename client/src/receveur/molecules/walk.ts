@@ -1,4 +1,5 @@
-// Molecule: walking inside a bus in first person, on its walkable floor. Pure: the same input
+// Molecule: walking in first person, inside a bus on its walkable floor, or on open ground once
+// stepped out of it (no floor given). Pure: the same input
 // always gives the same place, so it can be tested and checked against the server's rule.
 // Body frame: +Z forward, +X left; yaw 0 looks forward, π/2 looks left (+X).
 import { clampToFloor, type VehicleInterior } from '@taxibe/shared';
@@ -33,13 +34,13 @@ export function look(pose: WalkPose, dYaw: number, dPitch: number, pitchLimit: n
   pose.pitch = Math.max(-pitchLimit, Math.min(pitchLimit, pose.pitch + dPitch));
 }
 
-/** Walks for `dtSeconds` at `speed` (diagonals no faster), then stays on the floor. */
+/** Walks for `dtSeconds` at `speed` (diagonals no faster), then stays on the floor (if any). */
 export function walk(
   pose: WalkPose,
   input: WalkInput,
   dtSeconds: number,
   speed: number,
-  interior: Pick<VehicleInterior, 'walkable'>,
+  interior: Pick<VehicleInterior, 'walkable'> | undefined,
 ): void {
   const length = Math.hypot(input.forward, input.strafe);
   if (length === 0) return;
@@ -49,5 +50,5 @@ export function walk(
   // Forward is (sin, cos); left is (cos, -sin)
   const x = pose.x + (input.forward * sin + input.strafe * cos) * step;
   const z = pose.z + (input.forward * cos - input.strafe * sin) * step;
-  [pose.x, pose.z] = clampToFloor(interior, x, z);
+  [pose.x, pose.z] = interior ? clampToFloor(interior, x, z) : [x, z];
 }

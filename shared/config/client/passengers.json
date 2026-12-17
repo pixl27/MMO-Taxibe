@@ -9,11 +9,8 @@
     "waitingPerStop": [1, 4]
   },
   "visuals": {
-    "personHeight": 1.7,
-    "personRadius": 0.25,
     "personSpacing": 0.8,
     "lingerSeconds": 6,
-    "personColors": ["#c0392b", "#2e86c1", "#f1c40f", "#27ae60", "#8e44ad", "#e67e22", "#ecf0f1"],
     "signHeight": 2.6,
     "postWidth": 0.1,
     "plateWidth": 0.8,
@@ -33,12 +30,53 @@
     "ringLift": 0.03,
     "ringSegments": 40
   },
+  "people": {
+    "body": {
+      "hipHeight": 0.82,
+      "shoulderHeight": 1.36,
+      "neckMeters": 0.05,
+      "headMeters": 0.21,
+      "shoulderWidth": 0.4,
+      "waistWidth": 0.3,
+      "torsoDepth": 0.21,
+      "legWidth": 0.13,
+      "armWidth": 0.09,
+      "armLength": 0.66,
+      "handMeters": 0.09,
+      "shoeHeight": 0.06,
+      "footLength": 0.25,
+      "hairMeters": 0.03,
+      "thighLength": 0.42,
+      "seatToFloor": 0.4
+    },
+    "heightVariation": [0.92, 1.06],
+    "skinColors": ["#4a2e1e", "#5c3a25", "#6e472d", "#7f5436", "#93643f", "#a9774d"],
+    "shirtColors": [
+      "#c0392b",
+      "#2e86c1",
+      "#f1c40f",
+      "#27ae60",
+      "#8e44ad",
+      "#e67e22",
+      "#ecf0f1",
+      "#d35400",
+      "#16a085",
+      "#7f8c8d",
+      "#f5f5f0"
+    ],
+    "pantsColors": ["#22262e", "#3a3832", "#1f3550", "#4a4a4a", "#5b4a36", "#6b2f2f"],
+    "hairColor": "#17110d",
+    "shoesColor": "#1e1e1e",
+    "shading": 0.35,
+    "swayMeters": 0.015,
+    "swayRadiansPerSecond": 1.6
+  },
   "riders": {
-    "standingHeightMeters": 1.6,
-    "seatedHeightMeters": 0.85,
-    "radiusMeters": 0.2,
-    "unpaidColor": "#5a7fb0",
-    "paidColor": "#7a9a6a"
+    "unpaidMarker": {
+      "color": "#f5c542",
+      "sizeMeters": 0.09,
+      "aboveHeadMeters": 0.18
+    }
   },
   "cabin": {
     "seatWidthMeters": 0.42,

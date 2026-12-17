@@ -9,7 +9,9 @@ import {
   createLogger,
   CREW_MESSAGES,
   passengersConfig,
+  receveurConfig,
   type PassengersConfig,
+  type ReceveurConfig,
   type PassengerState,
   RECEVEUR_MESSAGES,
   WORLD_ROOM,
@@ -60,8 +62,13 @@ afterEach(async () => {
   running = undefined;
 });
 
-async function start(options: { passengers?: boolean } = {}) {
+async function start(
+  options: { passengers?: boolean; door?: Partial<ReceveurConfig['door']> } = {},
+) {
   const values = await loadConfig();
+  const receveurKey = configId(receveurConfig.side, receveurConfig.domain);
+  const receveur = values.get(receveurKey) as ReceveurConfig;
+  values.set(receveurKey, { ...receveur, door: { ...receveur.door, ...options.door } });
   const key = configId(passengersConfig.side, passengersConfig.domain);
   const current = values.get(key) as PassengersConfig;
   // Line 0-mena: its first stop is the world origin, where the first player (a dot) stands
@@ -197,6 +204,82 @@ describe('receveur server', () => {
       receveur.send(RECEVEUR_MESSAGES.collectFare, { passengerId: 'nobody' });
       receveur.send(RECEVEUR_MESSAGES.collectFare, { passengerId: 42 });
       await waitFor(() => refusals.some((r) => (r as { reason: string }).reason === 'otherBus'));
+    },
+    TEST_TIMEOUT_MS,
+  );
+
+  it(
+    'steps a receveur out of the stopped bus at its door and back in, collecting only aboard',
+    async () => {
+      const join = await start();
+      const driver = await join('Rabe');
+      const receveur = await join('Koto', { role: 'receveur' });
+      const refusals: unknown[] = [];
+      receveur.onMessage(RECEVEUR_MESSAGES.doorRefused, (r) => refusals.push(r));
+      const collectRefusals: unknown[] = [];
+      receveur.onMessage(RECEVEUR_MESSAGES.collectRefused, (r) => collectRefusals.push(r));
+      receveur.send(CREW_MESSAGES.takeSeat, { busId: driver.sessionId });
+      const entry = () => driver.state.receveurs?.get(driver.sessionId);
+      await waitFor(() => entry() !== undefined);
+
+      // Only in first person
+      receveur.send(RECEVEUR_MESSAGES.view, { firstPerson: false });
+      receveur.send(RECEVEUR_MESSAGES.door, {});
+      await waitFor(() => refusals.length === 1);
+      expect(refusals[0]).toEqual({ reason: 'notFirstPerson' });
+
+      // The start is next to the side door, and the bus (a dot at the origin) stands still:
+      // out on the ground beside the door, facing out, in world coordinates
+      receveur.send(RECEVEUR_MESSAGES.view, { firstPerson: true });
+      receveur.send(RECEVEUR_MESSAGES.door, {});
+      await waitFor(() => entry()!.outside);
+      const [doorX, doorZ] = van.doors[0]!.position;
+      expect([entry()!.x, entry()!.z]).toEqual([
+        expect.closeTo(doorX - 0.6, 3),
+        expect.closeTo(doorZ, 3),
+      ]);
+      expect(entry()!.yaw).toBeCloseTo(-Math.PI / 2, 3);
+
+      // No collecting from outside; a pose still in the bus frame is dropped, one outside taken
+      receveur.send(RECEVEUR_MESSAGES.collectFare, { passengerId: 'p1' });
+      await waitFor(() => collectRefusals.length === 1);
+      expect(collectRefusals[0]).toEqual({ passengerId: 'p1', reason: 'outside' });
+      await pause(300);
+      receveur.send(RECEVEUR_MESSAGES.pose, { x: -0.6, z: 0, yaw: 0, pitch: 0 });
+      receveur.send(RECEVEUR_MESSAGES.pose, {
+        outside: true,
+        x: doorX - 0.9,
+        z: doorZ,
+        yaw: 1,
+        pitch: 0,
+      });
+      await waitFor(() => Math.abs(entry()!.x - (doorX - 0.9)) < 1e-3);
+      expect(entry()!.outside).toBe(true);
+
+      // Back in through the door: on the floor, facing in
+      receveur.send(RECEVEUR_MESSAGES.door, {});
+      await waitFor(() => !entry()!.outside);
+      expect(entry()!.x).toBeGreaterThanOrEqual(doorX - 1e-3);
+      expect(entry()!.yaw).toBeCloseTo(Math.PI / 2, 3);
+    },
+    TEST_TIMEOUT_MS,
+  );
+
+  it(
+    'puts a receveur left behind back aboard',
+    async () => {
+      // A leash shorter than where they land outside: left behind at once
+      const join = await start({ door: { leashMeters: 0.3, leftBehindSeconds: 0.4 } });
+      const driver = await join('Rabe');
+      const receveur = await join('Koto', { role: 'receveur' });
+      receveur.send(CREW_MESSAGES.takeSeat, { busId: driver.sessionId });
+      const entry = () => driver.state.receveurs?.get(driver.sessionId);
+      await waitFor(() => entry() !== undefined);
+      receveur.send(RECEVEUR_MESSAGES.door, {});
+      await waitFor(() => entry()!.outside);
+      const outAt = Date.now();
+      await waitFor(() => !entry()!.outside);
+      expect(Date.now() - outAt).toBeGreaterThanOrEqual(300);
     },
     TEST_TIMEOUT_MS,
   );

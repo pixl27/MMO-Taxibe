@@ -3,6 +3,23 @@
 // Nothing outside this module depends on it: removing it leaves a drivers-only game.
 export { collectRefusal, riderReach, type CollectCheck, type CollectRefusal } from './collect.ts';
 export { receveurConfig, type ReceveurConfig } from './config.ts';
+export {
+  bodyToWorld,
+  busSpeed,
+  busYaw,
+  doorDistanceOutside,
+  doorRefusal,
+  leftBehind,
+  nearestDoor,
+  stepInPlace,
+  stepOutPlace,
+  worldToBody,
+  type BusPose,
+  type DoorCheck,
+  type DoorRefusal,
+  type NearestDoor,
+  type Place,
+} from './door.ts';
 export { fareCollected, fareCollectRefused } from './events.ts';
 export {
   parseCollectFare,

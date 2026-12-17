@@ -1,3 +1,10 @@
 {
-  "role": "Receveur"
+  "role": "Receveur",
+  "door": {
+    "out": "Midina ({key})",
+    "in": "Miakatra ({key})",
+    "busMoving": "Mandeha ny taxi-be",
+    "backToDoor": "Miverena eo am-baravarana raha hiakatra",
+    "leftBehind": "Lasa ny taxi-be: hiverina ao anatiny afaka {seconds} s"
+  }
 }

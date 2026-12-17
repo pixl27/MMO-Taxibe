@@ -1,3 +1,10 @@
 {
-  "role": "Receveur"
+  "role": "Receveur",
+  "door": {
+    "out": "Descendre ({key})",
+    "in": "Monter ({key})",
+    "busMoving": "Le taxi-be roule",
+    "backToDoor": "Revenez à la porte pour monter",
+    "leftBehind": "Le taxi-be part : retour à bord dans {seconds} s"
+  }
 }

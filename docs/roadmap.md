@@ -124,7 +124,8 @@ Until a module you depend on is finished, use a stand-in for it **inside your ow
 - [x] P1 · Test city bus run: accept the route at the terminus (bus free → working), people wait at stops with a destination, get on and off while the bus stands at a stop
 - [x] P1 · Passenger NPCs: spawn, wait at stops or flag the bus down, board, ride, get off at their destination (server, synced; until real buses run on the server, every player is a stand-in bus)
 - [x] P1 · Paid / unpaid state per passenger, readable by M8
-- [ ] P1 · Passenger visuals and simple animations (2D sandbox and test-city capsules so far; real models and animations to do)
+- [x] P1 · Passenger visuals and simple animations: low-poly stand-in people, standing and seated, looks picked from each id, idle sway in the shader; unpaid marker for the receveur (2026-12-17; `client/src/passengers/atoms/person-*.ts`, sandbox `people.html`)
+- [ ] P2 · Character models for passengers (with the art kit, M26) and walking animations once passengers walk to and from the bus
 - [x] P1 · Riders take a seat or standing spot from the vehicle's interior data (seats first) and are drawn there inside the bus, for every player (1.20; `client/src/passengers/organisms/synced-riders.ts`)
 - [ ] P2 · Simulation level of detail: passengers simulated one by one only near buses and players, counts per stop elsewhere; crowd stored in typed arrays, synced through interest management (1.19)
 - [ ] P4 · Demand by time of day and area (data from the passenger demand editor, M23)
@@ -151,10 +152,10 @@ The receveur role, as a removable module: it registers its role with crews, and 
 - [x] P1 · Sandbox: a bus interior with test riders to walk around and collect fares without a server (`client/src/receveur/sandbox/`)
 - [x] P1 · Cameras: outside (chase) and first person, like the driver (1.20; `client/src/receveur/`)
 - [x] P1 · First-person movement on the bus's walkable floor while it drives (kept relative to the bus; position checked by the server: own bus only, on the floor, no faster than walking) (1.20)
-- [x] P1 · Receveurs drawn standing in their bus (stand-in capsule, one instanced mesh)
+- [x] P1 · Receveurs drawn standing in their bus, or beside it once stepped out (the passengers' stand-in people in a receveur's shirt, one instanced mesh)
 - [ ] P1 · Bus interior art for first person: the van model is a windowless cargo van, dark inside (windows, walls, interior light; with M29 and the art kit). Stand-in cabin done 2026-12-14: seats and floor drawn from the interior data (`client/src/passengers/organisms/bus-cabins.ts`)
 - [x] P1 · Collect fares: point at a passenger (outlined) and click, tap on phones; the server checks first person, reach and unpaid (1.20)
-- [ ] P2 · Step out of the bus at stops and back in; rule for a bus that drives off without its receveur (1.20)
+- [x] P2 · Step out of the bus at stops and back in; rule for a bus that drives off without its receveur (1.20; `shared/src/receveur/door.ts`; flat ground, no walls outside yet)
 - [ ] P3 · Calling destinations, choosing who boards, packing seats, giving correct change (1.20)
 
 ## M9. Economy and day cycle
