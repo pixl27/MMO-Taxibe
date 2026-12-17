@@ -19,3 +19,4 @@ export * from './crew/index.ts';
 export * from './receveur/index.ts';
 export * from './coops/index.ts';
 export * from './upkeep/index.ts';
+export * from './skills/index.ts';

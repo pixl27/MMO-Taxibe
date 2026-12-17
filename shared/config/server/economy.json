@@ -1,8 +1,4 @@
 {
   "versementAriary": 10000,
-  "fuel": {
-    "pricePerLiterAriary": 5200,
-    "litersPer100Km": 12
-  },
   "maxCountedSpeedMetersPerSecond": 60
 }

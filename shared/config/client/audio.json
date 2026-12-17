@@ -21,7 +21,32 @@
       "offLoadCut": 0.7,
       "offLoadGain": 0.7
     },
-    "turbo": { "pitchBase": 0.35, "pitchRpm": 1.1, "pitchMin": 0.3, "pitchMax": 1.6, "gain": 0.07 },
+    "idle": {
+      "gain": 0.8,
+      "fadeRpm": 700,
+      "loadCut": 0.8
+    },
+    "startup": {
+      "gain": 0.9,
+      "engineDelaySeconds": 6,
+      "fadeSeconds": 2.5
+    },
+    "brake": {
+      "gain": 0.7,
+      "pedalThreshold": 0.5,
+      "minSpeedKmh": 25,
+      "fullSpeedKmh": 70
+    },
+    "handbrake": {
+      "gain": 0.6
+    },
+    "turbo": {
+      "pitchBase": 0.35,
+      "pitchRpm": 1.1,
+      "pitchMin": 0.3,
+      "pitchMax": 1.6,
+      "gain": 0.07
+    },
     "skid": {
       "gain": 0.8,
       "pitchBase": 0.85,
@@ -38,6 +63,10 @@
       "pitchRange": 0.9,
       "airborneMinSpeedKmh": 30
     },
-    "impact": { "minVolume": 0.2, "pitchMin": 0.85, "pitchMax": 1.15 }
+    "impact": {
+      "minVolume": 0.2,
+      "pitchMin": 0.85,
+      "pitchMax": 1.15
+    }
   }
 }

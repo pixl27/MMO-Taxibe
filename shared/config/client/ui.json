@@ -79,5 +79,11 @@
   },
   "travel": {
     "giveUpMs": 2500
+  },
+  "training": {
+    "keys": {
+      "toggle": "KeyK",
+      "close": "Escape"
+    }
   }
 }

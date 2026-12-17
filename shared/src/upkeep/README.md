@@ -1,6 +1,6 @@
 # Bus upkeep and shops (M10, shared part)
 
-Vehicle parts: what they are, the rules of buying and fitting them, and what they do to a vehicle. Fuel, wear and repairs come later. Design notes 1.8.
+Vehicle parts: what they are, the rules of buying and fitting them, and what they do to a vehicle. And the vehicle's condition (`condition.ts`): fuel, tyre and brake wear and engine heat, stepped from the pedals and the motion (lowered by skill savings), turned into driving factors (engine force, grip, brake force, in `factorStep` steps) applied on top of the parts by `specWithCondition`, and the dashboard warnings. Values in `shared/config/client/upkeep.json`; synced online as `ConditionState` (whole percents, the factors in hundredths). Service (`service.ts`): the refuel quote and price (liters × `fuelPricePerLiter`) and the repair price per kind (`REPAIR_KINDS`: tyres, brakes, engine; full price × damage), with the messages and refusal reasons in `messages.ts`. Breakdowns come later. Design notes 1.8.
 
 ## How it works
 

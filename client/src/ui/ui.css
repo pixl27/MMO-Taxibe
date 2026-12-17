@@ -1079,3 +1079,515 @@
 .garage-watch__note {
   font-size: 0.9rem;
 }
+
+/* The Training Center (skills) */
+.training__open {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.2rem;
+  padding: 0.2rem 0.8rem;
+  border: 0;
+  border-radius: 1rem;
+  background: rgb(20 20 24 / 0.85);
+  color: #fff;
+  font:
+    700 0.85rem system-ui,
+    sans-serif;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.training__key {
+  padding: 0 0.35rem;
+  border-radius: 0.2rem;
+  background: #fff;
+  color: #14161a;
+  font: inherit;
+}
+
+.training {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(58rem, calc(100vw - 2 * var(--ui-margin)));
+  max-height: calc(100% - 2 * var(--ui-margin));
+  padding: 0.75rem;
+  border-radius: 0.6rem;
+  background: rgb(20 20 24 / 0.95);
+  box-shadow: 0 6px 30px rgb(0 0 0 / 0.6);
+  color: #fff;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+
+.training[hidden] {
+  display: none;
+}
+
+.training__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.training__title {
+  color: #ffd24a;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.training__close {
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+  cursor: pointer;
+}
+
+.training__note {
+  color: #ffb36b;
+  font-size: 0.85rem;
+}
+
+.training__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.training__tab,
+.training__button {
+  min-height: 2.2rem;
+  padding: 0.3rem 0.8rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.training__tab.is-active {
+  background: #ffd24a;
+  color: #14161a;
+}
+
+.training__button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.training__body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.training__slots,
+.training__family {
+  margin: 0.5rem 0 0.3rem;
+  color: #ffd24a;
+  font-weight: 700;
+}
+
+.training__role {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+/* The tree, bottom to top: each path a column, its first skill at the bottom */
+.training__tree-scroll {
+  max-height: 62vh;
+  overflow: auto;
+  border-radius: 0.5rem;
+  background:
+    linear-gradient(rgb(255 210 74 / 0.05) 1px, transparent 1px) 0 0 / 100% 1.5rem,
+    rgb(0 0 0 / 0.25);
+}
+
+.training__tree {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), 7.5rem);
+  grid-template-rows: repeat(var(--rows), auto) auto;
+  gap: 1.4rem 0.8rem;
+  width: max-content;
+  padding: 0.8rem;
+}
+
+.training__node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 3.6rem;
+  padding: 0.4rem 0.3rem;
+  border: 2px solid rgb(255 255 255 / 0.25);
+  border-radius: 0.6rem;
+  background: rgb(30 31 36 / 0.95);
+  color: #fff;
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* Link down to the skill it needs; lit once that one is trained */
+.training__node.is-linked::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 2px;
+  height: 1.4rem;
+  background: rgb(255 255 255 / 0.2);
+  content: '';
+  transform: translateX(-50%);
+}
+
+.training__node.is-linked:not(.is-locked)::after {
+  background: #ffd24a;
+  box-shadow: 0 0 6px rgb(255 210 74 / 0.7);
+}
+
+.training__node.is-locked {
+  opacity: 0.45;
+}
+
+.training__node.is-open {
+  border-color: #ffd24a;
+}
+
+.training__node.is-level-1,
+.training__node.is-level-2,
+.training__node.is-level-3 {
+  border-color: #ffd24a;
+  background: rgb(255 210 74 / 0.18);
+}
+
+.training__node.is-level-3 {
+  background: rgb(255 210 74 / 0.35);
+  box-shadow: 0 0 10px rgb(255 210 74 / 0.5);
+}
+
+.training__node.is-equipped {
+  outline: 2px solid #4ad27a;
+  outline-offset: 2px;
+}
+
+.training__node.is-chosen {
+  border-color: #fff;
+  transform: scale(1.06);
+}
+
+.training__node-name {
+  font-weight: 700;
+}
+
+.training__column {
+  align-self: start;
+  color: rgb(255 210 74 / 0.8);
+  font-size: 0.7rem;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.training__column.is-loose {
+  color: rgb(255 255 255 / 0.5);
+}
+
+@media (max-width: 44rem) {
+  .training__role {
+    grid-template-columns: 1fr;
+  }
+}
+
+.training__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.6rem;
+  border: 2px solid transparent;
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 0.07);
+  font-size: 0.85rem;
+}
+
+.training__card.is-equipped {
+  border-color: #4ad27a;
+}
+
+.training__card-top,
+.training__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.training__name {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.training__pips {
+  display: flex;
+  gap: 0.2rem;
+}
+
+.training__pip {
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1px solid #ffd24a;
+  border-radius: 50%;
+}
+
+.training__pip.is-on {
+  background: #ffd24a;
+}
+
+.training__meta,
+.training__line {
+  color: rgb(255 255 255 / 0.7);
+}
+
+.training__line.is-missing {
+  color: #ff7a6b;
+}
+
+.training__levels,
+.training__totals {
+  margin: 0;
+  padding-left: 1.2rem;
+  color: rgb(255 255 255 / 0.75);
+}
+
+.training__levels .is-current {
+  color: #ffd24a;
+  font-weight: 700;
+}
+
+.training__totals .is-capped {
+  color: #ffb36b;
+}
+
+.training__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+}
+
+.training__loadout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.is-in-garage .training__open {
+  display: none;
+}
+
+/* Warning lights and wear gauges, left of the gauge cluster (under it on phones) */
+.vehicle-lights {
+  position: absolute;
+  right: calc(var(--edge-right) + var(--dashboard-space, 0px) + 0.4rem);
+  bottom: var(--edge-bottom);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 9.5rem;
+  padding: 0.45rem;
+  border-radius: 0.5rem;
+  background: rgb(14 15 18 / 0.78);
+  font-size: 0.72rem;
+}
+
+.vehicle-lights--touch {
+  top: calc(var(--edge-top) + var(--dashboard-space, 0px) * 0.6);
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  flex-direction: row;
+  width: auto;
+  transform: translateX(-50%);
+}
+
+.vehicle-lights[hidden] {
+  display: none;
+}
+
+.vehicle-lights__row {
+  display: grid;
+  grid-template-columns: repeat(3, 1.6rem);
+  gap: 0.25rem 0.6rem;
+  justify-content: center;
+}
+
+.vehicle-lights__light {
+  width: 1.6rem;
+  height: 1.6rem;
+  color: rgb(255 255 255 / 0.16);
+}
+
+.vehicle-lights__light svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vehicle-lights__light.is-on {
+  color: #ffb020;
+  filter: drop-shadow(0 0 4px rgb(255 176 32 / 0.8));
+}
+
+.vehicle-lights__light.is-serious {
+  color: #ff4a3a;
+  filter: drop-shadow(0 0 4px rgb(255 74 58 / 0.8));
+  animation: vehicle-light-blink 0.8s steps(2, jump-none) infinite;
+}
+
+@keyframes vehicle-light-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.vehicle-lights__gauges {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.vehicle-lights__gauge {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr 2.6rem;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.vehicle-lights__track {
+  height: 0.4rem;
+  overflow: hidden;
+  border-radius: 0.2rem;
+  background: rgb(255 255 255 / 0.15);
+}
+
+.vehicle-lights__fill {
+  display: block;
+  height: 100%;
+  background: #4ad27a;
+}
+
+.vehicle-lights__fill[data-level='warn'] {
+  background: #ffb020;
+}
+
+.vehicle-lights__fill[data-level='bad'] {
+  background: #ff4a3a;
+}
+
+.vehicle-lights__value {
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vehicle-lights__light.is-serious {
+    animation: none;
+  }
+}
+
+/* Fuel station popup (city) and repairs list (inside the garage screen) */
+.service-station {
+  position: absolute;
+  bottom: 34%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 0.7rem 1.1rem;
+  border: 2px solid #2f9e57;
+  border-radius: 0.6rem;
+  background: rgb(20 20 24 / 0.9);
+  color: #fff;
+  font:
+    700 1rem system-ui,
+    sans-serif;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.service-station[hidden] {
+  display: none;
+}
+
+.service-repairs {
+  position: absolute;
+  top: calc(var(--edge-top) + clamp(5.4rem, 18vh, 9rem));
+  left: var(--edge-left);
+  display: grid;
+  gap: 0.35rem;
+  width: clamp(12rem, 28vw, 20rem);
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.4rem;
+  background: rgb(0 0 0 / 0.55);
+  font-size: clamp(0.75rem, 2.2vh, 0.95rem);
+}
+
+.service-repairs__row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.service-repairs__wear {
+  color: #ffd24a;
+  font-variant-numeric: tabular-nums;
+}
+
+.service__title {
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.service-station .service__button,
+.service-repairs .service__button {
+  padding: 0.4rem 0.8rem;
+  border: 0;
+  border-radius: 0.3rem;
+  background: #2f9e57;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.service-station .service__button:disabled,
+.service-repairs .service__button:disabled {
+  background: rgb(255 255 255 / 0.16);
+  cursor: default;
+}
+
+.service__note {
+  color: #ff8a7a;
+  font-size: 0.85em;
+}
+
+.service__note:empty {
+  display: none;
+}

@@ -7,7 +7,6 @@ import {
   partRefused,
   partRequested,
   partsShopChanged,
-  playerVehicleTuned,
   roomJoined,
   UPKEEP_MESSAGES,
   walletChanged,
@@ -31,7 +30,6 @@ const stats = (spec: VehicleSpec) => ({
 
 function setup() {
   const events = createEventBus();
-  const shop = createPartsShop({ events, setupOf: carSetup, baseSpec: () => van, stats });
   const seen = {
     view: undefined as PartsShopView | undefined,
     spec: undefined as VehicleSpec | undefined,
@@ -39,7 +37,13 @@ function setup() {
     sent: [] as unknown[],
   };
   events.on(partsShopChanged, (view) => (seen.view = view));
-  events.on(playerVehicleTuned, ({ spec }) => (seen.spec = spec));
+  const shop = createPartsShop({
+    events,
+    setupOf: carSetup,
+    baseSpec: () => van,
+    stats,
+    tune: (spec) => (seen.spec = spec),
+  });
   events.on(partRefused, ({ reason }) => seen.refused.push(reason));
   events.on(messageToServer, (message) => seen.sent.push(message));
   const spawn = { vehicleId: 'van', nameKey: van.nameKey, maxSpeedKmh: 150, redlineRpm: 4300 };

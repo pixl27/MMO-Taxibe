@@ -66,8 +66,8 @@ joinCrew();
 
 const ar = (amount: number) => `${amount.toLocaleString('fr-FR')} Ar`;
 console.log(
-  `Line ${variantId}, fare ${ar(fare)} · versement ${ar(economy.versementAriary)} · ` +
-    `diesel ${ar(economy.fuel.pricePerLiterAriary)}/L at ${economy.fuel.litersPer100Km} L/100 km`,
+  `Line ${variantId}, fare ${ar(fare)} · versement ${ar(economy.versementAriary)} ` +
+    '(fuel is bought at the station, not in this sandbox)',
 );
 console.log(`Day: ${time.serviceMinutes} min of service, ${time.nightMinutes} min of night\n`);
 

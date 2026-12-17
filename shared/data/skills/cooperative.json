@@ -1,0 +1,349 @@
+{
+  "role": "cooperative",
+  "skills": [
+    {
+      "id": "coop-dispatch-awareness",
+      "family": "operations",
+      "tier": 1,
+      "price": 15000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "demandInformation",
+          "perLevel": [1, 2, 3]
+        },
+        {
+          "stat": "routeInformation",
+          "perLevel": [1, 1, 2]
+        }
+      ]
+    },
+    {
+      "id": "coop-shared-logistics",
+      "family": "operations",
+      "tier": 2,
+      "price": 25000,
+      "prerequisites": ["coop-dispatch-awareness"],
+      "effects": [
+        {
+          "stat": "boardingTime",
+          "perLevel": [3, 6, 9]
+        }
+      ]
+    },
+    {
+      "id": "coop-line-discipline",
+      "family": "operations",
+      "tier": 1,
+      "price": 15000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "incidentPenalty",
+          "perLevel": [3, 5, 7]
+        }
+      ]
+    },
+    {
+      "id": "coop-crisis-handling",
+      "family": "operations",
+      "tier": 3,
+      "price": 40000,
+      "prerequisites": ["coop-fleet-rotation"],
+      "effects": [
+        {
+          "stat": "incidentPenalty",
+          "perLevel": [4, 7, 10]
+        }
+      ]
+    },
+    {
+      "id": "coop-fleet-rotation",
+      "family": "operations",
+      "tier": 3,
+      "price": 40000,
+      "prerequisites": ["coop-shift-planning"],
+      "effects": [
+        {
+          "stat": "teamDowntime",
+          "perLevel": [2, 4, 6]
+        }
+      ]
+    },
+    {
+      "id": "coop-shift-planning",
+      "family": "operations",
+      "tier": 2,
+      "price": 25000,
+      "prerequisites": ["coop-shared-logistics"],
+      "effects": [
+        {
+          "stat": "teamDowntime",
+          "perLevel": [2, 3, 4]
+        },
+        {
+          "stat": "income",
+          "perLevel": [1, 2, 3]
+        }
+      ]
+    },
+    {
+      "id": "coop-breakdown-network",
+      "family": "operations",
+      "tier": 1,
+      "price": 15000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "teamDowntime",
+          "perLevel": [3, 6, 9]
+        }
+      ]
+    },
+    {
+      "id": "coop-roadside-support",
+      "family": "operations",
+      "tier": 2,
+      "price": 25000,
+      "prerequisites": ["coop-breakdown-network"],
+      "effects": [
+        {
+          "stat": "teamDowntime",
+          "perLevel": [2, 4, 6]
+        }
+      ]
+    },
+    {
+      "id": "coop-demand-forecasting",
+      "family": "operations",
+      "tier": 2,
+      "price": 25000,
+      "prerequisites": ["coop-stop-optimization"],
+      "effects": [
+        {
+          "stat": "demandInformation",
+          "perLevel": [1, 2, 3]
+        }
+      ]
+    },
+    {
+      "id": "coop-fuel-consortium",
+      "family": "operations",
+      "tier": 1,
+      "price": 15000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "fuelSaving",
+          "perLevel": [2, 4, 6]
+        }
+      ]
+    },
+    {
+      "id": "coop-maintenance-sharing",
+      "family": "operations",
+      "tier": 3,
+      "price": 40000,
+      "prerequisites": ["coop-parts-network"],
+      "effects": [
+        {
+          "stat": "maintenanceWarning",
+          "perLevel": [1, 2, 3]
+        },
+        {
+          "stat": "breakdownWarningSeconds",
+          "perLevel": [1, 2, 3]
+        }
+      ]
+    },
+    {
+      "id": "coop-parts-network",
+      "family": "operations",
+      "tier": 2,
+      "price": 25000,
+      "prerequisites": ["coop-roadside-support"],
+      "effects": [
+        {
+          "stat": "teamDowntime",
+          "perLevel": [2, 4, 6]
+        },
+        {
+          "stat": "wearSaving",
+          "perLevel": [1, 2, 3]
+        }
+      ]
+    },
+    {
+      "id": "coop-neighborhood-trust",
+      "family": "reputation",
+      "tier": 1,
+      "price": 15000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "reputationGain",
+          "perLevel": [3, 5, 7]
+        }
+      ]
+    },
+    {
+      "id": "coop-community-presence",
+      "family": "reputation",
+      "tier": 2,
+      "price": 25000,
+      "prerequisites": ["coop-fair-fare-policy"],
+      "effects": [
+        {
+          "stat": "reputationGain",
+          "perLevel": [2, 4, 6]
+        }
+      ]
+    },
+    {
+      "id": "coop-service-reliability",
+      "family": "reputation",
+      "tier": 2,
+      "price": 25000,
+      "prerequisites": ["coop-community-presence"],
+      "effects": [
+        {
+          "stat": "incidentPenalty",
+          "perLevel": [2, 4, 6]
+        }
+      ]
+    },
+    {
+      "id": "coop-cooperative-brand",
+      "family": "reputation",
+      "tier": 3,
+      "price": 40000,
+      "prerequisites": ["coop-service-reliability"],
+      "effects": [
+        {
+          "stat": "reputationGain",
+          "perLevel": [2, 4, 6]
+        },
+        {
+          "stat": "income",
+          "perLevel": [1, 2, 3]
+        }
+      ]
+    },
+    {
+      "id": "coop-conflict-de-escalation",
+      "family": "reputation",
+      "tier": 1,
+      "price": 15000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "incidentPenalty",
+          "perLevel": [3, 5, 7]
+        }
+      ]
+    },
+    {
+      "id": "coop-passenger-loyalty",
+      "family": "reputation",
+      "tier": 3,
+      "price": 40000,
+      "prerequisites": ["coop-cooperative-brand"],
+      "effects": [
+        {
+          "stat": "income",
+          "perLevel": [2, 4, 6]
+        }
+      ]
+    },
+    {
+      "id": "coop-fair-fare-policy",
+      "family": "reputation",
+      "tier": 1,
+      "price": 15000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "incidentPenalty",
+          "perLevel": [2, 3, 4]
+        },
+        {
+          "stat": "reputationGain",
+          "perLevel": [1, 2, 3]
+        }
+      ]
+    },
+    {
+      "id": "coop-cultural-knowledge",
+      "family": "reputation",
+      "tier": 1,
+      "price": 15000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "passengerComfort",
+          "perLevel": [2, 4, 6]
+        }
+      ]
+    },
+    {
+      "id": "coop-line-mastery",
+      "family": "route",
+      "tier": 1,
+      "price": 15000,
+      "prerequisites": [],
+      "effects": [
+        {
+          "stat": "routeInformation",
+          "perLevel": [1, 2, 3]
+        },
+        {
+          "stat": "income",
+          "perLevel": [1, 2, 3]
+        }
+      ]
+    },
+    {
+      "id": "coop-stop-optimization",
+      "family": "route",
+      "tier": 2,
+      "price": 25000,
+      "prerequisites": ["coop-line-mastery"],
+      "effects": [
+        {
+          "stat": "boardingTime",
+          "perLevel": [2, 3, 4]
+        }
+      ]
+    },
+    {
+      "id": "coop-timed-service-planning",
+      "family": "route",
+      "tier": 3,
+      "price": 40000,
+      "prerequisites": ["coop-demand-forecasting"],
+      "effects": [
+        {
+          "stat": "incidentPenalty",
+          "perLevel": [1, 2, 3]
+        },
+        {
+          "stat": "routeInformation",
+          "perLevel": [1, 1, 2]
+        }
+      ]
+    },
+    {
+      "id": "coop-event-awareness",
+      "family": "route",
+      "tier": 3,
+      "price": 40000,
+      "prerequisites": ["coop-timed-service-planning"],
+      "effects": [
+        {
+          "stat": "demandInformation",
+          "perLevel": [1, 2, 3]
+        }
+      ]
+    }
+  ]
+}

@@ -173,8 +173,9 @@ The receveur role, as a removable module: it registers its role with crews, and 
 **Owns:** `shared/upkeep/`, `server/upkeep/`, `client/upkeep/` · **Needs to start:** M1, interfaces of M4, M9 · **Needs to test in-game:** M4, M9, M13 · **Owner:**
 
 - [ ] P3 · Sandbox: a test bus that wears and breaks down on a fast clock, with a test shop
-- [ ] P3 · Fuel stations and refueling
-- [ ] P3 · Wear, breakdowns (stalling, flat tire, overheating), damage and repairs (1.8)
+- [x] P3 · Fuel stations and refueling (one station, fuel paid by the bus, 1.8)
+- [x] P3 · Vehicle condition: fuel, tyre and brake wear, engine heat that change the driving, server-run online, warning lights and gauges, paid repairs in the garage (1.8)
+- [ ] P3 · Breakdowns (stalling, flat tire), damage from crashes (1.8)
 - [x] P3 · Parts shop at the garage: fair upgrades with levels, in-game money only (one file per car in `shared/data/upkeep/`; kept in server memory until M15)
 - [ ] P3 · Replacement parts in the shop (with wear)
 - [ ] P3 · Who pays: owner upkeep vs renting crew damage and fuel
@@ -239,7 +240,7 @@ The receveur role, as a removable module: it registers its role with crews, and 
 - [ ] P3 · All player-written text validated, length-limited and shown as plain text only (1.18)
 
 ## M17. Cooperatives and progression
-**Owns:** `shared/coops/`, `server/coops/`, `client/coops/` · **Needs to start:** M1, interfaces of M6, M9, M15 · **Needs to test in-game:** M6, M9, M13, M15 · **Owner:**
+**Owns:** `shared/coops/`, `server/coops/`, `client/coops/`, `shared/skills/`, `client/skills/` · **Needs to start:** M1, interfaces of M6, M9, M15 · **Needs to test in-game:** M6, M9, M13, M15 · **Owner:**
 
 - [ ] P3 · Sandbox: test cooperatives and players to try joining and line assignment
 - [x] P1 · Cooperative house in the test city: free roam, join a cooperative, take a mission (loops on a line), mission card (design notes 1.21)
@@ -247,6 +248,9 @@ The receveur role, as a removable module: it registers its role with crews, and 
 - [ ] P3 · Line capacity rules (cap or spread players)
 - [ ] P4 · Buying and owning buses, fleets
 - [ ] P4 · Founding a cooperative
+- [x] P4 · Skills: 72 skills (driver, receveur, cooperative), levels, paths, active loadout, capped totals, Training Center with a free test button (design notes 1.22)
+- [ ] P4 · Skills on the server: training price, challenges, XP, persistence, respec (design notes 1.22)
+- [ ] P4 · Skill totals applied in the game (fares, passengers, online wear) and synergies (offline wear done)
 
 ## M18. Membership and store
 **Owns:** `shared/store/`, `server/store/`, `client/store/` · **Needs to start:** M1, interfaces of M15, M19 · **Needs to test in-game:** M13, M15, M19 · **Owner:**

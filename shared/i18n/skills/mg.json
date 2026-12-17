@@ -1,0 +1,410 @@
+{
+  "roles": {
+    "driver": "Mpamily",
+    "receveur": "Receveur",
+    "cooperative": "Kaoperativa"
+  },
+  "families": {
+    "control": "Fifehezana ny fiara",
+    "route": "Lalana",
+    "mechanical": "Mekanika sy loharanon-karena",
+    "fare": "Fandraisam-bola",
+    "passenger": "Mpandeha",
+    "demand": "Faritra sy mpandeha",
+    "team": "Ekipa",
+    "operations": "Asa",
+    "reputation": "Laza"
+  },
+  "tiers": {
+    "1": "Fototra",
+    "2": "Antonony",
+    "3": "Ambony"
+  },
+  "levels": {
+    "1": "Voaofana",
+    "2": "Za-draharaha",
+    "3": "Mahay tsara"
+  },
+  "stats": {
+    "fuelSaving": "−{value} % lasantsy",
+    "tireSaving": "−{value} % fahasimban'ny kodiarana",
+    "brakeSaving": "−{value} % fahasimban'ny frena",
+    "wearSaving": "−{value} % fahasimban'ny fiara",
+    "heatSaving": "−{value} % hafanan'ny motera",
+    "collisionPenalty": "−{value} % sazy fifandonana",
+    "incidentPenalty": "−{value} % sazy olana",
+    "boardingTime": "−{value} % fotoana fiakarana",
+    "fareTime": "−{value} % fotoana fandraisam-bola",
+    "income": "+{value} % vola miditra",
+    "teamDowntime": "−{value} % fotoana maty ekipa",
+    "passengerComfort": "+{value} % fahazoan'ny mpandeha aina",
+    "reputationGain": "+{value} % laza azo",
+    "hazardWarningSeconds": "Loza fantatra {value} s mialoha",
+    "breakdownWarningSeconds": "Fahasimbana fantatra {value} s mialoha",
+    "routeInformation": "Vaovao lalana ambaratonga {value}",
+    "demandInformation": "Vaovao mpandeha ambaratonga {value}",
+    "maintenanceWarning": "Fampitandremana fikojakojana ambaratonga {value}"
+  },
+  "list": {
+    "driver-defensive-driving": {
+      "name": "Fitondrana miaro",
+      "effect": "Mihena ny sazy noho ny fifandonana sy ny fitondrana mahery",
+      "challenge": "Vitao tsy misy fifandonana lehibe ny tapany 3 amin'ny tsipika"
+    },
+    "driver-smooth-operator": {
+      "name": "Mpitondra malefaka",
+      "effect": "Mihena ny lasantsy sy kodiarana very maina",
+      "challenge": "Mandehana 3 km tsy misy fanafainganana na frena tampoka"
+    },
+    "driver-progressive-throttle": {
+      "name": "Fanafainganana miandalana",
+      "effect": "Mihena ny fihodinan'ny kodiarana sy ny fihetsehana amin'ny fiaingana",
+      "challenge": "Miaingà moramora im-10"
+    },
+    "driver-braking-discipline": {
+      "name": "Frena voafehy",
+      "effect": "Mihena ny fahasimban'ny frena sy ny fidonan'ny mpandeha",
+      "challenge": "Manaova frena voafehy im-20"
+    },
+    "driver-hill-start-control": {
+      "name": "Fiaingana amin'ny fiakarana",
+      "effect": "Tsy mihemotra amin'ny tehezana",
+      "challenge": "Miaingà indimy avy amin'ny fijanonana amin'ny fiakarana"
+    },
+    "driver-precision-parking": {
+      "name": "Fijanonana marina",
+      "effect": "Tsara kokoa ny toerana amin'ny fijanonana sy ny toerana tery",
+      "challenge": "Mijanona tsara amin'ny fijanonana 15"
+    },
+    "driver-load-stability": {
+      "name": "Fitoniana feno entana",
+      "effect": "Mihena ny tsy fahazoana aina rehefa feno ny taxi-be",
+      "challenge": "Mitondrà fiara feno tsy misy fitondrana mahery"
+    },
+    "driver-emergency-braking": {
+      "name": "Frena maika",
+      "effect": "Tsara kokoa ny fanarenana aorian'ny loza tampoka",
+      "challenge": "Vitao ny fanazaran-tena vonjy maika"
+    },
+    "driver-night-operations": {
+      "name": "Asa amin'ny alina",
+      "effect": "Hita kokoa ny loza amin'ny alina",
+      "challenge": "Vitao ny dia 5 amin'ny alina"
+    },
+    "driver-rain-driving": {
+      "name": "Fitondrana amin'ny orana",
+      "effect": "Mihena ny sazy amin'ny lalana mando",
+      "challenge": "Vitao ny dia 3 amin'ny orana"
+    },
+    "driver-dust-rough-road": {
+      "name": "Lalana simba sy vovoka",
+      "effect": "Mihena ny fahasimban'ny fiara amin'ny lalana ratsy",
+      "challenge": "Vitao ny dia 3 amin'ny lalana ratsy"
+    },
+    "driver-heat-management": {
+      "name": "Fitantanana ny hafanana",
+      "effect": "Mihena ny vesatry ny motera amin'ny andro mafana",
+      "challenge": "Vitao ny dia 3 amin'ny andro mafana"
+    },
+    "driver-route-memory": {
+      "name": "Fahatsiarovana ny lalana",
+      "effect": "Fantatra aloha kokoa ny fijanonana sy ny zava-mitranga",
+      "challenge": "Vitao ny dia 10 araka ny filaharan'ny fijanonana"
+    },
+    "driver-traffic-sense": {
+      "name": "Fahatsapana ny fifamoivoizana",
+      "effect": "Fampitandremana aloha kokoa momba ny fitohanana",
+      "challenge": "Vitao ny dia 5 amin'ny fitohanana"
+    },
+    "driver-alternate-routes": {
+      "name": "Lalana hafa",
+      "effect": "Manolotra lalana hafa, tsy voatery haingana kokoa",
+      "challenge": "Vitao ny dia 3 misy fanelingelenana"
+    },
+    "driver-hazard-reading": {
+      "name": "Famakiana ny loza",
+      "effect": "Fantatra aloha kokoa ny lavaka sy sakana eny an-dalana",
+      "challenge": "Hitao ary ialao ny loza 10"
+    },
+    "driver-stop-timing": {
+      "name": "Fotoana fijanonana",
+      "effect": "Tsara kokoa ny faminaniana ny fahatongavana",
+      "challenge": "Tongava ara-potoana amin'ny fijanonana 15"
+    },
+    "driver-mechanical-sense": {
+      "name": "Fahatsapana mekanika",
+      "effect": "Fampitandremana aloha kokoa momba ny fahasimbana",
+      "challenge": "Valio tsara ny fampitandremana 3 avy amin'ny fiara"
+    },
+    "driver-preventive-maintenance": {
+      "name": "Fikojakojana mialoha",
+      "effect": "Mihena ny fahasimbana miangona",
+      "challenge": "Vitao ny dia 5 mitandrina ny fikojakojana"
+    },
+    "driver-breakdown-response": {
+      "name": "Fiatrehana ny fahasimbana",
+      "effect": "Mihena ny fotoana very aorian'ny fahasimbana",
+      "challenge": "Miaingà indray aorian'ny fahasimbana 2"
+    },
+    "driver-fuel-planner": {
+      "name": "Drafitra lasantsy",
+      "effect": "Tsara kokoa ny faminaniana ny lasantsy lany",
+      "challenge": "Vitao ny dia iray latsaky ny tanjona lasantsy"
+    },
+    "driver-tire-preservation": {
+      "name": "Fitandremana kodiarana",
+      "effect": "Mihena ny fahasimban'ny kodiarana",
+      "challenge": "Vitao ny dia 3 tsy misy fahasimbana lehibe amin'ny kodiarana"
+    },
+    "driver-cooling-awareness": {
+      "name": "Fanaraha-maso ny fampangatsiahana",
+      "effect": "Mihena ny hafanana amin'ny fitondrana lavitra",
+      "challenge": "Vitao ny dia lavitra tsy misy hafanana be loatra"
+    },
+    "driver-passenger-care": {
+      "name": "Fikarakarana mpandeha",
+      "effect": "Mahazo aina kokoa, tip bebe kokoa, fitarainana vitsy",
+      "challenge": "Mitondrà mpandeha 20 mahazo aina"
+    },
+    "receveur-fare-focus": {
+      "name": "Fifantohana amin'ny saran-dalana",
+      "effect": "Mihena kely ny fotoana fandraisana vola",
+      "challenge": "Raiso tsy misy diso ny saran-dalana 30"
+    },
+    "receveur-quick-count": {
+      "name": "Fanisana haingana",
+      "effect": "Mihena ny diso amin'ny fanisana sy ny famerenam-bola",
+      "challenge": "Manaova fandraisana vola 20 tsy misy diso"
+    },
+    "receveur-exact-change": {
+      "name": "Famerenam-bola marina",
+      "effect": "Tsara kokoa ny famerenam-bola, tsy dia miandry",
+      "challenge": "Omeo famerenam-bola ny mpandeha 15"
+    },
+    "receveur-digital-fare-flow": {
+      "name": "Fandoavam-bola finday",
+      "effect": "Tsara kokoa ny fandoavana amin'ny finday",
+      "challenge": "Manaova fandoavam-bola nomerika 10"
+    },
+    "receveur-fare-dispute-handling": {
+      "name": "Fifandirana saran-dalana",
+      "effect": "Mihena ny sazy rehefa misy tsy fitovian-kevitra amin'ny vidiny",
+      "challenge": "Vahao tsara ny fifandirana 5 momba ny saran-dalana"
+    },
+    "receveur-rush-collection": {
+      "name": "Fandraisam-bola amin'ny fitohanana",
+      "effect": "Haingana kokoa ny fandraisana vola rehefa feno",
+      "challenge": "Raiso ny vola mandritra ny ora be olona 3"
+    },
+    "receveur-crowd-management": {
+      "name": "Fitantanana ny vahoaka",
+      "effect": "Milamina kokoa ny fiakarana rehefa feno",
+      "challenge": "Fenoy ny fiara amin'ny ora be olona"
+    },
+    "receveur-conflict-resolution": {
+      "name": "Famahana ady",
+      "effect": "Mihena ny sazy noho ny ady eo amin'ny mpandeha",
+      "challenge": "Vahao ny ady 3 eo amin'ny mpandeha"
+    },
+    "receveur-calm-communication": {
+      "name": "Fiteny milamina",
+      "effect": "Manam-paharetana kokoa ny mpandeha rehefa tara",
+      "challenge": "Vitao ny dia tara 3 tsy misy fitarainana lehibe"
+    },
+    "receveur-group-boarding": {
+      "name": "Fiakaran'ny vondrona",
+      "effect": "Milahatra tsara kokoa ny fianakaviana sy vondrona",
+      "challenge": "Tantano tsara ny fijanonana 5 misy vondrona"
+    },
+    "receveur-accessibility-assistance": {
+      "name": "Fanampiana ny sahirana",
+      "effect": "Fanampiana tsara kokoa ho an'ny zokiolona sy ny sembana",
+      "challenge": "Manampia amin'ny fijanonana 5"
+    },
+    "receveur-safety-awareness": {
+      "name": "Fitandremana fiarovana",
+      "effect": "Fampitandremana aloha kokoa raha mampidi-doza ny fiakarana",
+      "challenge": "Sakano ny fiakarana mampidi-doza 3"
+    },
+    "receveur-local-knowledge": {
+      "name": "Fahalalana ny tanàna",
+      "effect": "Fantatra kokoa ny toerana misy mpandeha",
+      "challenge": "Tadiavo ny toerana 10 be mpandeha"
+    },
+    "receveur-stop-prediction": {
+      "name": "Faminaniana fijanonana",
+      "effect": "Asehony ny fijanonana hisy olona maro",
+      "challenge": "Vinavinao tsara ny fijanonana 10 be olona"
+    },
+    "receveur-landmark-navigation": {
+      "name": "Mari-toerana",
+      "effect": "Mitarika tsara kokoa ny mpamily amin'ny mari-toerana",
+      "challenge": "Vitao ny dia 5 amin'ny alalan'ny mari-toerana"
+    },
+    "receveur-weather-awareness": {
+      "name": "Fahatakarana ny toetrandro",
+      "effect": "Vinavinainy ny fiovan'ny mpandeha arakaraka ny andro",
+      "challenge": "Vitao ny asa 3 voakasiky ny toetrandro"
+    },
+    "receveur-rush-demand-reading": {
+      "name": "Famakiana ny ora be olona",
+      "effect": "Torohevitra tsara kokoa amin'ny ora be olona",
+      "challenge": "Vitao ny asa 3 amin'ny ora be olona"
+    },
+    "receveur-neighborhood-trust": {
+      "name": "Fitokisan'ny fokontany",
+      "effect": "Miara-miasa tsara kokoa tsikelikely ny mpandeha amin'ny faritra iray",
+      "challenge": "Ahazoana fitokisana amin'ny faritra iray amin'ny asa tsara"
+    },
+    "receveur-line-coordination": {
+      "name": "Fandrindrana ny tsipika",
+      "effect": "Fifandraisana tsara kokoa amin'ny mpamily momba ny fijanonana",
+      "challenge": "Vitao ny dia 5 mifandrindra"
+    },
+    "receveur-driver-sync": {
+      "name": "Fifanarahana amin'ny mpamily",
+      "effect": "Mihena kely ny fiandrasana amin'ny fiakarana",
+      "challenge": "Manaova fijanonana iraisana 10 mahomby"
+    },
+    "receveur-dispatch-relay": {
+      "name": "Fampitana vaovao",
+      "effect": "Zarainy amin'ny ekipa ny vaovao momba ny lalana sy ny mpandeha",
+      "challenge": "Ampitao in-10 ny vaovao ilaina"
+    },
+    "receveur-emergency-contact": {
+      "name": "Fifandraisana maika",
+      "effect": "Fifandraisana tsara kokoa mandritra ny vonjy maika",
+      "challenge": "Mandraisa anjara amin'ny vonjy maika 2"
+    },
+    "receveur-reputation-care": {
+      "name": "Fikarakarana ny laza",
+      "effect": "Mihena ny fitarainana kely rehefa mandeha ny fotoana",
+      "challenge": "Tazony ny asa tsara amin'ny dia maromaro"
+    },
+    "receveur-team-morale": {
+      "name": "Herim-po ekipa",
+      "effect": "Fitoniana kely fanampiny amin'ny asa sarotra",
+      "challenge": "Vitao ny asa sarotra tsy mandao ny asa"
+    },
+    "coop-dispatch-awareness": {
+      "name": "Fahitana ny fizarana",
+      "effect": "Zaraina ny vaovao momba ny lalana sy ny mpandeha",
+      "challenge": "Mamita dia iraisana 10 ny kaoperativa"
+    },
+    "coop-shared-logistics": {
+      "name": "Lojistika iraisana",
+      "effect": "Mihena ny fahatarana kely rehefa mifandrindra ny anjara",
+      "challenge": "Vitao ny asa mifandrindra 5"
+    },
+    "coop-line-discipline": {
+      "name": "Fifehezana ny tsipika",
+      "effect": "Mihena ny sazy noho ny fahatarana kely",
+      "challenge": "Vitao ara-potoana ny asa voalahatra"
+    },
+    "coop-crisis-handling": {
+      "name": "Fitantanana krizy",
+      "effect": "Mihena ny sazy mandritra ny fanelingelenana",
+      "challenge": "Vitao tsara ny fanelingelenana 2"
+    },
+    "coop-fleet-rotation": {
+      "name": "Fifandimbiasan'ny fiara",
+      "effect": "Vonona kokoa ny fiaran'ny kaoperativa",
+      "challenge": "Ampifandimbiaso tsara ny fiara isaky ny asa"
+    },
+    "coop-shift-planning": {
+      "name": "Fandaharana ny asa",
+      "effect": "Voarakotra tsara kokoa, mihena ny fotoana maty",
+      "challenge": "Tazony milamina ny asa iray manontolo"
+    },
+    "coop-breakdown-network": {
+      "name": "Tambajotra fanamboarana",
+      "effect": "Mamaly haingana kokoa ny fahasimbana ny kaoperativa",
+      "challenge": "Ampio ny mpilalao hafa simba fiara"
+    },
+    "coop-roadside-support": {
+      "name": "Fanampiana an-dalana",
+      "effect": "Tsara kokoa ny fanarenana rehefa tapaka ny fiaran'ny ekipa",
+      "challenge": "Manaova fanampiana an-dalana 3"
+    },
+    "coop-demand-forecasting": {
+      "name": "Faminaniana ny mpandeha",
+      "effect": "Tombana tsara kokoa ny mpandeha ho avy",
+      "challenge": "Vinavinao marina im-betsaka ny mpandeha"
+    },
+    "coop-fuel-consortium": {
+      "name": "Fikambanana lasantsy",
+      "effect": "Mihena ny lasantsy very maina amin'ny kaoperativa",
+      "challenge": "Vitao ny asa iraisana mitsitsy lasantsy"
+    },
+    "coop-maintenance-sharing": {
+      "name": "Fikojakojana iraisana",
+      "effect": "Zaraina ao amin'ny kaoperativa ny fampitandremana fikojakojana",
+      "challenge": "Kojakojao ny fiara maromaro"
+    },
+    "coop-parts-network": {
+      "name": "Tambajotra kojakoja",
+      "effect": "Mihena ny fotoana very noho ny kojakoja iraisana",
+      "challenge": "Manamboara amin'ny fitaovana iraisana"
+    },
+    "coop-neighborhood-trust": {
+      "name": "Fitokisan'ny faritra",
+      "effect": "Miara-miasa tsara kokoa ny mpandeha amin'ny faritra iasana",
+      "challenge": "Tazony tsara ny lazan'ny faritra iray"
+    },
+    "coop-community-presence": {
+      "name": "Fisiana eo an-toerana",
+      "effect": "Fantatra kokoa ny kaoperativa ao amin'ny faritra",
+      "challenge": "Vitao ny hetsika ho an'ny fiarahamonina"
+    },
+    "coop-service-reliability": {
+      "name": "Asa azo itokisana",
+      "effect": "Tsy dia mafy ny fitarainana rehefa tara",
+      "challenge": "Tazony azo itokisana ny asa"
+    },
+    "coop-cooperative-brand": {
+      "name": "Lazan'ny kaoperativa",
+      "effect": "Fantatra kokoa, betsaka kokoa ny tsipika azo atao",
+      "challenge": "Ataovy malaza ny kaoperativa"
+    },
+    "coop-conflict-de-escalation": {
+      "name": "Fampitoniana ady",
+      "effect": "Mihena ny sazy noho ny ady amin'ny ekipa na mpandeha",
+      "challenge": "Vahao ny ady maromaro"
+    },
+    "coop-passenger-loyalty": {
+      "name": "Tsy fivadihan'ny mpandeha",
+      "effect": "Miverina matetika kokoa ny mpandeha mahazatra",
+      "challenge": "Ento tsara ny mpandeha mahazatra"
+    },
+    "coop-fair-fare-policy": {
+      "name": "Saran-dalana ara-drariny",
+      "effect": "Mihena ny fifandirana, mitombo ny fitokisana",
+      "challenge": "Tazony ara-drariny ny saran-dalana"
+    },
+    "coop-cultural-knowledge": {
+      "name": "Fahalalana kolontsaina",
+      "effect": "Fifandraisana tsara kokoa amin'ny mpandeha isaky ny faritra",
+      "challenge": "Ento am-panajana ny faritra maromaro"
+    },
+    "coop-line-mastery": {
+      "name": "Fifehezana ny tsipika",
+      "effect": "Mahomby kokoa ny tsipika ho an'ny kaoperativa iray manontolo",
+      "challenge": "Manaova matetika ny asa amin'ny tsipika iray"
+    },
+    "coop-stop-optimization": {
+      "name": "Filaharan'ny fijanonana",
+      "effect": "Manolotra filaharana tsara kokoa arakaraka ny mpandeha",
+      "challenge": "Hatsarao ny dia maromaro"
+    },
+    "coop-timed-service-planning": {
+      "name": "Fandaharam-potoana",
+      "effect": "Tsara kokoa ny fandaharana ny fiaingana sy fahatongavana",
+      "challenge": "Vitao ara-potoana ny asa"
+    },
+    "coop-event-awareness": {
+      "name": "Fanaraha-maso hetsika",
+      "effect": "Fampitandremana momba ny mpandeha manodidina ny tsena sy fety",
+      "challenge": "Valio tsara ny mpandeha amin'ny hetsika iray"
+    }
+  }
+}

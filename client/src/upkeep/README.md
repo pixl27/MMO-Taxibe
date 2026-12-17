@@ -19,7 +19,7 @@ The garage (its door in the city, and its inside) and the parts of the player's 
 | Level | Files |
 |---|---|
 | atoms | `part-data.ts` (`carSetup`: what each car can get, bundled from `shared/data/upkeep/`), `garage-data.ts`, `orbit.ts` (camera math) |
-| organisms | `parts-shop.ts`, `garage-visit.ts`, `garage-interior.ts`, `garage-sync.ts` |
+| organisms | `vehicle-condition.ts` (fuel, wear, heat: run offline, read from the server online; retunes the vehicle and feeds the warning lights; watches the fuel station circle and sends refuel and repair requests, free offline), `parts-shop.ts`, `garage-visit.ts`, `garage-interior.ts`, `garage-sync.ts` |
 
 ## Test
 

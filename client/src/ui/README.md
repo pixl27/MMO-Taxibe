@@ -11,9 +11,9 @@ HTML/CSS overlays on top of the game view. For now: the **gauge cluster** (botto
 
 | Level | Files |
 |---|---|
-| atoms | `element.ts`, `touch-button.ts` (multitouch, sliding from one button to another presses the new one), `gauge.ts` (one dial of the gauge cluster), `carousel-math.ts`, `city-map-math.ts` (big map), `minimap-math.ts` (map turned with the bus, objective stuck to the edge) |
+| atoms | `element.ts`, `touch-button.ts` (multitouch, sliding from one button to another presses the new one), `gauge.ts` (one dial of the gauge cluster), `warning-icon.ts` (dashboard light icons), `skill-tree-layout.ts` (Training Center tree, bottom to top), `carousel-math.ts`, `city-map-math.ts` (big map), `minimap-math.ts` (map turned with the bus, objective stuck to the edge) |
 | molecules | `help-bar.ts`, `map-drawing.ts` (city, route and icons, shared by both maps), `carousel.ts` (cards chosen by wheel, swipe, tap or keys), `level-track.ts` (levels of a part), `door-popup.ts` ("Enter to go in" and the black fade), `stat-bars.ts` |
-| organisms | `dashboard.ts`, `minimap.ts`, `city-map.ts` (the big map: `M` or the button on the minimap), `mission-card.ts`, `coop-house.ts`, `run-panel.ts`, `garage-door.ts` (popup and fade), `travel-door.ts` (the same for the speed road circles), `garage-screen.ts`, `garage-watch.ts`, `wallet-panel.ts`, `connect-panel.ts`, `bus-list.ts`, `touch-controls.ts`, `loading-overlay.ts` |
+| organisms | `dashboard.ts`, `vehicle-lights.ts` (warning lights and wear gauges beside it), `service-panel.ts` (fuel station popup; repairs list inside the garage screen), `minimap.ts`, `city-map.ts` (the big map: `M` or the button on the minimap), `training-center.ts` (skills: `K` or the button top left), `mission-card.ts`, `coop-house.ts`, `run-panel.ts`, `garage-door.ts` (popup and fade), `travel-door.ts` (the same for the speed road circles), `garage-screen.ts`, `garage-watch.ts`, `wallet-panel.ts`, `connect-panel.ts`, `bus-list.ts`, `touch-controls.ts`, `loading-overlay.ts` |
 | templates | `driving-hud.ts` (screen layout while driving) |
 
 Styles: `ui.css`.
